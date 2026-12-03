@@ -1,0 +1,136 @@
+name: Android CI and Device Tests
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - keycraft-branding
+  pull_request:
+    branches:
+      - keycraft-branding
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Sinhala Python tests
+        run: python3 scripts/run_sinhala_python_tests.py
+
+      - name: Check keyboard theme contrast
+        run: python3 check_theme_contrast.py
+
+      - name: Validate keyboard layouts
+        run: python3 check_layout.py
+
+      - name: Install build tools (fontforge)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fontforge
+
+      - name: Prepare environment for runner
+        run: |
+          sed -i '/android.aapt2FromMavenOverride/d' gradle.properties || true
+
+      - name: Prepare ephemeral debug signing key
+        run: |
+          debug_password="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt \
+            -dname "cn=Debug Build" \
+            -alias debug \
+            -keypass "$debug_password" \
+            -keystore debug.keystore \
+            -keyalg RSA \
+            -storepass "$debug_password" \
+            -validity 1
+          {
+            echo "DEBUG_KEYSTORE_PASSWORD=$debug_password"
+            echo "DEBUG_KEY_PASSWORD=$debug_password"
+          } >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        run: ./gradlew test
+      - name: Report Sinhala Top-3 benchmark
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          reports = sorted(Path("build/test-results/testDebugUnitTest")
+                           .glob("TEST-*SinhalaTopThreeBenchmarkTest.xml"))
+          if not reports:
+              raise SystemExit("Sinhala Top-3 benchmark report is missing")
+          output = ET.parse(reports[0]).getroot().findtext("system-out", "")
+          for line in output.splitlines():
+              if line.startswith(("TOP3\t", "TOP3_DELTA\t")):
+                  print(line)
+          PY
+
+      - name: Enable KVM access for the emulator
+        run: |
+          sudo chmod a+rw /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+
+      - name: Run Android UI and device tests
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          script: |
+            ./gradlew connectedDebugAndroidTest
+            mkdir -p build/uiux-screenshots
+            adb pull /sdcard/Pictures/keycraft-sinhala-keyboard-uiux/. build/uiux-screenshots/
+            test "$(od -An -tx1 -N8 build/uiux-screenshots/theme-picker-light.png | tr -d ' \n')" = "89504e470d0a1a0a"
+            test "$(od -An -tx1 -N8 build/uiux-screenshots/theme-picker-dark.png | tr -d ' \n')" = "89504e470d0a1a0a"
+
+      - name: Upload theme picker screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keycraft-sinhala-keyboard-theme-picker-screenshots
+          path: build/uiux-screenshots/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: keycraft-sinhala-keyboard-debug-pr
+          path: build/outputs/apk/debug/KeyCraft-Sinhala-Keyboard-debug.apk
+          retention-days: 7

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- String constants that should not be translated.
+       Keep these independent of the selected locale. -->
+  <string translatable="false" name="launcher_anim_7">7</string>
+  <string translatable="false" name="launcher_anim_g">G</string>
+  <string translatable="false" name="launcher_anim_dash">-</string>
+  <string translatable="false" name="launcher_repo_url">https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard</string>
+  <string translatable="false" name="launcher_issue_tracker_url">https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues</string>
+  <string translatable="false" name="launcher_license_url">https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/blob/main/LICENSE</string>
+</resources>

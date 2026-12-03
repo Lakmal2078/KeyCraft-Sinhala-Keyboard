@@ -1,0 +1,1490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <declare-styleable name="keyboard">
+    <!-- The background of the keyboard -->
+    <attr name="colorKeyboard" format="color"/>
+    <!-- Optional vertical gradient drawn behind the keys -->
+    <attr name="keyboardGradientStart" format="color"/>
+    <attr name="keyboardGradientEnd" format="color"/>
+    <!-- Background of the keys -->
+    <attr name="colorKey" format="color"/>
+    <!-- Background of the keys when pressed -->
+    <attr name="colorKeyActivated" format="color"/>
+    <!-- Adjust the lightness of keys depending on their role. -->
+    <attr name="colorKeyAction" format="color"/>
+    <attr name="colorKeySpaceBar" format="color"/>
+    <!-- Label colors -->
+    <attr name="colorLabel" format="color"/>
+    <attr name="colorLabelPressed" format="color"/> <!-- defaults to colorLabel -->
+    <attr name="colorLabelActivated" format="color"/>
+    <attr name="colorLabelLocked" format="color"/>
+    <attr name="secondaryDimming" format="float"/>
+    <attr name="greyedDimming" format="float"/>
+    <!-- Corner labels -->
+    <attr name="colorSubLabel" format="color"/>
+    <!-- Borders -->
+    <attr name="keyBorderRadius" format="dimension"/>
+    <attr name="keyBorderWidth" format="dimension"/>
+    <attr name="keyBorderWidthActivated" format="dimension"/>
+    <attr name="keyBorderWidthAction" format="dimension"/>
+    <attr name="keyBorderWidthSpaceBar" format="dimension"/>
+    <attr name="keyBorderColorLeft" format="color"/>
+    <attr name="keyBorderColorTop" format="color"/>
+    <attr name="keyBorderColorRight" format="color"/>
+    <attr name="keyBorderColorBottom" format="color"/>
+    <!-- Emoji pane -->
+    <attr name="emoji_button_bg" type="color" format="color"/>
+    <attr name="emoji_color" type="color" format="color"/>
+    <attr name="emoji_key_bg" type="color" format="color"/>
+    <attr name="emoji_key_text" type="color" format="color"/>
+    <!-- Clipboard pane -->
+    <attr name="clipboard_divider_color" type="color" format="color"/>
+    <attr name="clipboard_divider_height" format="dimension"/>
+    <!-- System integration -->
+    <attr name="navigationBarColor" format="color"/>
+    <attr name="windowLightNavigationBar" format="boolean"/>
+    <!-- Suggestions -->
+    <attr name="suggestions_background" format="color"/>
+    <attr name="suggestions_border_radius" format="dimension"/>
+  </declare-styleable>
+  <!-- App-owned lightness works on API 21; platform hints below are ignored
+       by older Android versions that do not define those attributes. -->
+  <attr name="isLightTheme" format="boolean"/>
+  <style name="BaseTheme">
+    <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+    <item name="navigationBarColor">?attr/colorKeyboard</item>
+    <item name="windowLightNavigationBar">?attr/isLightTheme</item>
+    <item name="keyBorderRadius">5dp</item>
+    <item name="keyBorderWidth">0dp</item>
+    <item name="keyBorderWidthActivated">0dp</item>
+    <item name="keyBorderWidthAction">?attr/keyBorderWidth</item>
+    <item name="keyBorderWidthSpaceBar">?attr/keyBorderWidth</item>
+    <item name="secondaryDimming">0.25</item>
+    <item name="greyedDimming">0.5</item>
+    <item name="emoji_key_bg" type="color">?attr/emoji_button_bg</item>
+    <item name="emoji_key_text" type="color">?attr/colorLabel</item>
+    <item name="clipboard_divider_color" type="color">?attr/colorKey</item>
+    <item name="clipboard_divider_height">1px</item>
+    <item name="suggestions_background">?attr/colorKeyboard</item>
+    <item name="suggestions_border_radius">?attr/keyBorderRadius</item>
+  </style>
+  <style name="Dark" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#171A21</item>
+    <item name="colorKey">#252B36</item>
+    <item name="colorKeyActivated">#163B52</item>
+    <item name="colorKeyAction">#303A4A</item>
+    <item name="colorKeySpaceBar">#202734</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderWidthAction">0.6dp</item>
+    <item name="keyBorderWidthSpaceBar">0.6dp</item>
+    <item name="keyBorderColorBottom">#1D232D</item>
+    <item name="colorLabel">#F4F7FB</item>
+    <item name="colorLabelActivated">#67D5FF</item>
+    <item name="colorLabelLocked">#7EE787</item>
+    <item name="colorSubLabel">#B8C4D6</item>
+    <item name="emoji_button_bg">#202734</item>
+    <item name="emoji_color">#F4F7FB</item>
+    <item name="keyBorderRadius">5dp</item>
+    <item name="keyBorderColorLeft">#303A49</item>
+    <item name="keyBorderColorTop">#3B4658</item>
+    <item name="keyBorderColorRight">#303A49</item>
+    <item name="clipboard_divider_color">#303A49</item>
+    <item name="suggestions_background">#171A21</item>
+      <item name="keyboardGradientStart">#101722</item>
+    <item name="keyboardGradientEnd">#253448</item>
+</style>
+  <style name="Light" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#E9EEF5</item>
+    <item name="colorKey">#F9FBFF</item>
+    <item name="colorKeyActivated">#D7E7FA</item>
+    <item name="colorKeyAction">#DCE5EF</item>
+    <item name="colorKeySpaceBar">#E8EDF4</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderWidthAction">0.6dp</item>
+    <item name="keyBorderWidthSpaceBar">0.6dp</item>
+    <item name="keyBorderColorLeft">#D5DDE8</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#D5DDE8</item>
+    <item name="keyBorderColorBottom">#C3CEDD</item>
+    <item name="colorLabel">#1F2937</item>
+    <item name="colorLabelActivated">#0057B8</item>
+    <item name="colorLabelLocked">#237A45</item>
+    <item name="colorSubLabel">#526174</item>
+    <item name="emoji_button_bg">#E8EDF4</item>
+    <item name="emoji_color">#1F2937</item>
+    <item name="keyBorderRadius">5dp</item>
+    <item name="clipboard_divider_color">#D5DDE8</item>
+    <item name="suggestions_background">#E9EEF5</item>
+      <item name="keyboardGradientStart">#F1F5FA</item>
+    <item name="keyboardGradientEnd">#DCE6F2</item>
+</style>
+  <style name="Black" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#0C0D10</item>
+    <item name="colorKey">#17191F</item>
+    <item name="colorKeyActivated">#282D36</item>
+    <item name="colorKeyAction">#20232A</item>
+    <item name="colorKeySpaceBar">#191C22</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1.2dp</item>
+    <item name="keyBorderColorLeft">#292D35</item>
+    <item name="keyBorderColorTop">#343943</item>
+    <item name="keyBorderColorRight">#292D35</item>
+    <item name="keyBorderColorBottom">#090A0D</item>
+    <item name="colorLabel">#F1F3F5</item>
+    <item name="colorLabelActivated">#8BC2FF</item>
+    <item name="colorLabelLocked">#80E6A0</item>
+    <item name="colorSubLabel">#B5BAC3</item>
+    <item name="keyBorderRadius">3dp</item>
+    <item name="emoji_button_bg">#17191F</item>
+    <item name="emoji_color">#F1F3F5</item>
+    <item name="keyBorderWidthAction">0.8dp</item>
+    <item name="keyBorderWidthSpaceBar">0.8dp</item>
+    <item name="clipboard_divider_color">#292D35</item>
+    <item name="suggestions_background">#0C0D10</item>
+      <item name="keyboardGradientStart">#07090D</item>
+    <item name="keyboardGradientEnd">#191D25</item>
+</style>
+  <style name="AltBlack" parent="Black">
+    <item name="keyBorderWidth">1dp</item>
+  </style>
+  <style name="White" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#FFFFFF</item>
+    <item name="colorKey">#FFFFFF</item>
+    <item name="colorKeyAction">#EAF2FC</item>
+    <item name="colorKeySpaceBar">#F7F9FC</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1.2dp</item>
+    <item name="keyBorderColorLeft">#DCE3EC</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#DCE3EC</item>
+    <item name="keyBorderColorBottom">#C7D0DC</item>
+    <item name="colorKeyActivated">#D8E9FF</item>
+    <item name="colorLabel">#182230</item>
+    <item name="colorLabelActivated">#0057B8</item>
+    <item name="colorLabelLocked">#237A45</item>
+    <item name="colorSubLabel">#526174</item>
+    <item name="emoji_button_bg">#F7F9FC</item>
+    <item name="emoji_color">#182230</item>
+    <item name="clipboard_divider_color">#DCE3EC</item>
+    <item name="keyBorderRadius">4dp</item>
+    <item name="keyBorderWidthAction">1dp</item>
+    <item name="keyBorderWidthSpaceBar">1dp</item>
+    <item name="suggestions_background">#FFFFFF</item>
+      <item name="keyboardGradientStart">#FFFFFF</item>
+    <item name="keyboardGradientEnd">#EAF0F8</item>
+</style>
+  <style name="ePaper" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#ffffff</item>
+    <item name="colorKey">#ffffff</item>
+    <item name="colorKeyAction">#ffffff</item>
+    <item name="colorKeySpaceBar">#ffffff</item>
+    <item name="keyBorderWidth">2dp</item>
+    <item name="keyBorderWidthActivated">5dp</item>
+    <item name="keyBorderColorLeft">#000000</item>
+    <item name="keyBorderColorTop">#000000</item>
+    <item name="keyBorderColorRight">#000000</item>
+    <item name="keyBorderColorBottom">#000000</item>
+    <item name="colorKeyActivated">#ffffff</item>
+    <item name="colorLabel">#000000</item>
+    <item name="colorLabelActivated">#000000</item>
+    <item name="colorLabelLocked">#33cc33</item>
+    <item name="colorSubLabel">#333333</item>
+    <item name="emoji_button_bg">#ffffff</item>
+    <item name="emoji_color">#000000</item>
+    <item name="clipboard_divider_color" type="color">#000000</item>
+    <item name="clipboard_divider_height">2dp</item>
+  </style>
+  <style name="Desert" parent="@style/BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#ffe0b2</item>
+    <item name="colorKey">#fff3e0</item>
+    <item name="colorKeyActivated">#ffcc80</item>
+    <item name="colorKeyAction">#ffe9c6</item>
+    <item name="colorKeySpaceBar">#ffedd0</item>
+    <item name="colorLabel">#000000</item>
+    <item name="colorLabelActivated">#8B4513</item>
+    <item name="colorLabelLocked">#e65100</item>
+    <item name="colorSubLabel">#333333</item>
+    <item name="keyBorderWidth">0.0dip</item>
+    <item name="keyBorderWidthActivated">0.0dip</item>
+    <item name="keyBorderColorLeft">#000000</item>
+    <item name="keyBorderColorTop">#000000</item>
+    <item name="keyBorderColorRight">#000000</item>
+    <item name="keyBorderColorBottom">#000000</item>
+    <item name="emoji_button_bg">?colorKeyActivated</item>
+    <item name="emoji_color">#000000</item>
+  </style>
+  <style name="Jungle" parent="@style/BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#4db6ac</item>
+    <item name="colorKey">#e0f2f1</item>
+    <item name="colorKeyActivated">#00695c</item>
+    <item name="colorKeyAction">#b8e3de</item>
+    <item name="colorKeySpaceBar">#c3e7e3</item>
+    <item name="colorLabel">#000000</item>
+    <item name="colorLabelActivated">#ffffff</item>
+    <item name="colorLabelLocked">#64ffda</item>
+    <item name="colorSubLabel">#004d40</item>
+    <item name="keyBorderWidth">0.0dip</item>
+    <item name="keyBorderWidthActivated">0.0dip</item>
+    <item name="keyBorderColorLeft">#00f0f0f0</item>
+    <item name="keyBorderColorTop">#00f0f0f0</item>
+    <item name="keyBorderColorRight">#00eeeeee</item>
+    <item name="keyBorderColorBottom">#00eeeeee</item>
+    <item name="emoji_button_bg">?colorKeyActivated</item>
+    <item name="emoji_color">#000000</item>
+      <item name="colorLabelPressed">#FFFFFF</item>
+  </style>
+  <style name="MonetLight" parent="@style/BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">@color/system_neutral1_100</item>
+    <item name="colorKey">@color/system_neutral1_50</item>
+    <item name="colorKeyActivated">?colorKeyboard</item>
+    <item name="colorKeyAction">@color/system_accent1_100</item>
+    <item name="colorKeySpaceBar">@color/system_accent1_200</item>
+    <item name="colorLabel">@color/system_neutral1_800</item>
+    <item name="colorLabelActivated">@color/system_accent1_400</item>
+    <item name="colorLabelLocked">@color/system_accent1_600</item>
+    <item name="colorSubLabel">@color/system_neutral1_500</item>
+    <item name="emoji_button_bg">?colorKeyActivated</item>
+    <item name="emoji_color">?colorKeyboard</item>
+    <item name="keyBorderRadius">12dp</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderWidthAction">0.6dp</item>
+    <item name="keyBorderWidthSpaceBar">0.6dp</item>
+    <item name="keyBorderColorLeft">#D4D9E2</item>
+    <item name="keyBorderColorTop">@color/system_neutral1_50</item>
+    <item name="keyBorderColorRight">#D4D9E2</item>
+    <item name="keyBorderColorBottom">#C1C8D3</item>
+  </style>
+  <style name="MonetDark" parent="@style/BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">@color/system_neutral1_900</item>
+    <item name="colorKey">@color/system_neutral1_800</item>
+    <item name="colorKeyActivated">?colorKeyboard</item>
+    <item name="colorKeyAction">@color/system_accent2_900</item>
+    <item name="colorLabel">@color/system_neutral1_0</item>
+    <item name="colorLabelActivated">@color/system_accent1_400</item>
+    <item name="colorLabelLocked">@color/system_accent1_600</item>
+    <item name="colorSubLabel">@color/system_neutral1_400</item>
+    <item name="emoji_button_bg">?colorKeyActivated</item>
+    <item name="emoji_color">?colorKeyboard</item>
+    <item name="keyBorderRadius">12dp</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderWidthAction">0.6dp</item>
+    <item name="keyBorderWidthSpaceBar">0.6dp</item>
+    <item name="keyBorderColorLeft">#5A606B</item>
+    <item name="keyBorderColorTop">#454B56</item>
+    <item name="keyBorderColorRight">#5A606B</item>
+    <item name="keyBorderColorBottom">#292E37</item>
+  </style>
+  <style name="RosePine" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#191724</item>
+    <item name="colorKey">#26233a</item>
+    <item name="colorKeyActivated">#403d52</item>
+    <item name="colorKeyAction">#2a2740</item>
+    <item name="colorKeySpaceBar">#2e2b47</item>
+    <item name="keyBorderWidth">0dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#6e6a86</item>
+    <item name="keyBorderColorTop">#6e6a86</item>
+    <item name="keyBorderColorRight">#6e6a86</item>
+    <item name="keyBorderColorBottom">#6e6a86</item>
+    <item name="colorLabel">#e0def4</item>
+    <item name="colorLabelActivated">#c4a7e7</item>
+    <item name="colorLabelLocked">#31748f</item>
+    <item name="colorSubLabel">#8E8BA1</item>
+    <item name="keyBorderRadius">1dp</item>
+    <item name="emoji_button_bg">#26233a</item>
+    <item name="emoji_color">#e0def4</item>
+  </style>
+  <style name="EverforestLight" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#f8f5e4</item>
+    <item name="colorKey">#e5e2d1</item>
+    <item name="colorKeyActivated">#dbe0b6</item>
+    <item name="colorLabel">#58656D</item>
+    <item name="colorLabelActivated">#60640D</item>
+    <item name="colorLabelLocked">#325e64</item>
+    <item name="colorSubLabel">#5E655C</item>
+    <item name="keyBorderWidth">0.0dip</item>
+    <item name="keyBorderWidthActivated">0.0dip</item>
+    <item name="emoji_button_bg">?colorKeyActivated</item>
+    <item name="emoji_color">?colorLabel</item>
+    <item name="clipboard_divider_color">?colorKey</item>
+     <item name="colorLabelPressed">#505C64</item>
+  </style>
+ <style name="Cobalt" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#000000</item>
+    <item name="colorKey">?colorKeyboard</item>
+    <item name="colorKeyActivated">#78bfff</item>
+    <item name="colorLabel">#95c9ff</item>
+    <item name="colorLabelActivated">?colorKey</item>
+    <item name="colorLabelLocked">#ffffff</item>
+    <item name="colorSubLabel">#66dbff</item>
+    <item name="keyBorderWidth">0.0dip</item>
+    <item name="keyBorderWidthActivated">0.0dip</item>
+    <item name="keyBorderColorLeft">#333349</item>
+    <item name="keyBorderColorTop">#333349</item>
+    <item name="keyBorderColorRight">#333349</item>
+    <item name="keyBorderColorBottom">#333349</item>
+    <item name="emoji_button_bg">?colorKeyboard</item>
+    <item name="emoji_color">?colorLabel</item>
+    <item name="clipboard_divider_color">?colorKey</item>
+     <item name="colorLabelPressed">#000000</item>
+  </style>
+ <style name="Pine" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#000000</item>
+    <item name="colorKey">?colorKeyboard</item>
+    <item name="colorKeyActivated">#74cc8a</item>
+    <item name="colorLabel">#91d7a6</item>
+    <item name="colorLabelActivated">?colorKey</item>
+    <item name="colorLabelLocked">#f7ff9b</item>
+    <item name="colorSubLabel">#63ea8b</item>
+    <item name="keyBorderWidth">0.0dip</item>
+    <item name="keyBorderWidthActivated">0.0dip</item>
+    <item name="keyBorderColorLeft">#2f301e</item>
+    <item name="keyBorderColorTop">#2f301e</item>
+    <item name="keyBorderColorRight">#2f301e</item>
+    <item name="keyBorderColorBottom">#2f301e</item>
+    <item name="emoji_button_bg">?colorKeyboard</item>
+    <item name="emoji_color">?colorLabel</item>
+    <item name="clipboard_divider_color">?colorKey</item>
+     <item name="colorLabelPressed">#003B22</item>
+  </style>
+ <style name="ePaperBlack" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#000000</item>
+    <item name="colorKey">?colorKeyboard</item>
+    <item name="colorKeyActivated">#ffffff</item>
+    <item name="colorLabel">#ffffff</item>
+    <item name="colorLabelActivated">?colorKey</item>
+    <item name="colorLabelPressed">?colorKey</item>
+    <item name="colorLabelLocked">#f5060b</item>
+    <item name="colorSubLabel">?colorLabel</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">5dp</item>
+    <item name="keyBorderColorLeft">#ffffff</item>
+    <item name="keyBorderColorTop">#ffffff</item>
+    <item name="keyBorderColorRight">#ffffff</item>
+    <item name="keyBorderColorBottom">#ffffff</item>
+    <item name="emoji_button_bg">?colorKeyboard</item>
+    <item name="emoji_color">?colorLabel</item>
+    <item name="clipboard_divider_color">?colorLabel</item>
+    <item name="clipboard_divider_height">2dp</item>
+ </style>
+ <style name="Dracula" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#282A36</item>
+    <item name="colorKey">#343746</item>
+    <item name="colorKeyActivated">#FF4FA3</item>
+    <item name="colorKeyAction">#7446A8</item>
+    <item name="colorKeySpaceBar">#343746</item>
+    <item name="colorLabel">#F8F8F2</item>
+    <item name="colorLabelActivated">#41152F</item>
+    <item name="colorLabelLocked">#50FA7B</item>
+    <item name="colorSubLabel">#96A1C2</item>
+    <item name="keyBorderRadius">10dp</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="emoji_button_bg">#343746</item>
+    <item name="emoji_color">#F8F8F2</item>
+    <item name="keyBorderWidthAction">0.8dp</item>
+    <item name="keyBorderWidthSpaceBar">0.8dp</item>
+    <item name="keyBorderColorLeft">#4B5068</item>
+    <item name="keyBorderColorTop">#626987</item>
+    <item name="keyBorderColorRight">#4B5068</item>
+    <item name="keyBorderColorBottom">#282A36</item>
+    <item name="colorLabelPressed">#41152F</item>
+      <item name="keyboardGradientStart">#171522</item>
+    <item name="keyboardGradientEnd">#35204B</item>
+</style>
+  <style name="GradientPurplePink" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#251A3A</item>
+    <item name="keyboardGradientStart">#8A2BE2</item>
+    <item name="keyboardGradientEnd">#AF6679</item>
+    <item name="colorKey">#B3262033</item>
+    <item name="colorKeyActivated">#DD67527E</item>
+    <item name="colorKeyAction">#D13B2D50</item>
+    <item name="colorKeySpaceBar">#C72D253D</item>
+    <item name="colorLabel">#FFFFFFFF</item>
+    <item name="colorLabelPressed">#FFFFFFFF</item>
+    <item name="colorLabelActivated">#D9D2DF</item>
+    <item name="colorLabelLocked">#B9F6FF</item>
+    <item name="colorSubLabel">#B088D3</item>
+    <item name="keyBorderRadius">8dp</item>
+    <item name="keyBorderWidth">0dp</item>
+    <item name="keyBorderWidthActivated">0dp</item>
+    <item name="emoji_button_bg">#3B2D50</item>
+    <item name="emoji_color">#FFFFFF</item>
+  </style>
+  <style name="CatppuccinMocha" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#1E1E2E</item>
+    <item name="colorKey">#313244</item>
+    <item name="colorKeyActivated">#CBA6F7</item>
+    <item name="colorKeyAction">#585B70</item>
+    <item name="colorKeySpaceBar">#313244</item>
+    <item name="colorLabel">#CDD6F4</item>
+    <item name="colorLabelPressed">#3B2854</item>
+    <item name="colorLabelActivated">#3B2854</item>
+    <item name="colorLabelLocked">#A6E3A1</item>
+    <item name="colorSubLabel">#89DCEB</item>
+    <item name="keyBorderRadius">12dp</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="emoji_button_bg">#313244</item>
+    <item name="emoji_color">#CDD6F4</item>
+    <item name="suggestions_background">#1E1E2E</item>
+    <item name="keyBorderWidthAction">0.8dp</item>
+    <item name="keyBorderWidthSpaceBar">0.8dp</item>
+    <item name="keyBorderColorLeft">#45475A</item>
+    <item name="keyBorderColorTop">#585B70</item>
+    <item name="keyBorderColorRight">#45475A</item>
+    <item name="keyBorderColorBottom">#181825</item>
+      <item name="keyboardGradientStart">#181321</item>
+    <item name="keyboardGradientEnd">#342044</item>
+</style>
+  <style name="CatppuccinLatte" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#EFF1F5</item>
+    <item name="colorKey">#E6E9EF</item>
+    <item name="colorKeyActivated">#E7B5C9</item>
+    <item name="colorKeyAction">#DCC8D8</item>
+    <item name="colorKeySpaceBar">#E6E9EF</item>
+    <item name="colorLabel">#4C4F69</item>
+    <item name="colorLabelPressed">#6B2944</item>
+    <item name="colorLabelActivated">#6B2944</item>
+    <item name="colorLabelLocked">#40A02B</item>
+    <item name="colorSubLabel">#8538EA</item>
+    <item name="keyBorderRadius">12dp</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="emoji_button_bg">#E6E9EF</item>
+    <item name="emoji_color">#4C4F69</item>
+    <item name="suggestions_background">#EFF1F5</item>
+    <item name="keyBorderWidthAction">0.8dp</item>
+    <item name="keyBorderWidthSpaceBar">0.8dp</item>
+    <item name="keyBorderColorLeft">#BCC0CC</item>
+    <item name="keyBorderColorTop">#DCE0E8</item>
+    <item name="keyBorderColorRight">#BCC0CC</item>
+    <item name="keyBorderColorBottom">#EFF1F5</item>
+      <item name="keyboardGradientStart">#FFF4EA</item>
+    <item name="keyboardGradientEnd">#F0DFE8</item>
+</style>
+  <style name="TokyoNight" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#1A1B26</item>
+    <item name="colorKey">#24283B</item>
+    <item name="colorKeyActivated">#38BDF8</item>
+    <item name="colorKeyAction">#343B58</item>
+    <item name="colorKeySpaceBar">#24283B</item>
+    <item name="colorLabel">#C0CAF5</item>
+    <item name="colorLabelPressed">#0C2340</item>
+    <item name="colorLabelActivated">#0C2340</item>
+    <item name="colorLabelLocked">#9ECE6A</item>
+    <item name="colorSubLabel">#BB9AF7</item>
+    <item name="keyBorderRadius">5dp</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="emoji_button_bg">#24283B</item>
+    <item name="emoji_color">#C0CAF5</item>
+    <item name="suggestions_background">#1A1B26</item>
+    <item name="keyBorderWidthAction">0.8dp</item>
+    <item name="keyBorderWidthSpaceBar">0.8dp</item>
+    <item name="keyBorderColorLeft">#343B59</item>
+    <item name="keyBorderColorTop">#485477</item>
+    <item name="keyBorderColorRight">#343B59</item>
+    <item name="keyBorderColorBottom">#171925</item>
+      <item name="keyboardGradientStart">#10162B</item>
+    <item name="keyboardGradientEnd">#1E2C54</item>
+</style>
+  <style name="Nord" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#2E3440</item>
+    <item name="colorKey">#3B4252</item>
+    <item name="colorKeyActivated">#56CFE1</item>
+    <item name="colorKeyAction">#434C5E</item>
+    <item name="colorKeySpaceBar">#3B4252</item>
+    <item name="colorLabel">#ECEFF4</item>
+    <item name="colorLabelPressed">#143A44</item>
+    <item name="colorLabelActivated">#143A44</item>
+    <item name="colorLabelLocked">#A3BE8C</item>
+    <item name="colorSubLabel">#98B2CC</item>
+    <item name="keyBorderRadius">6dp</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="emoji_button_bg">#3B4252</item>
+    <item name="emoji_color">#ECEFF4</item>
+    <item name="suggestions_background">#2E3440</item>
+    <item name="keyBorderWidthAction">0.8dp</item>
+    <item name="keyBorderWidthSpaceBar">0.8dp</item>
+    <item name="keyBorderColorLeft">#4C566A</item>
+    <item name="keyBorderColorTop">#5E6A80</item>
+    <item name="keyBorderColorRight">#4C566A</item>
+    <item name="keyBorderColorBottom">#2E3440</item>
+      <item name="keyboardGradientStart">#26364A</item>
+    <item name="keyboardGradientEnd">#3C536C</item>
+</style>
+  <style name="CyberpunkNeon" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#0B0C10</item>
+    <item name="colorKey">#1F2833</item>
+    <item name="colorKeyActivated">#00F0FF</item>
+    <item name="colorKeyAction">#451B38</item>
+    <item name="colorKeySpaceBar">#1F2833</item>
+    <item name="colorLabel">#66FCF1</item>
+    <item name="colorLabelPressed">#003D45</item>
+    <item name="colorLabelActivated">#0B0C10</item>
+    <item name="colorLabelLocked">#FF007F</item>
+    <item name="colorSubLabel">#FF4393</item>
+    <item name="keyBorderRadius">6dp</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#00F0FF</item>
+    <item name="keyBorderColorTop">#00F0FF</item>
+    <item name="keyBorderColorRight">#00F0FF</item>
+    <item name="keyBorderColorBottom">#00F0FF</item>
+    <item name="emoji_button_bg">#1F2833</item>
+    <item name="emoji_color">#66FCF1</item>
+    <item name="suggestions_background">#0B0C10</item>
+  </style>
+  <style name="AmoledCyan" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#000000</item>
+    <item name="colorKey">#141416</item>
+    <item name="colorKeyActivated">#222228</item>
+    <item name="colorKeyAction">#1C1C24</item>
+    <item name="colorKeySpaceBar">#141416</item>
+    <item name="colorLabel">#FFFFFF</item>
+    <item name="colorLabelPressed">#00E5FF</item>
+    <item name="colorLabelActivated">#00E5FF</item>
+    <item name="colorLabelLocked">#00E676</item>
+    <item name="colorSubLabel">#00E5FF</item>
+    <item name="keyBorderRadius">8dp</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#252530</item>
+    <item name="keyBorderColorTop">#252530</item>
+    <item name="keyBorderColorRight">#252530</item>
+    <item name="keyBorderColorBottom">#252530</item>
+    <item name="emoji_button_bg">#141416</item>
+    <item name="emoji_color">#FFFFFF</item>
+    <item name="suggestions_background">#000000</item>
+  </style>
+  <style name="SunsetGlow" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#1A121E</item>
+    <item name="keyboardGradientStart">#B71C1C</item>
+    <item name="keyboardGradientEnd">#E65100</item>
+    <item name="colorKey">#B3201428</item>
+    <item name="colorKeyActivated">#DD582B48</item>
+    <item name="colorKeyAction">#C83E1C38</item>
+    <item name="colorKeySpaceBar">#BF251730</item>
+    <item name="colorLabel">#FFF8E1</item>
+    <item name="colorLabelPressed">#FFFFFF</item>
+    <item name="colorLabelActivated">#FFD54F</item>
+    <item name="colorLabelLocked">#FF8A80</item>
+    <item name="colorSubLabel">#FFA726</item>
+    <item name="keyBorderRadius">8dp</item>
+    <item name="keyBorderWidth">0dp</item>
+    <item name="keyBorderWidthActivated">0dp</item>
+    <item name="emoji_button_bg">#3E1C38</item>
+    <item name="emoji_color">#FFF8E1</item>
+    <item name="suggestions_background">#1A121E</item>
+  </style>
+  <style name="LankaMaroon" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#2A080E</item>
+    <item name="keyboardGradientStart">#3D0C14</item>
+    <item name="keyboardGradientEnd">#1A0509</item>
+    <item name="colorKey">#4A121D</item>
+    <item name="colorKeyActivated">#FFC107</item>
+    <item name="colorKeyAction">#801826</item>
+    <item name="colorKeySpaceBar">#3E0E18</item>
+    <item name="colorLabel">#FFFDF7</item>
+    <item name="colorLabelPressed">#2A080E</item>
+    <item name="colorLabelActivated">#2A080E</item>
+    <item name="colorLabelLocked">#FFD54F</item>
+    <item name="colorSubLabel">#FFC107</item>
+    <item name="keyBorderRadius">7dp</item>
+    <item name="keyBorderWidth">1.2dp</item>
+    <item name="keyBorderWidthActivated">1.5dp</item>
+    <item name="keyBorderColorLeft">#6B1D2C</item>
+    <item name="keyBorderColorTop">#922B3D</item>
+    <item name="keyBorderColorRight">#6B1D2C</item>
+    <item name="keyBorderColorBottom">#21060B</item>
+    <item name="emoji_button_bg">#4A121D</item>
+    <item name="emoji_color">#FFC107</item>
+    <item name="suggestions_background">#2A080E</item>
+    <item name="keyBorderWidthAction">1dp</item>
+    <item name="keyBorderWidthSpaceBar">1dp</item>
+  </style>
+  <style name="EmeraldForest" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#051811</item>
+    <item name="keyboardGradientStart">#09261C</item>
+    <item name="keyboardGradientEnd">#030F0A</item>
+    <item name="colorKey">#0E3325</item>
+    <item name="colorKeyActivated">#00E676</item>
+    <item name="colorKeyAction">#18533C</item>
+    <item name="colorKeySpaceBar">#0B2B1F</item>
+    <item name="colorLabel">#E8F5E9</item>
+    <item name="colorLabelPressed">#051811</item>
+    <item name="colorLabelActivated">#051811</item>
+    <item name="colorLabelLocked">#69F0AE</item>
+    <item name="colorSubLabel">#00E676</item>
+    <item name="keyBorderRadius">7dp</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#1B5E45</item>
+    <item name="keyBorderColorTop">#1B5E45</item>
+    <item name="keyBorderColorRight">#1B5E45</item>
+    <item name="keyBorderColorBottom">#1B5E45</item>
+    <item name="emoji_button_bg">#0E3325</item>
+    <item name="emoji_color">#00E676</item>
+    <item name="suggestions_background">#051811</item>
+  </style>
+  <style name="MidnightPurple" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#0D0B18</item>
+    <item name="keyboardGradientStart">#24123E</item>
+    <item name="keyboardGradientEnd">#0D0B18</item>
+    <item name="colorKey">#1C162E</item>
+    <item name="colorKeyActivated">#D500F9</item>
+    <item name="colorKeyAction">#3D2561</item>
+    <item name="colorKeySpaceBar">#161124</item>
+    <item name="colorLabel">#F3E5F5</item>
+    <item name="colorLabelPressed">#1A0020</item>
+    <item name="colorLabelActivated">#0D0B18</item>
+    <item name="colorLabelLocked">#FF4081</item>
+    <item name="colorSubLabel">#E040FB</item>
+    <item name="keyBorderRadius">8dp</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#2E2248</item>
+    <item name="keyBorderColorTop">#2E2248</item>
+    <item name="keyBorderColorRight">#2E2248</item>
+    <item name="keyBorderColorBottom">#2E2248</item>
+    <item name="emoji_button_bg">#1C162E</item>
+    <item name="emoji_color">#E040FB</item>
+    <item name="suggestions_background">#0D0B18</item>
+  </style>
+
+  <!-- Custom themes: Quantum Neon, Midnight Ocean, Graphite Pro,
+       Sri Lanka Heritage, and OLED Black. -->
+  <style name="QuantumNeon" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#07111F</item>
+    <item name="keyboardGradientStart">#0B1E33</item>
+    <item name="keyboardGradientEnd">#07111F</item>
+    <item name="colorKey">#10243B</item>
+    <item name="colorKeyActivated">#164E75</item>
+    <item name="colorKeyAction">#12324D</item>
+    <item name="colorKeySpaceBar">#0D2B43</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1.5dp</item>
+    <item name="keyBorderWidthAction">1dp</item>
+    <item name="keyBorderColorLeft">#164E75</item>
+    <item name="keyBorderColorTop">#1B5276</item>
+    <item name="keyBorderColorRight">#164E75</item>
+    <item name="keyBorderColorBottom">#0A263E</item>
+    <item name="colorLabel">#F4FBFF</item>
+    <item name="colorLabelPressed">#FFFFFF</item>
+    <item name="colorLabelActivated">#00D9FF</item>
+    <item name="colorLabelLocked">#B6FF00</item>
+    <item name="colorSubLabel">#9AC7DF</item>
+    <item name="emoji_button_bg">#10243B</item>
+    <item name="emoji_color">#F4FBFF</item>
+    <item name="clipboard_divider_color" type="color">#164E75</item>
+  </style>
+
+  <style name="MidnightOcean" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#071B2C</item>
+    <item name="keyboardGradientStart">#0B2A43</item>
+    <item name="keyboardGradientEnd">#061522</item>
+    <item name="colorKey">#12344A</item>
+    <item name="colorKeyActivated">#087E9B</item>
+    <item name="colorKeyAction">#0D4058</item>
+    <item name="colorKeySpaceBar">#0B2D42</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#1C5269</item>
+    <item name="keyBorderColorTop">#246078</item>
+    <item name="keyBorderColorRight">#1C5269</item>
+    <item name="keyBorderColorBottom">#0A263A</item>
+    <item name="colorLabel">#F0FAFF</item>
+    <item name="colorLabelActivated">#F7FEFF</item>
+    <item name="colorLabelLocked">#74E0B2</item>
+    <item name="colorSubLabel">#B0CEDB</item>
+    <item name="emoji_button_bg">#12344A</item>
+    <item name="emoji_color">#F0FAFF</item>
+    <item name="clipboard_divider_color" type="color">#1C5269</item>
+      <item name="colorLabelPressed">#FFFFFF</item>
+  </style>
+
+  <style name="GraphitePro" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="keyBorderRadius">9dp</item>
+    <item name="colorKeyboard">#1C2430</item>
+    <item name="colorKey">#293545</item>
+    <item name="colorKeyActivated">#3B536E</item>
+    <item name="colorKeyAction">#34475D</item>
+    <item name="colorKeySpaceBar">#253242</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1.2dp</item>
+    <item name="keyBorderColorLeft">#3C4C60</item>
+    <item name="keyBorderColorTop">#52657D</item>
+    <item name="keyBorderColorRight">#3C4C60</item>
+    <item name="keyBorderColorBottom">#202A38</item>
+    <item name="colorLabel">#F1F5FA</item>
+    <item name="colorLabelActivated">#B5D3FF</item>
+    <item name="colorLabelLocked">#8BD5A2</item>
+    <item name="colorSubLabel">#C0CBD8</item>
+    <item name="emoji_button_bg">#293545</item>
+    <item name="emoji_color">#F1F5FA</item>
+    <item name="clipboard_divider_color">#3C4C60</item>
+    <item name="keyBorderWidthAction">0.8dp</item>
+    <item name="keyBorderWidthSpaceBar">0.8dp</item>
+    <item name="suggestions_background">#1C2430</item>
+      <item name="keyboardGradientStart">#111B2B</item>
+    <item name="keyboardGradientEnd">#2B3D52</item>
+</style>
+
+  <style name="SinhalaHeritage" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#28151B</item>
+    <item name="keyboardGradientStart">#45202A</item>
+    <item name="keyboardGradientEnd">#28151B</item>
+    <item name="colorKey">#512630</item>
+    <item name="colorKeyActivated">#8B3945</item>
+    <item name="colorKeyAction">#402029</item>
+    <item name="colorKeySpaceBar">#3B2028</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#78404A</item>
+    <item name="keyBorderColorTop">#92535A</item>
+    <item name="keyBorderColorRight">#78404A</item>
+    <item name="keyBorderColorBottom">#351820</item>
+    <item name="colorLabel">#FFF4DF</item>
+    <item name="colorLabelActivated">#FFD166</item>
+    <item name="colorLabelLocked">#9FD5A4</item>
+    <item name="colorSubLabel">#E7C9B5</item>
+    <item name="emoji_button_bg">#512630</item>
+    <item name="emoji_color">#FFF4DF</item>
+    <item name="clipboard_divider_color" type="color">#78404A</item>
+  </style>
+
+  <style name="OledBlack" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#000000</item>
+    <item name="colorKey">#000000</item>
+    <item name="colorKeyActivated">#003B46</item>
+    <item name="colorKeyAction">#07151A</item>
+    <item name="colorKeySpaceBar">#030303</item>
+    <item name="keyBorderWidth">0.7dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#292929</item>
+    <item name="keyBorderColorTop">#333333</item>
+    <item name="keyBorderColorRight">#292929</item>
+    <item name="keyBorderColorBottom">#171717</item>
+    <item name="colorLabel">#FFFFFF</item>
+    <item name="colorLabelActivated">#55C7FF</item>
+    <item name="colorLabelLocked">#80FF80</item>
+    <item name="colorSubLabel">#C8C8C8</item>
+    <item name="keyBorderRadius">2dp</item>
+    <item name="emoji_button_bg">#000000</item>
+    <item name="emoji_color">#FFFFFF</item>
+    <item name="clipboard_divider_color" type="color">#292929</item>
+      <item name="keyboardGradientStart">#000000</item>
+    <item name="keyboardGradientEnd">#080D12</item>
+</style>
+
+
+  <!-- Additional themes from the 18-theme palette collection. -->
+  <style name="CyberPurple" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#100817</item>
+    <item name="keyboardGradientStart">#29103F</item>
+    <item name="keyboardGradientEnd">#100817</item>
+    <item name="colorKey">#241333</item>
+    <item name="colorKeyActivated">#7C3AED</item>
+    <item name="colorKeyAction">#351C4B</item>
+    <item name="colorKeySpaceBar">#1B1028</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#54306C</item>
+    <item name="keyBorderColorTop">#6D3C8C</item>
+    <item name="keyBorderColorRight">#54306C</item>
+    <item name="keyBorderColorBottom">#170D22</item>
+    <item name="colorLabel">#F8F0FF</item>
+    <item name="colorLabelActivated">#F0E1FF</item>
+    <item name="colorLabelLocked">#A3E635</item>
+    <item name="colorSubLabel">#C4A6D9</item>
+    <item name="emoji_button_bg">#241333</item>
+    <item name="emoji_color">#F8F0FF</item>
+  </style>
+
+  <style name="MatrixGreen" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#101713</item>
+    <item name="keyboardGradientStart">#1A2B20</item>
+    <item name="keyboardGradientEnd">#080D0A</item>
+    <item name="colorKey">#202C24</item>
+    <item name="colorKeyActivated">#2E7D32</item>
+    <item name="colorKeyAction">#26382A</item>
+    <item name="colorKeySpaceBar">#17241A</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#35563A</item>
+    <item name="keyBorderColorTop">#47784D</item>
+    <item name="keyBorderColorRight">#35563A</item>
+    <item name="keyBorderColorBottom">#111A13</item>
+    <item name="colorLabel">#E8F5E9</item>
+    <item name="colorLabelActivated">#DFFF8F</item>
+    <item name="colorLabelLocked">#76FF03</item>
+    <item name="colorSubLabel">#9BC7A0</item>
+    <item name="emoji_button_bg">#202C24</item>
+    <item name="emoji_color">#E8F5E9</item>
+  </style>
+
+  <style name="NeonRose" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#1D0C18</item>
+    <item name="keyboardGradientStart">#35102D</item>
+    <item name="keyboardGradientEnd">#160A16</item>
+    <item name="colorKey">#32182D</item>
+    <item name="colorKeyActivated">#C02678</item>
+    <item name="colorKeyAction">#48203E</item>
+    <item name="colorKeySpaceBar">#271426</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#633052</item>
+    <item name="keyBorderColorTop">#87406F</item>
+    <item name="keyBorderColorRight">#633052</item>
+    <item name="keyBorderColorBottom">#1B0C19</item>
+    <item name="colorLabel">#FFF0FA</item>
+    <item name="colorLabelActivated">#FFE2F5</item>
+    <item name="colorLabelLocked">#B6FF8A</item>
+    <item name="colorSubLabel">#E3A9CF</item>
+    <item name="emoji_button_bg">#32182D</item>
+    <item name="emoji_color">#FFF0FA</item>
+  </style>
+
+  <style name="ForestMist" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#14251D</item>
+    <item name="keyboardGradientStart">#1D382A</item>
+    <item name="keyboardGradientEnd">#101C16</item>
+    <item name="colorKey">#263D31</item>
+    <item name="colorKeyActivated">#477B5A</item>
+    <item name="colorKeyAction">#304B3A</item>
+    <item name="colorKeySpaceBar">#1B3024</item>
+    <item name="keyBorderWidth">0.7dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#466A51</item>
+    <item name="keyBorderColorTop">#5C8667</item>
+    <item name="keyBorderColorRight">#466A51</item>
+    <item name="keyBorderColorBottom">#17291E</item>
+    <item name="colorLabel">#F0F7F1</item>
+    <item name="colorLabelActivated">#EFF9F2</item>
+    <item name="colorLabelLocked">#D3F36B</item>
+    <item name="colorSubLabel">#B2CFB9</item>
+    <item name="emoji_button_bg">#263D31</item>
+    <item name="emoji_color">#F0F7F1</item>
+  </style>
+
+  <style name="ArcticBlue" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#EAF4FF</item>
+    <item name="colorKey">#FFFFFF</item>
+    <item name="colorKeyActivated">#C7E3FF</item>
+    <item name="colorKeyAction">#D8EAFC</item>
+    <item name="colorKeySpaceBar">#DCEEFF</item>
+    <item name="keyBorderWidth">0.7dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#C3D9EF</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#C3D9EF</item>
+    <item name="keyBorderColorBottom">#AFC9E2</item>
+    <item name="colorLabel">#17324D</item>
+    <item name="colorLabelActivated">#075DAA</item>
+    <item name="colorLabelLocked">#237A4B</item>
+    <item name="colorSubLabel">#466783</item>
+    <item name="emoji_button_bg">#D8EAFC</item>
+    <item name="emoji_color">#17324D</item>
+  </style>
+
+  <style name="Aurora" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#102A35</item>
+    <item name="keyboardGradientStart">#174A50</item>
+    <item name="keyboardGradientEnd">#211C42</item>
+    <item name="colorKey">#1A3A46</item>
+    <item name="colorKeyActivated">#287F80</item>
+    <item name="colorKeyAction">#263E52</item>
+    <item name="colorKeySpaceBar">#162F3B</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#35636A</item>
+    <item name="keyBorderColorTop">#4B8581</item>
+    <item name="keyBorderColorRight">#35636A</item>
+    <item name="keyBorderColorBottom">#142A37</item>
+    <item name="colorLabel">#F0FFFC</item>
+    <item name="colorLabelActivated">#F6FDFC</item>
+    <item name="colorLabelLocked">#B7F36B</item>
+    <item name="colorSubLabel">#B8D9DE</item>
+    <item name="emoji_button_bg">#1A3A46</item>
+    <item name="emoji_color">#F0FFFC</item>
+  </style>
+
+  <style name="OceanTeal" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#073B3A</item>
+    <item name="keyboardGradientStart">#0A4A48</item>
+    <item name="keyboardGradientEnd">#052B2B</item>
+    <item name="colorKey">#0E504D</item>
+    <item name="colorKeyActivated">#1C9B88</item>
+    <item name="colorKeyAction">#145B56</item>
+    <item name="colorKeySpaceBar">#0A413F</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#23766D</item>
+    <item name="keyBorderColorTop">#31988A</item>
+    <item name="keyBorderColorRight">#23766D</item>
+    <item name="keyBorderColorBottom">#062F2E</item>
+    <item name="colorLabel">#E8FFFA</item>
+    <item name="colorLabelActivated">#0B2721</item>
+    <item name="colorLabelLocked">#B9FBC0</item>
+    <item name="colorSubLabel">#A6DCD4</item>
+    <item name="emoji_button_bg">#0E504D</item>
+    <item name="emoji_color">#E8FFFA</item>
+      <item name="colorLabelPressed">#0B2721</item>
+  </style>
+
+  <style name="RoyalGold" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#211A08</item>
+    <item name="keyboardGradientStart">#4A3A0B</item>
+    <item name="keyboardGradientEnd">#171205</item>
+    <item name="colorKey">#382D0B</item>
+    <item name="colorKeyActivated">#B18A16</item>
+    <item name="colorKeyAction">#4B3B10</item>
+    <item name="colorKeySpaceBar">#2D2409</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#79611B</item>
+    <item name="keyBorderColorTop">#A58B35</item>
+    <item name="keyBorderColorRight">#79611B</item>
+    <item name="keyBorderColorBottom">#211905</item>
+    <item name="colorLabel">#FFF8D8</item>
+    <item name="colorLabelActivated">#211A08</item>
+    <item name="colorLabelPressed">#211A08</item>
+    <item name="colorLabelLocked">#B8E986</item>
+    <item name="colorSubLabel">#D8C783</item>
+    <item name="emoji_button_bg">#382D0B</item>
+    <item name="emoji_color">#FFF8E7</item>
+  </style>
+
+  <style name="SinhalaSand" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#FFF4E6</item>
+    <item name="colorKey">#FFFFFF</item>
+    <item name="colorKeyActivated">#E8B78E</item>
+    <item name="colorKeyAction">#F2E0D0</item>
+    <item name="colorKeySpaceBar">#F5E5D6</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">1.2dp</item>
+    <item name="keyBorderColorLeft">#DCC5B2</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#DCC5B2</item>
+    <item name="keyBorderColorBottom">#C9AD98</item>
+    <item name="colorLabel">#39271F</item>
+    <item name="colorLabelActivated">#573321</item>
+    <item name="colorLabelLocked">#3E7A4A</item>
+    <item name="colorSubLabel">#795548</item>
+    <item name="emoji_button_bg">#F2E0D0</item>
+    <item name="emoji_color">#39271F</item>
+    <item name="keyBorderRadius">6dp</item>
+    <item name="keyBorderWidthAction">0.8dp</item>
+    <item name="keyBorderWidthSpaceBar">0.8dp</item>
+      <item name="keyboardGradientStart">#EAC9A6</item>
+    <item name="keyboardGradientEnd">#FFF2DE</item>
+</style>
+
+  <style name="QuietTeal" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#10191B</item>
+    <item name="keyboardGradientStart">#192629</item>
+    <item name="keyboardGradientEnd">#10191B</item>
+    <item name="colorKey">#192629</item>
+    <item name="colorKeyActivated">#43D9C5</item>
+    <item name="colorKeyAction">#243437</item>
+    <item name="colorKeySpaceBar">#243437</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#405659</item>
+    <item name="keyBorderColorTop">#405659</item>
+    <item name="keyBorderColorRight">#405659</item>
+    <item name="keyBorderColorBottom">#10191B</item>
+    <item name="colorLabel">#F3F8F7</item>
+    <item name="colorLabelPressed">#082321</item>
+    <item name="colorLabelActivated">#082321</item>
+    <item name="colorLabelLocked">#F2B86B</item>
+    <item name="colorSubLabel">#B7C8C7</item>
+    <item name="emoji_button_bg">#192629</item>
+    <item name="emoji_color">#F3F8F7</item>
+    <item name="clipboard_divider_color" type="color">#405659</item>
+    <item name="suggestions_background">#10191B</item>
+  </style>
+
+  <style name="SoftLavender" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#F4F0FF</item>
+    <item name="colorKey">#FFFFFF</item>
+    <item name="colorKeyActivated">#DDD2F8</item>
+    <item name="colorKeyAction">#E9E1FA</item>
+    <item name="colorKeySpaceBar">#EDE6FC</item>
+    <item name="keyBorderWidth">0.7dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#D4C8ED</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#D4C8ED</item>
+    <item name="keyBorderColorBottom">#C2B3E0</item>
+    <item name="colorLabel">#302545</item>
+    <item name="colorLabelActivated">#684F9B</item>
+    <item name="colorLabelLocked">#39734A</item>
+    <item name="colorSubLabel">#66587D</item>
+    <item name="emoji_button_bg">#E9E1FA</item>
+    <item name="emoji_color">#302545</item>
+  </style>
+
+  <style name="HighContrast" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#000000</item>
+    <item name="colorKey">#000000</item>
+    <item name="colorKeyActivated">#FFFF00</item>
+    <item name="colorKeyAction">#111111</item>
+    <item name="colorKeySpaceBar">#080808</item>
+    <item name="keyBorderWidth">1.5dp</item>
+    <item name="keyBorderWidthActivated">2dp</item>
+    <item name="keyBorderColorLeft">#FFFFFF</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#FFFFFF</item>
+    <item name="keyBorderColorBottom">#FFFFFF</item>
+    <item name="colorLabel">#FFFFFF</item>
+    <item name="colorLabelPressed">#000000</item>
+    <item name="colorLabelActivated">#000000</item>
+    <item name="colorLabelLocked">#FFFF00</item>
+    <item name="colorSubLabel">#FFFFFF</item>
+    <item name="keyBorderRadius">2dp</item>
+    <item name="emoji_button_bg">#000000</item>
+    <item name="emoji_color">#FFFFFF</item>
+    <item name="keyBorderWidthAction">1.5dp</item>
+    <item name="keyBorderWidthSpaceBar">1.5dp</item>
+  </style>
+
+  <style name="GruvboxDark" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#282828</item>
+    <item name="colorKey">#3C3836</item>
+    <item name="colorKeyActivated">#FE8019</item>
+    <item name="colorKeyAction">#504945</item>
+    <item name="colorKeySpaceBar">#32302F</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">0.8dp</item>
+    <item name="keyBorderColorBottom">#282828</item>
+    <item name="colorLabel">#EBDBB2</item>
+    <item name="colorLabelActivated">#2B1C12</item>
+    <item name="colorLabelLocked">#B8BB26</item>
+    <item name="colorSubLabel">#AFA18E</item>
+    <item name="emoji_button_bg">#32302F</item>
+    <item name="emoji_color">#EBDBB2</item>
+    <item name="keyBorderRadius">3dp</item>
+    <item name="keyBorderWidthAction">1dp</item>
+    <item name="keyBorderWidthSpaceBar">1dp</item>
+    <item name="keyBorderColorLeft">#504945</item>
+    <item name="keyBorderColorTop">#665C54</item>
+    <item name="keyBorderColorRight">#504945</item>
+    <item name="colorLabelPressed">#2B1C12</item>
+      <item name="keyboardGradientStart">#1D1915</item>
+    <item name="keyboardGradientEnd">#3A2D22</item>
+</style>
+
+  <style name="GruvboxLight" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#FBF1C7</item>
+    <item name="colorKey">#EBDBB2</item>
+    <item name="colorKeyActivated">#FBF1C7</item>
+    <item name="colorKeyAction">#D5C4A1</item>
+    <item name="colorKeySpaceBar">#E0D2AE</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">0dp</item>
+    <item name="keyBorderColorBottom">#BDAE93</item>
+    <item name="colorLabel">#3C3836</item>
+    <item name="colorLabelActivated">#AF3A03</item>
+    <item name="colorLabelLocked">#79740E</item>
+    <item name="colorSubLabel">#695E55</item>
+    <item name="emoji_button_bg">#E0D2AE</item>
+    <item name="emoji_color">#3C3836</item>
+  </style>
+
+  <style name="SolarizedDark" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#002B36</item>
+    <item name="colorKey">#073642</item>
+    <item name="colorKeyActivated">#DCA64B</item>
+    <item name="colorKeyAction">#075568</item>
+    <item name="colorKeySpaceBar">#083B49</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">0.8dp</item>
+    <item name="keyBorderColorBottom">#002B36</item>
+    <item name="colorLabel">#93A1A1</item>
+    <item name="colorLabelActivated">#302309</item>
+    <item name="colorLabelLocked">#859900</item>
+    <item name="colorSubLabel">#8C9DA2</item>
+    <item name="emoji_button_bg">#00212B</item>
+    <item name="emoji_color">#93A1A1</item>
+    <item name="keyBorderRadius">4dp</item>
+    <item name="keyBorderWidthAction">1dp</item>
+    <item name="keyBorderWidthSpaceBar">1dp</item>
+    <item name="keyBorderColorLeft">#0B5262</item>
+    <item name="keyBorderColorTop">#176071</item>
+    <item name="keyBorderColorRight">#0B5262</item>
+    <item name="colorLabelPressed">#302309</item>
+      <item name="keyboardGradientStart">#001D26</item>
+    <item name="keyboardGradientEnd">#00414C</item>
+</style>
+
+  <style name="SepiaWarm" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#F4ECD8</item>
+    <item name="colorKey">#E8DEC5</item>
+    <item name="colorKeyActivated">#F4ECD8</item>
+    <item name="colorKeyAction">#DCD0B4</item>
+    <item name="colorKeySpaceBar">#DFD3B8</item>
+    <item name="keyBorderWidth">1dp</item>
+    <item name="keyBorderWidthActivated">0dp</item>
+    <item name="keyBorderColorBottom">#C8BCA0</item>
+    <item name="colorLabel">#433422</item>
+    <item name="colorLabelActivated">#8C501E</item>
+    <item name="colorLabelLocked">#5E7028</item>
+    <item name="colorSubLabel">#705F4A</item>
+    <item name="emoji_button_bg">#DFD3B8</item>
+    <item name="emoji_color">#433422</item>
+  </style>
+
+  <style name="HighContrastYellow" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#000000</item>
+    <item name="colorKey">#121212</item>
+    <item name="colorKeyActivated">#2A2A00</item>
+    <item name="colorKeyAction">#1F1F1F</item>
+    <item name="colorKeySpaceBar">#121212</item>
+    <item name="keyBorderWidth">1.5dp</item>
+    <item name="keyBorderWidthActivated">2.5dp</item>
+    <item name="keyBorderColorLeft">#FFFF00</item>
+    <item name="keyBorderColorTop">#FFFF00</item>
+    <item name="keyBorderColorRight">#FFFF00</item>
+    <item name="keyBorderColorBottom">#FFFF00</item>
+    <item name="colorLabel">#FFFF00</item>
+    <item name="colorLabelPressed">#FFFF00</item>
+    <item name="colorLabelActivated">#FFFF00</item>
+    <item name="colorLabelLocked">#00FF00</item>
+    <item name="colorSubLabel">#FFFFAA</item>
+    <item name="keyBorderRadius">3dp</item>
+    <item name="emoji_button_bg">#1A1A00</item>
+    <item name="emoji_color">#FFFF00</item>
+  </style>
+
+  <style name="LankaBlue" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#0A1A2F</item>
+    <item name="keyboardGradientStart">#0B2040</item>
+    <item name="keyboardGradientEnd">#050C16</item>
+    <item name="colorKey">#112D55</item>
+    <item name="colorKeyActivated">#1F4F99</item>
+    <item name="colorKeyAction">#173B70</item>
+    <item name="colorKeySpaceBar">#0F2545</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#1C4685</item>
+    <item name="keyBorderColorTop">#255BB0</item>
+    <item name="keyBorderColorRight">#1C4685</item>
+    <item name="keyBorderColorBottom">#0A1C36</item>
+    <item name="colorLabel">#E8F1FF</item>
+    <item name="colorLabelActivated">#A2C7FF</item>
+    <item name="colorLabelLocked">#A3FFB3</item>
+    <item name="colorSubLabel">#99C2FF</item>
+    <item name="emoji_button_bg">#112D55</item>
+    <item name="emoji_color">#E8F1FF</item>
+  </style>
+
+  <style name="UnexpectedKeyboard" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#111827</item>
+    <item name="keyboardGradientStart">#394B59</item>
+    <item name="keyboardGradientEnd">#111827</item>
+    <item name="colorKey">#394B59</item>
+    <item name="colorKeyActivated">#E0B36A</item>
+    <item name="colorKeyAction">#7C8C72</item>
+    <item name="colorKeySpaceBar">#394B59</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#394B59</item>
+    <item name="keyBorderColorTop">#7C8C72</item>
+    <item name="keyBorderColorRight">#394B59</item>
+    <item name="keyBorderColorBottom">#111827</item>
+    <item name="colorLabel">#F2E9DA</item>
+    <item name="colorLabelActivated">#111827</item>
+    <item name="colorLabelPressed">#111827</item>
+    <item name="colorLabelLocked">#E0B36A</item>
+    <item name="colorSubLabel">#F2E9DA</item>
+    <item name="emoji_button_bg">#394B59</item>
+    <item name="emoji_color">#F2E9DA</item>
+    <item name="clipboard_divider_color">#7C8C72</item>
+  </style>
+
+  <style name="RoseQuartz" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#FFF1F5</item>
+    <item name="colorKey">#FFFFFF</item>
+    <item name="colorKeyActivated">#F4C9D8</item>
+    <item name="colorKeyAction">#FBE0E9</item>
+    <item name="colorKeySpaceBar">#F9DCE6</item>
+    <item name="keyBorderWidth">0.7dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#E8B8C9</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#E8B8C9</item>
+    <item name="keyBorderColorBottom">#DCA5B9</item>
+    <item name="colorLabel">#40202B</item>
+    <item name="colorLabelActivated">#6B2944</item>
+    <item name="colorLabelPressed">#6B2944</item>
+    <item name="colorLabelLocked">#276749</item>
+    <item name="colorSubLabel">#704B59</item>
+    <item name="emoji_button_bg">#FBE0E9</item>
+    <item name="emoji_color">#40202B</item>
+  </style>
+
+  <style name="OceanBreeze" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#E5FCF7</item>
+    <item name="colorKey">#FFFFFF</item>
+    <item name="colorKeyActivated">#9DE9D8</item>
+    <item name="colorKeyAction">#C9F5E9</item>
+    <item name="colorKeySpaceBar">#C0F0E2</item>
+    <item name="keyBorderWidth">0.7dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#A4DCCE</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#A4DCCE</item>
+    <item name="keyBorderColorBottom">#83CDBB</item>
+    <item name="colorLabel">#123F3B</item>
+    <item name="colorLabelActivated">#006B61</item>
+    <item name="colorLabelPressed">#006B61</item>
+    <item name="colorLabelLocked">#276749</item>
+    <item name="colorSubLabel">#39736B</item>
+    <item name="emoji_button_bg">#C9F5E9</item>
+    <item name="emoji_color">#173843</item>
+  </style>
+
+  <style name="CitrusPop" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#F8FBE8</item>
+    <item name="colorKey">#FFFFFF</item>
+    <item name="colorKeyActivated">#DDEB9C</item>
+    <item name="colorKeyAction">#EEF5C9</item>
+    <item name="colorKeySpaceBar">#EAF2BC</item>
+    <item name="keyBorderWidth">0.7dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#D0DDA0</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#D0DDA0</item>
+    <item name="keyBorderColorBottom">#B9C982</item>
+    <item name="colorLabel">#303719</item>
+    <item name="colorLabelActivated">#485719</item>
+    <item name="colorLabelPressed">#485719</item>
+    <item name="colorLabelLocked">#23613B</item>
+    <item name="colorSubLabel">#59643A</item>
+    <item name="emoji_button_bg">#EEF5C9</item>
+    <item name="emoji_color">#303719</item>
+  </style>
+
+  <style name="CopperNight" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#17100D</item>
+    <item name="keyboardGradientStart">#382017</item>
+    <item name="keyboardGradientEnd">#17100D</item>
+    <item name="colorKey">#302019</item>
+    <item name="colorKeyActivated">#8C4A2F</item>
+    <item name="colorKeyAction">#472B20</item>
+    <item name="colorKeySpaceBar">#261913</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#65402E</item>
+    <item name="keyBorderColorTop">#76503A</item>
+    <item name="keyBorderColorRight">#65402E</item>
+    <item name="keyBorderColorBottom">#21140F</item>
+    <item name="colorLabel">#FFF4EC</item>
+    <item name="colorLabelActivated">#FFFFFF</item>
+    <item name="colorLabelPressed">#FFFFFF</item>
+    <item name="colorLabelLocked">#B7E4A5</item>
+    <item name="colorSubLabel">#E0BCA8</item>
+    <item name="emoji_button_bg">#302019</item>
+    <item name="emoji_color">#FFF4EC</item>
+  </style>
+
+  <style name="BerryNoir" parent="BaseTheme">
+    <item name="isLightTheme">false</item>
+    <item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#150B20</item>
+    <item name="keyboardGradientStart">#2B1640</item>
+    <item name="keyboardGradientEnd">#100817</item>
+    <item name="colorKey">#291638</item>
+    <item name="colorKeyActivated">#8B45B5</item>
+    <item name="colorKeyAction">#3B2050</item>
+    <item name="colorKeySpaceBar">#21122E</item>
+    <item name="keyBorderWidth">0.8dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#58366F</item>
+    <item name="keyBorderColorTop">#754A8F</item>
+    <item name="keyBorderColorRight">#58366F</item>
+    <item name="keyBorderColorBottom">#1C1027</item>
+    <item name="colorLabel">#F7F0FF</item>
+    <item name="colorLabelActivated">#FFFFFF</item>
+    <item name="colorLabelPressed">#FFFFFF</item>
+    <item name="colorLabelLocked">#A7E7B0</item>
+    <item name="colorSubLabel">#D0B6E8</item>
+    <item name="emoji_button_bg">#291638</item>
+    <item name="emoji_color">#FFF1FA</item>
+  </style>
+
+  <style name="MintMatcha" parent="BaseTheme">
+    <item name="isLightTheme">true</item>
+    <item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#E6F8EF</item>
+    <item name="colorKey">#FFFFFF</item>
+    <item name="colorKeyActivated">#A8DFC1</item>
+    <item name="colorKeyAction">#CDEEDB</item>
+    <item name="colorKeySpaceBar">#C3E9D3</item>
+    <item name="keyBorderWidth">0.7dp</item>
+    <item name="keyBorderWidthActivated">1dp</item>
+    <item name="keyBorderColorLeft">#A6D5BC</item>
+    <item name="keyBorderColorTop">#FFFFFF</item>
+    <item name="keyBorderColorRight">#A6D5BC</item>
+    <item name="keyBorderColorBottom">#88C4A5</item>
+    <item name="colorLabel">#173D2B</item>
+    <item name="colorLabelActivated">#17623D</item>
+    <item name="colorLabelPressed">#17623D</item>
+    <item name="colorLabelLocked">#276749</item>
+    <item name="colorSubLabel">#3F7156</item>
+    <item name="emoji_button_bg">#CDEEDB</item>
+    <item name="emoji_color">#1D3927</item>
+  </style>
+
+  <!-- New curated themes: deliberately opaque keycaps keep labels readable. -->
+  <style name="Glass" parent="BaseTheme">
+    <item name="isLightTheme">true</item><item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#D7E5EC</item><item name="keyboardGradientStart">#F1F8FA</item><item name="keyboardGradientEnd">#C3D7E2</item>
+    <item name="colorKey">#F8FCFD</item><item name="colorKeyActivated">#A8CFD9</item><item name="colorKeyAction">#E0EDF1</item><item name="colorKeySpaceBar">#D3E5EA</item>
+    <item name="keyBorderRadius">12dp</item><item name="keyBorderWidth">0.5dp</item><item name="keyBorderColorLeft">#BDD2DA</item><item name="keyBorderColorTop">#FFFFFF</item><item name="keyBorderColorRight">#BDD2DA</item><item name="keyBorderColorBottom">#A7C1CB</item>
+    <item name="colorLabel">#1A3541</item><item name="colorLabelActivated">#145C70</item><item name="colorLabelPressed">#145C70</item><item name="colorLabelLocked">#14532D</item><item name="colorSubLabel">#476A76</item><item name="emoji_button_bg">#E0EDF1</item><item name="emoji_color">#183247</item>
+  </style>
+  <style name="AuroraFlow" parent="BaseTheme">
+    <item name="isLightTheme">false</item><item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#11162E</item><item name="keyboardGradientStart">#173D66</item><item name="keyboardGradientEnd">#34204F</item>
+    <item name="colorKey">#202B49</item><item name="colorKeyActivated">#2F69C0</item><item name="colorKeyAction">#283452</item><item name="colorKeySpaceBar">#1A2540</item>
+    <item name="keyBorderRadius">8dp</item><item name="keyBorderWidth">0.8dp</item><item name="keyBorderColorLeft">#3B5483</item><item name="keyBorderColorTop">#4B72A8</item><item name="keyBorderColorRight">#334975</item><item name="keyBorderColorBottom">#111A31</item>
+    <item name="colorLabel">#F2F5FF</item><item name="colorLabelActivated">#FFFFFF</item><item name="colorLabelPressed">#FFFFFF</item><item name="colorLabelLocked">#9FE8D4</item><item name="colorSubLabel">#B8C7E8</item><item name="emoji_button_bg">#1A2540</item><item name="emoji_color">#F1FAFF</item>
+  </style>
+  <style name="ZenMinimal" parent="BaseTheme">
+    <item name="isLightTheme">true</item><item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#F3F0E8</item><item name="colorKey">#FFFEFA</item><item name="colorKeyActivated">#D8E0D2</item><item name="colorKeyAction">#E9E8DF</item><item name="colorKeySpaceBar">#E5E4DA</item>
+    <item name="keyBorderRadius">4dp</item><item name="keyBorderWidth">0.5dp</item><item name="keyBorderColorLeft">#E0DED4</item><item name="keyBorderColorTop">#FFFFFF</item><item name="keyBorderColorRight">#E0DED4</item><item name="keyBorderColorBottom">#D1CFC4</item>
+    <item name="colorLabel">#292F2A</item><item name="colorLabelActivated">#365B43</item><item name="colorLabelPressed">#365B43</item><item name="colorLabelLocked">#276749</item><item name="colorSubLabel">#555F55</item><item name="emoji_button_bg">#E9E8DF</item><item name="emoji_color">#292F2A</item>
+  </style>
+  <style name="Soft3D" parent="BaseTheme">
+    <item name="isLightTheme">true</item><item name="android:isLightTheme" tools:targetApi="29">true</item>
+    <item name="colorKeyboard">#E9E7F8</item><item name="keyboardGradientStart">#F5F3FF</item><item name="keyboardGradientEnd">#D7D4F0</item>
+    <item name="colorKey">#FCFBFF</item><item name="colorKeyActivated">#C3BDED</item><item name="colorKeyAction">#E9E6FA</item><item name="colorKeySpaceBar">#E0DDF6</item>
+    <item name="keyBorderRadius">9dp</item><item name="keyBorderWidth">1dp</item><item name="keyBorderWidthActivated">1dp</item><item name="keyBorderColorLeft">#CFC9E8</item><item name="keyBorderColorTop">#FFFFFF</item><item name="keyBorderColorRight">#CFC9E8</item><item name="keyBorderColorBottom">#B8B1D8</item>
+    <item name="colorLabel">#30284D</item><item name="colorLabelActivated">#51408F</item><item name="colorLabelPressed">#51408F</item><item name="colorLabelLocked">#276749</item><item name="colorSubLabel">#655D82</item><item name="emoji_button_bg">#E9E6FA</item><item name="emoji_color">#202C49</item>
+  </style>
+  <style name="PixelRetro" parent="BaseTheme">
+    <item name="isLightTheme">false</item><item name="android:isLightTheme" tools:targetApi="29">false</item>
+    <item name="colorKeyboard">#171A2B</item><item name="keyboardGradientStart">#252747</item><item name="keyboardGradientEnd">#151827</item>
+    <item name="colorKey">#292D49</item><item name="colorKeyActivated">#E0C45C</item><item name="colorKeyAction">#343958</item><item name="colorKeySpaceBar">#30344F</item>
+    <item name="keyBorderRadius">1dp</item><item name="keyBorderWidth">1dp</item><item name="keyBorderWidthActivated">1dp</item><item name="keyBorderColorLeft">#454B70</item><item name="keyBorderColorTop">#555B80</item><item name="keyBorderColorRight">#343A5C</item><item name="keyBorderColorBottom">#101323</item>
+    <item name="colorLabel">#F8F7E8</item><item name="colorLabelActivated">#171A2B</item><item name="colorLabelPressed">#171A2B</item><item name="colorLabelLocked">#8EE6A0</item><item name="colorSubLabel">#D0D3EB</item><item name="emoji_button_bg">#292D49</item><item name="emoji_color">#F8F7E8</item>
+  </style>
+
+</resources>

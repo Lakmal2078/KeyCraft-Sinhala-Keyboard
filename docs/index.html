@@ -1,0 +1,1933 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="BRomfMHk3s5s2hfpJgRsYzyGnWL0XmMIUfrT1-8ROXo" />
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Download KeyCraft Sinhala Keyboard v1.4.3 for Android 10+. Type Sinhala offline with improved word suggestions, Singlish input, and Backspace that refreshes suggestions.">
+  <title>KeyCraft Sinhala Keyboard v1.4.3 for Android</title>
+  <link rel="canonical" href="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <!-- Open Graph Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="KeyCraft Sinhala Keyboard for Android" />
+  <meta property="og:description" content="Type Sinhala offline with KeyCraft. Use the direct Sinhala layout or type in Singlish to get Sinhala suggestions." />
+  <meta property="og:url" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/" />
+  <meta property="og:image" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg" />
+  <meta property="og:image:secure_url" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:alt" content="KeyCraft Sinhala Keyboard showing ආයුබෝවන් as a suggestion for ayubowan" />
+  <meta property="og:site_name" content="KeyCraft" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="KeyCraft Sinhala Keyboard for Android" />
+  <meta name="twitter:description" content="Type Sinhala offline with KeyCraft. Use the direct Sinhala layout or type in Singlish to get Sinhala suggestions." />
+  <meta name="twitter:image" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg" />
+  <meta name="twitter:image:alt" content="KeyCraft Sinhala Keyboard showing ආයුබෝවන් as a suggestion for ayubowan" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "KeyCraft Sinhala Keyboard",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Android 10 or later",
+    "softwareVersion": "1.4.3",
+    "description": "A free, open-source Android keyboard with offline Sinhala word suggestions, on-device Singlish transliteration, and improved Backspace editing.",
+    "url": "https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/",
+    "image": "https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg",
+    "downloadUrl": "https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/download/v1.4.3/KeyCraft-Sinhala-Keyboard-release.apk",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --surface-1: #111c30;
+      --surface-2: #16243b;
+      --surface-3: #1d2f4a;
+      --text: #f3f7fc;
+      --muted: #a8b8cd;
+      --accent: #69e0c0;
+      --accent-strong: #9af2d9;
+      --accent-ink: #06251e;
+      --accent-soft: rgba(105, 224, 192, 0.14);
+      --tertiary: #ff9f43;
+      --line: #293c57;
+      --line-strong: #3c5678;
+      --max: 1160px;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-lg: 0 24px 64px rgba(3, 8, 18, 0.55);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Sinhala", "Iskoola Pota", sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; overflow-x: clip; }
+    body {
+      margin: 0;
+      overflow-x: clip;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 75% 45% at 85% -6%, var(--accent-soft), transparent 60%),
+        radial-gradient(ellipse 55% 35% at 8% 18%, rgba(56, 189, 248, 0.08), transparent 65%),
+        var(--bg);
+      font: 16px/1.65 var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-underline-offset: 4px; }
+    a:hover { color: var(--accent-strong); }
+    button, input, textarea { font: inherit; color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+    .skip-link {
+      position: fixed; z-index: 50; top: 12px; left: 12px; transform: translateY(-180%);
+      padding: 10px 16px; border-radius: 12px; background: var(--accent);
+      color: var(--accent-ink); font-weight: 800; text-decoration: none;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+
+    /* Language switching */
+    .si { display: none; }
+    body[data-lang="si"] .en { display: none !important; }
+    body[data-lang="si"] .si { display: initial; }
+    body[data-lang="si"] .si-block { display: block; }
+    .si-block { display: none; }
+    body[data-lang="si"] .en-block { display: none !important; }
+
+    /* Material 3 Top App Bar */
+    .site-header {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(18px);
+      background: rgba(11, 18, 32, 0.86);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .header-inner {
+      min-height: 74px; display: flex; align-items: center;
+      justify-content: space-between; gap: 18px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 11px;
+      color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.12rem;
+      letter-spacing: -0.02em;
+    }
+    .brand img { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+    .brand-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 800;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(105, 224, 192, 0.3);
+    }
+    .nav-wrap { display: flex; align-items: center; gap: 18px; }
+    nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    nav a {
+      padding: 8px 12px; border-radius: 999px;
+      color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 600;
+      transition: background .18s ease, color .18s ease;
+    }
+    nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+    .lang-switch {
+      display: inline-flex; gap: 3px; padding: 4px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: var(--surface-2); white-space: nowrap;
+    }
+    .lang-switch button {
+      border: 0; border-radius: 999px; padding: 6px 12px; color: var(--muted);
+      background: transparent; cursor: pointer; font-size: .82rem; font-weight: 800;
+      transition: background .18s ease, color .18s ease;
+    }
+    .lang-switch button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); }
+
+    /* M3 Buttons & Chips */
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 48px; padding: 12px 20px; border: 1px solid var(--line-strong);
+      border-radius: 999px; color: var(--text); background: var(--surface-2);
+      font-weight: 700; text-decoration: none; cursor: pointer;
+      transition: transform .15s ease, border-color .18s ease, background .18s ease;
+    }
+    .button:hover { border-color: var(--accent); background: var(--surface-3); }
+    .button:active { transform: scale(0.98); }
+    .button.primary {
+      border-color: var(--accent); color: var(--accent-ink); background: var(--accent);
+      font-weight: 800; box-shadow: 0 10px 28px rgba(105, 224, 192, 0.22);
+    }
+    .button.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
+    .button.tonal {
+      border-color: transparent; background: var(--accent-soft); color: var(--accent-strong);
+    }
+    .button.tonal:hover { background: rgba(105, 224, 192, 0.24); }
+    .button.sm { min-height: 38px; padding: 7px 14px; font-size: .86rem; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .m3-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 38px; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface-1);
+      color: var(--muted); font-size: .85rem; font-weight: 700; cursor: pointer;
+      transition: all .16s ease;
+    }
+    .m3-chip:hover { border-color: var(--accent); color: var(--text); }
+    .m3-chip[aria-pressed="true"], .m3-chip.active {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong);
+    }
+
+    /* Section Headings */
+    section { padding: 56px 0; scroll-margin-top: 86px; }
+    .section-head { max-width: 740px; margin-bottom: 28px; }
+    .section-kicker {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 12px; margin-bottom: 12px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    }
+    h1 {
+      margin: 14px 0 18px;
+      font-size: clamp(2.55rem, 5.4vw, 4.4rem); line-height: 1.06; letter-spacing: -.045em;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3.6vw, 2.4rem); line-height: 1.16; letter-spacing: -.03em;
+    }
+    h3 { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; }
+    .section-head p { margin: 0; color: var(--muted); }
+
+    .m3-card {
+      min-width: 0;
+      background: linear-gradient(155deg, var(--surface-2), var(--surface-1));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(4, 9, 20, 0.25);
+    }
+    .noscript-banner {
+      margin: 18px 0 0; padding: 14px 18px; border-radius: var(--radius-md);
+      border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text);
+      font-size: .92rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: grid; grid-template-columns: 1.05fr .95fr;
+      align-items: center; gap: 42px; padding: 54px 0 44px;
+    }
+    .hero > div { min-width: 0; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--line-strong);
+      color: var(--accent); font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .hero-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .lead { max-width: 610px; color: var(--muted); font-size: clamp(1.02rem, 1.8vw, 1.15rem); margin: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .pill {
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03); color: var(--muted); font-size: .82rem; font-weight: 600;
+    }
+    .hero-stage {
+      position: relative;
+      padding: 18px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(160deg, rgba(29, 47, 74, 0.85), rgba(14, 23, 39, 0.95));
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-lg);
+    }
+    .preview-img {
+      display: block; width: 100%; height: auto;
+      border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .hero-stat-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
+    }
+    .stat-mini {
+      padding: 12px 14px; border-radius: var(--radius-md);
+      background: rgba(9, 17, 30, 0.72); border: 1px solid var(--line);
+    }
+    .stat-mini strong { display: block; color: var(--accent); font-size: 1.06rem; }
+    .stat-mini span { display: block; color: var(--muted); font-size: .78rem; }
+
+    /* Smart Setup Progress Bar & Checklist */
+    .setup-shell {
+      display: grid; gap: 20px;
+    }
+    .progress-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+      padding: 20px 24px; border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
+      border: 1px solid var(--line-strong);
+    }
+    .progress-meta { flex: 1 1 280px; }
+    .progress-title-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px;
+    }
+    .progress-title-row strong { font-size: 1rem; }
+    .progress-pct {
+      padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: .82rem;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .progress-track {
+      width: 100%; height: 10px; border-radius: 999px;
+      background: #0a1220; overflow: hidden; border: 1px solid var(--line);
+    }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      transition: width .32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    .smart-step {
+      min-width: 0;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      padding: 22px; border-radius: var(--radius-lg);
+      background: linear-gradient(160deg, var(--surface-2), var(--surface-1));
+      border: 1px solid var(--line); transition: border-color .2s ease, transform .18s ease;
+    }
+    .smart-step.completed {
+      border-color: var(--accent);
+      background: linear-gradient(160deg, rgba(22, 48, 56, 0.9), var(--surface-1));
+    }
+    .step-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .step-num {
+      display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+      background: var(--accent); color: var(--accent-ink); font-weight: 900; font-size: .95rem;
+    }
+    .step-check-btn {
+      display: inline-flex; align-items: center; gap: 7px; min-height: 38px;
+      padding: 7px 12px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line-strong); background: rgba(9, 17, 30, 0.7);
+      color: var(--muted); font-size: .8rem; font-weight: 700;
+      transition: all .18s ease;
+    }
+    .step-check-btn[aria-checked="true"] {
+      background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+    }
+    .smart-step p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .oem-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .oem-tab {
+      min-height: 38px; padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+      border: 1px solid var(--line); background: #091220; color: var(--muted); cursor: pointer;
+    }
+    .oem-tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .oem-tip-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+      background: #091220; border: 1px solid var(--line); color: var(--text); font-size: .82rem;
+    }
+    .checksum-inline {
+      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: #091220; border: 1px solid var(--line);
+    }
+    .checksum-inline code {
+      display: block; font-family: var(--font-mono); font-size: .72rem;
+      color: var(--accent-strong); overflow-wrap: anywhere; margin-bottom: 8px;
+    }
+
+    /* Live Theme Studio */
+    .theme-studio-grid {
+      display: grid; grid-template-columns: 1.02fr .98fr; gap: 20px; align-items: start;
+    }
+    .swatch-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
+    }
+    .theme-swatch {
+      display: flex; flex-direction: column; gap: 8px; padding: 11px; text-align: left;
+      border-radius: var(--radius-md); border: 1px solid var(--line);
+      background: rgba(9, 17, 30, 0.72); cursor: pointer;
+      transition: transform .15s ease, border-color .18s ease;
+    }
+    .theme-swatch:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .theme-swatch[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+      background: var(--surface-3);
+    }
+    .swatch-preview-strip {
+      display: flex; align-items: center; gap: 4px; height: 22px;
+      padding: 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .swatch-preview-strip span { flex: 1; height: 100%; border-radius: 5px; }
+    .swatch-name { font-size: .82rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .swatch-cat { font-size: .72rem; color: var(--muted); }
+    .theme-sync-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-md);
+      background: rgba(9, 17, 30, 0.68); border: 1px solid var(--line); font-size: .86rem;
+    }
+    .theme-sync-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Interactive Mini Keyboard Preview Stage */
+    .kbd-device {
+      min-width: 0;
+      --kbd-bg: #171A21;
+      --kbd-grad: linear-gradient(180deg, #101722, #253448);
+      --kbd-key: #252B36;
+      --kbd-action: #303A4A;
+      --kbd-space: #202734;
+      --kbd-active: #163B52;
+      --kbd-active-text: #67D5FF;
+      --kbd-text: #F4F7FB;
+      --kbd-sub: #B8C4D6;
+      --kbd-accent: #67D5FF;
+      --kbd-border: #303A49;
+      --kbd-radius: 8px;
+      border-radius: 24px;
+      padding: 16px;
+      background: #080e1a;
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-lg);
+    }
+    .kbd-app-preview {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; margin-bottom: 10px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: .92rem;
+    }
+    .kbd-typed-stream { font-weight: 700; color: var(--text); min-height: 24px; overflow-wrap: anywhere; }
+    .kbd-stage {
+      border-radius: 18px; padding: 10px 8px 12px;
+      background: var(--kbd-grad);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--kbd-text);
+      transition: background .25s ease;
+    }
+    .kbd-toolbar {
+      display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+      align-items: center; text-align: center; min-height: 44px;
+      margin: -10px -8px 6px; padding: 5px 2px;
+      border-radius: 17px 17px 0 0; background: var(--kbd-bg);
+      font-size: clamp(.85rem, 3.1vw, 1.35rem); font-weight: 800;
+    }
+    .kbd-toolbar span { min-width: 0; color: var(--kbd-text); }
+    .kbd-row {
+      display: grid; gap: 4px; margin-bottom: 5px;
+    }
+    .kbd-row.r10 { grid-template-columns: repeat(10, 1fr); }
+    .kbd-row.r9 { grid-template-columns: repeat(9, 1fr); padding-inline: 5%; }
+    .kbd-row.r-mod { grid-template-columns: 1.35fr repeat(7, 1fr) 1.35fr; }
+    .kbd-row.r-bot { grid-template-columns: 1.45fr .95fr 1.05fr 3.65fr 1.05fr 1.55fr; margin-bottom: 0; }
+    .vkey {
+      min-width: 0;
+      position: relative; height: 42px; padding: 0; border-radius: var(--kbd-radius);
+      border: 1px solid var(--kbd-border);
+      background: var(--kbd-key); color: var(--kbd-text);
+      display: grid; place-items: center; cursor: pointer;
+      font-size: .95rem; font-weight: 600;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+      transition: transform .08s ease, background .15s ease;
+    }
+    .vkey:active, .vkey.flash { transform: translateY(1px); background: var(--kbd-active); }
+    .vkey.action { background: var(--kbd-action); font-size: .82rem; font-weight: 700; }
+    .vkey.space { background: var(--kbd-space); font-size: .78rem; color: var(--kbd-sub); }
+    .vkey.enter { background: var(--kbd-active); color: var(--kbd-active-text); border-color: var(--kbd-border); font-weight: 800; }
+    .vkey-sub {
+      position: absolute; inset-inline-end: 3px; inset-block-start: 2px;
+      font-size: clamp(.46rem, 1.15vw, .68rem); line-height: 1;
+      color: var(--kbd-sub); font-weight: 700;
+    }
+    .vkey-sub.tl, .vkey-sub.bl { inset-inline: 3px auto; }
+    .vkey-sub.bl, .vkey-sub.br { inset-block: auto 2px; }
+    .vkey-sub.tc { inset-inline: 0; text-align: center; }
+    .vkey-sub.ml, .vkey-sub.mr { inset-block: 44% auto; }
+    .vkey-sub.ml { inset-inline: 3px auto; }
+    .vkey-sub.bc { inset: auto 0 2px; text-align: center; }
+    .vkey:disabled { cursor: default; opacity: 1; }
+    .kbd-stage .vkey.enter { background: var(--kbd-action); color: var(--kbd-text); }
+    .kbd-stage .vkey.action { font-size: clamp(.55rem, 1.45vw, .86rem); }
+
+    /* Interactive Singlish Sandbox & Phonetic Guide */
+    .demo-layout {
+      display: grid; grid-template-columns: .95fr 1.05fr; gap: 18px; align-items: stretch;
+    }
+    .demo-label {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 10px; color: var(--muted); font-size: .88rem; font-weight: 700;
+    }
+    .badge-live {
+      padding: 3px 9px; border-radius: 999px; font-size: .74rem;
+      background: var(--accent-soft); color: var(--accent); font-weight: 800;
+    }
+    textarea {
+      display: block; width: 100%; min-height: 126px; resize: vertical; padding: 14px 16px;
+      border: 1px solid var(--line-strong); border-radius: var(--radius-md); color: var(--text);
+      background: #091220; line-height: 1.7;
+    }
+    .candidate-strip-sim {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #091220; border: 1px solid var(--line);
+    }
+    .cand-pill {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text); font-size: .9rem; font-weight: 700; cursor: pointer;
+    }
+    .cand-pill.primary-cand {
+      background: rgba(255, 159, 67, 0.2); border-color: var(--tertiary); color: #ffd4a3;
+    }
+    .output-box {
+      min-height: 126px; padding: 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+      background: #091220; font-size: clamp(1.25rem, 2.8vw, 1.75rem); line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+    .demo-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .cheat-sheet-card { margin-top: 18px; }
+    .cheat-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; margin-top: 16px;
+    }
+    .cheat-chip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 13px; border-radius: var(--radius-md);
+      border: 1px solid var(--line); background: #091220; cursor: pointer;
+      text-align: left; transition: border-color .16s ease, transform .12s ease;
+    }
+    .cheat-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .cheat-roman { font-family: var(--font-mono); font-size: .85rem; color: var(--accent); font-weight: 700; }
+    .cheat-sinhala { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+
+    /* Interactive Feature Quick Guides */
+    .guide-shell {
+      display: grid; grid-template-columns: .92fr 1.08fr; gap: 20px; align-items: start;
+    }
+    .guide-nav { display: grid; gap: 10px; }
+    .guide-tab-btn {
+      display: flex; align-items: flex-start; gap: 14px; padding: 15px 16px; text-align: left;
+      border-radius: var(--radius-lg); border: 1px solid var(--line);
+      background: var(--surface-1); cursor: pointer; transition: all .18s ease;
+    }
+    .guide-tab-btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
+    .guide-tab-btn[aria-selected="true"] {
+      border-color: var(--accent); background: linear-gradient(145deg, rgba(22, 48, 58, 0.9), var(--surface-2));
+    }
+    .guide-ico {
+      flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px;
+      background: var(--accent-soft); color: var(--accent); font-size: 1.2rem; font-weight: 800;
+    }
+    .guide-tab-btn strong { display: block; font-size: .98rem; margin-bottom: 2px; }
+    .guide-tab-btn span { display: block; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+
+    .guide-stage { min-width: 0; min-height: 360px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .gesture-key-demo {
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 56px); gap: 8px;
+      max-width: 260px; margin: 12px auto; padding: 14px; border-radius: 20px;
+      background: #091220; border: 1px solid var(--line-strong);
+    }
+    .gz {
+      display: grid; place-items: center; border-radius: 10px; border: 1px dashed var(--line);
+      color: var(--muted); font-size: .86rem; font-weight: 700; cursor: pointer; background: rgba(255, 255, 255, 0.02);
+    }
+    .gz.center { border-style: solid; background: var(--surface-3); color: var(--text); font-size: 1.35rem; }
+    .gz.selected { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .calc-sim-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0;
+    }
+    .calc-result-banner {
+      padding: 14px 16px; border-radius: var(--radius-md); background: #091220;
+      border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .calc-badge {
+      padding: 6px 14px; border-radius: 999px; background: rgba(255, 159, 67, 0.22);
+      border: 1px solid var(--tertiary); color: #ffd4a3; font-weight: 800;
+    }
+
+    /* Visual Feature Showcase Carousel (Self-contained M3 Scenarios) */
+    .gallery-shell { position: relative; min-width: 0; overflow: hidden; }
+    .gallery {
+      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, 31.5%);
+      gap: 16px; overflow-x: auto; padding: 4px 2px 16px; scroll-snap-type: x mandatory;
+      scrollbar-color: var(--line-strong) var(--surface-1); scrollbar-width: thin;
+    }
+    .showcase-card {
+      margin: 0; padding: 18px; border-radius: var(--radius-lg);
+      border: 1px solid var(--line); background: linear-gradient(160deg, var(--surface-2), var(--surface-1));
+      scroll-snap-align: start; display: flex; flex-direction: column; gap: 12px;
+    }
+    .mini-screen {
+      border-radius: 14px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #091220; min-height: 168px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .mini-bar {
+      display: flex; gap: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.06);
+      font-size: .78rem; justify-content: space-between;
+    }
+    .mini-pill-accent {
+      padding: 2px 9px; border-radius: 999px; background: var(--tertiary); color: #1b0e02; font-weight: 800;
+    }
+    .mini-keys-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+    }
+    .mini-k {
+      padding: 7px 0; text-align: center; border-radius: 7px; font-size: .74rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .gallery-controls { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+    .icon-button {
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong);
+      background: var(--surface-2); color: var(--text); cursor: pointer; font-weight: 800;
+    }
+    .icon-button:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Trust, FAQ & CTA */
+    .security-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .faq-list { display: grid; gap: 10px; }
+    .faq-item {
+      padding: 0 20px; border-radius: var(--radius-lg);
+      background: linear-gradient(155deg, var(--surface-2), var(--surface-1));
+      border: 1px solid var(--line);
+    }
+    .faq-item summary { padding: 17px 12px 17px 0; cursor: pointer; font-weight: 700; }
+    .faq-item p { margin: 0; padding: 0 0 18px; color: var(--muted); font-size: .95rem; }
+    .cta {
+      padding: 36px; border-radius: var(--radius-xl);
+      border: 1px solid rgba(105, 224, 192, 0.35);
+      background: radial-gradient(circle at 90% 10%, var(--accent-soft), transparent 52%), var(--surface-2);
+    }
+    .cta p { max-width: 680px; color: var(--muted); }
+
+    footer {
+      margin-top: 44px; padding: 28px 0 42px; border-top: 1px solid var(--line);
+      color: var(--muted); font-size: .9rem;
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+
+    /* Release promotion */
+    .release-actions .primary { min-height: 54px; }
+    .release-actions .button { max-width: 100%; text-align: center; }
+    .release-requirement { margin: 12px 0 0; color: var(--muted); font-size: .92rem; }
+    #whats-new { padding-top: 0; }
+    .update-panel {
+      padding: clamp(20px, 4vw, 40px);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(145deg, var(--accent-soft), var(--surface-1) 75%);
+    }
+    .update-panel h2 { margin: 12px 0 18px; }
+    .update-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px 28px;
+      margin: 0;
+      padding-inline-start: 1.25rem;
+    }
+    .update-list li::marker { color: var(--accent); }
+    .update-list p { margin: 5px 0 0; color: var(--muted); }
+    [lang="si"] { line-height: 1.65; }
+
+    @media (max-width: 960px) {
+      .hero, .theme-studio-grid, .demo-layout, .guide-shell { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .gallery { grid-auto-columns: minmax(250px, 46%); }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 28px, var(--max)); }
+      .header-inner { flex-direction: column; align-items: stretch; padding: 12px 0; gap: 10px; }
+      .nav-wrap { justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+      nav a { padding: 8px 10px; font-size: .84rem; }
+      section { padding: 30px 0; }
+      .hero { padding: 28px 0 24px; gap: 20px; }
+      .actions { gap: 8px; margin-top: 16px; }
+      .release-actions > .button { width: 100%; padding-inline: 12px; }
+      .update-list { grid-template-columns: minmax(0, 1fr); }
+      .button.sm, .lang-switch button { min-height: 44px; }
+      .checksum-inline code { min-width: 0; overflow-wrap: anywhere; }
+      .smart-step > * { min-width: 0; }
+      .hero-stage { padding: 12px; }
+      .m3-card, .smart-step { padding: 18px; }
+      .kbd-device { padding: 10px; }
+      .vkey { height: 40px; font-size: .86rem; }
+      .vkey.action, .vkey.space { font-size: .74rem; }
+      .oem-tab, .m3-chip, .step-check-btn { min-height: 42px; }
+      .swatch-grid { grid-template-columns: repeat(2, 1fr); }
+      .security-grid { grid-template-columns: 1fr; }
+      .gallery { grid-auto-columns: 82%; }
+      .hero-stat-strip { grid-template-columns: 1fr; }
+      .cta { padding: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body data-lang="en">
+  <a class="skip-link" href="#main"><span class="en">Skip to content</span><span class="si" lang="si">අන්තර්ගතයට යන්න</span></a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="KeyCraft home">
+        <img src="assets/favicon.png" alt="" width="40" height="40" decoding="async">
+        <span>KeyCraft</span>
+        <span class="brand-badge">v1.4.3</span>
+      </a>
+      <div class="nav-wrap">
+        <nav aria-label="Main navigation">
+          <a href="#setup"><span class="en">Smart Setup</span><span class="si" lang="si">Setup</span></a>
+          <a href="#themes"><span class="en">Theme Studio</span><span class="si" lang="si">Themes</span></a>
+          <a href="#demo"><span class="en">Singlish Lab</span><span class="si" lang="si">Singlish</span></a>
+          <a href="#guides"><span class="en">Quick Guides</span><span class="si" lang="si">Guides</span></a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-choice="si" aria-pressed="false">සිංහල</button>
+          <button type="button" data-lang-choice="en" aria-pressed="true">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <noscript>
+      <div class="noscript-banner">
+        <strong>JavaScript is currently disabled.</strong> Official APK downloads, SHA-256 checksum, installation steps, Singlish vowel rules, FAQ and Privacy details remain visible below. Enable JavaScript for the Sinhala language switcher and interactive previews.
+      </div>
+    </noscript>
+    <!-- Material 3 Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="hero-dot" aria-hidden="true"></span>
+          <span class="en">Material 3 · Open-Source Sinhala IME</span>
+          <span class="si" lang="si">Material 3 · විවෘත මූලාශ්‍ර සිංහල Keyboard</span>
+        </div>
+        <h1 id="hero-title">
+          <span class="en">Sinhala typing, <span style="color:var(--accent)">your way.</span></span>
+          <span class="si" lang="si">සිංහල ලිවීම <span style="color:var(--accent)">ලස්සනට, ඉක්මනට.</span></span>
+        </h1>
+        <p class="lead">
+          <span class="en">Type Singlish naturally across messaging, Chrome web apps and AI chats. Customize 25+ themes, corner-swipe gestures, Termux coding rows and productivity tools — free and ad-free.</span>
+          <span class="si" lang="si">WhatsApp, Chrome Web Apps සහ AI chats ඇතුළු සෑම තැනකම පහසුවෙන් Singlish වලින් සිංහල ටයිප් කරන්න. Themes 25+, corner-swipe gestures, Termux coding layout සහ productivity tools සමඟ නොමිලේ.</span>
+        </p>
+        <div class="actions release-actions">
+          <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/download/v1.4.3/KeyCraft-Sinhala-Keyboard-release.apk"><span class="en">Download v1.4.3 APK now</span><span class="si" lang="si">දැන්ම v1.4.3 APK Download කරන්න</span></a>
+          <a class="button tonal" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/tag/v1.4.3"><span class="en">View release notes</span><span class="si" lang="si">Release Notes බලන්න</span></a>
+        </div>
+        <p class="release-requirement"><span class="en">Requires Android 10 or later.</span><span class="si" lang="si">Android 10 හෝ ඊට පසු අනුවාදයක් අවශ්‍යයි.</span></p>
+        <div class="trust-row" aria-label="KeyCraft highlights">
+          <span class="pill">GPL-3.0 Open Source</span>
+          <span class="pill"><span class="en">Zero Ads</span><span class="si" lang="si">දැන්වීම් නැහැ</span></span>
+          <span class="pill"><span class="en">On-Device Transliteration</span><span class="si" lang="si">උපාංගය තුළම පරිවර්තනය</span></span>
+          <span class="pill"><span class="en">SHA-256 Verified</span><span class="si" lang="si">SHA-256 තහවුරු කළ APK</span></span>
+        </div>
+      </div>
+
+      <div class="hero-stage">
+        <img class="preview-img" src="og-keycraft.jpg" alt="KeyCraft Sinhala Keyboard showing ආයුබෝවන් as a suggestion for ayubowan" width="1200" height="630" fetchpriority="high" decoding="async">
+        <div class="hero-stat-strip">
+          <div class="stat-mini">
+            <strong>25+ Themes</strong>
+            <span><span class="en">Vibrant, Sri Lanka &amp; Dark</span><span class="si" lang="si">Vibrant, Sri Lanka සහ Dark</span></span>
+          </div>
+          <div class="stat-mini">
+            <strong>Singlish + ෴</strong>
+            <span><span class="en">Full conjuncts &amp; suggestions</span><span class="si" lang="si">බැඳි අකුරු සහ යෝජනා</span></span>
+          </div>
+          <div class="stat-mini">
+            <strong>100% Local</strong>
+            <span><span class="en">No keystroke cloud logging</span><span class="si" lang="si">දත්ත රැස් කිරීමක් නැහැ</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="whats-new" aria-labelledby="whats-new-title">
+      <div class="update-panel">
+        <span class="section-kicker">v1.4.3 Update</span>
+        <h2 id="whats-new-title"><span class="en">What’s New in v1.4.3</span><span class="si" lang="si">v1.4.3 හි අලුත් දේ</span></h2>
+        <ul class="update-list">
+          <li><strong><span class="en">Better Sinhala suggestions</span><span class="si" lang="si">වඩා හොඳ සිංහල වචන යෝජනා</span></strong><p><span class="en">Common words such as පාන්, පොත and හොඳයි appear sooner when you type their first letters.</span><span class="si" lang="si">පාන්, පොත සහ හොඳයි වැනි වචන මුල් අකුරු ටයිප් කළ විට ඉක්මනින් යෝජනා වෙයි.</span></p></li>
+          <li><strong><span class="en">Suggestions refresh after Backspace</span><span class="si" lang="si">Backspace කළ පසු යෝජනා යාවත්කාලීන වෙයි</span></strong><p><span class="en">Suggestions follow the word as you edit it. Backspace handles Sinhala vowel signs and conjuncts more reliably.</span><span class="si" lang="si">වචනය සංස්කරණය කරන විට යෝජනා ඒ අනුව වෙනස් වෙයි. Backspace මගින් පිල්ලම් සහ බැඳි අකුරු වඩා නිවැරදිව මකා දැමිය හැක.</span></p></li>
+          <li><strong><span class="en">Keep your Latin spelling in Singlish mode</span><span class="si" lang="si">Singlish වලදී මුල් Latin spelling එකත් රඳවාගන්න</span></strong><p><span class="en">Your original spelling stays visible alongside Sinhala candidates. Tap a candidate to apply it.</span><span class="si" lang="si">සිංහල යෝජනා සමඟ ඔබ ටයිප් කළ Latin spelling එකත් දිස් වෙයි. පරිවර්තනය යෙදීමට සිංහල යෝජනාවක් තෝරන්න.</span></p></li>
+        </ul>
+        <div class="actions release-actions">
+          <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/tag/v1.4.3"><span class="en">Update to v1.4.3 now</span><span class="si" lang="si">දැන්ම v1.4.3 Update කරන්න</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart Setup Progress Bar & Checklist -->
+    <section id="setup" aria-labelledby="setup-title">
+      <div class="section-head">
+        <span class="section-kicker"><span class="en">Smart Setup Cards</span><span class="si" lang="si">පියවරෙන් පියවර සැකසුම</span></span>
+        <h2 id="setup-title"><span class="en">Install &amp; enable in 3 guided steps</span><span class="si" lang="si">පියවර 3කින් Install කර සක්‍රිය කරන්න</span></h2>
+        <p><span class="en">Track your installation progress as you download the official APK, grant install permission and activate KeyCraft on Android. Progress is saved automatically in this browser.</span><span class="si" lang="si">නිල APK එක Download කර, Install අවසරය ලබා දී, Android හි KeyCraft සක්‍රිය කරන ආකාරය පහත checklist එකෙන් track කරන්න.</span></p>
+      </div>
+
+      <div class="setup-shell">
+        <div class="progress-banner" role="region" aria-label="Installation progress">
+          <div class="progress-meta">
+            <div class="progress-title-row">
+              <strong id="setup-progress-label">
+                <span class="en">Setup Checklist Progress</span>
+                <span class="si" lang="si">සැකසුම් ප්‍රගතිය</span>
+              </strong>
+              <span class="progress-pct" id="setup-progress-pct" aria-live="polite">0% · 0/3</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="setup-progress-fill"></div>
+            </div>
+          </div>
+          <button type="button" class="button sm" id="reset-setup-btn">
+            <span class="en">Reset checklist</span>
+            <span class="si" lang="si">නැවත සකසන්න</span>
+          </button>
+        </div>
+
+        <div class="steps-grid">
+          <!-- Step 1 -->
+          <article class="smart-step" data-step-card="1">
+            <div>
+              <div class="step-top">
+                <span class="step-num">01</span>
+                <button type="button" class="step-check-btn" role="checkbox" aria-checked="false" data-step-toggle="1">
+                  <span aria-hidden="true">✓</span>
+                  <span class="en">Mark done</span>
+                  <span class="si" lang="si">සම්පූර්ණයි</span>
+                </button>
+              </div>
+              <h3 style="margin-top:14px"><span class="en">Download &amp; verify APK</span><span class="si" lang="si">APK එක Download සහ තහවුරු කරන්න</span></h3>
+              <p><span class="en">Download the official release APK and compare its SHA-256 digest if verifying manually.</span><span class="si" lang="si">නිල GitHub Release පිටුවෙන් APK ගොනුව ලබාගෙන SHA-256 hash එක පරීක්ෂා කරන්න.</span></p>
+              <div class="checksum-inline">
+                <code id="sha256-value">fc2f6202421d727b77d2b6a625428908001328fb810fdb222c4565aba251b94c</code>
+                <button class="button sm" type="button" id="copy-checksum">
+                  <span class="en">Copy SHA-256</span>
+                  <span class="si" lang="si">Hash Copy කරන්න</span>
+                </button>
+                <a class="button sm" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/download/v1.4.3/KeyCraft-Sinhala-Keyboard-release.apk.sha256">SHA-256 file</a>
+                <span id="copy-status" style="margin-left:8px;font-size:.78rem;color:var(--accent)" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+            <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/download/v1.4.3/KeyCraft-Sinhala-Keyboard-release.apk"><span class="en">Download v1.4.3 APK</span><span class="si" lang="si">v1.4.3 APK එක බාගන්න</span></a>
+          </article>
+
+          <!-- Step 2 -->
+          <article class="smart-step" data-step-card="2">
+            <div>
+              <div class="step-top">
+                <span class="step-num">02</span>
+                <button type="button" class="step-check-btn" role="checkbox" aria-checked="false" data-step-toggle="2">
+                  <span aria-hidden="true">✓</span>
+                  <span class="en">Mark done</span>
+                  <span class="si" lang="si">සම්පූර්ණයි</span>
+                </button>
+              </div>
+              <h3 style="margin-top:14px"><span class="en">Allow install from this source</span><span class="si" lang="si">Install අවසරය ලබා දෙන්න</span></h3>
+              <p><span class="en">Tap the downloaded APK in your browser or file manager, then toggle “Allow from this source”. Choose your phone brand below for exact menu steps:</span><span class="si" lang="si">Download කළ ගොනුව open කළ විට අවසර ඉල්ලුවහොත් “Allow from this source” සක්‍රිය කරන්න:</span></p>
+              <div class="oem-tabs" role="tablist" aria-label="Android brand instructions">
+                <button type="button" class="oem-tab" role="tab" aria-selected="true" data-oem="stock">Pixel / Stock</button>
+                <button type="button" class="oem-tab" role="tab" aria-selected="false" data-oem="samsung">Samsung</button>
+                <button type="button" class="oem-tab" role="tab" aria-selected="false" data-oem="xiaomi">Xiaomi</button>
+              </div>
+              <div class="oem-tip-box" id="oem-tip-text">Settings → Apps → Special app access → Install unknown apps → select your browser/Files app → toggle Allow from this source.</div>
+            </div>
+          </article>
+
+          <!-- Step 3 -->
+          <article class="smart-step" data-step-card="3">
+            <div>
+              <div class="step-top">
+                <span class="step-num">03</span>
+                <button type="button" class="step-check-btn" role="checkbox" aria-checked="false" data-step-toggle="3">
+                  <span aria-hidden="true">✓</span>
+                  <span class="en">Mark done</span>
+                  <span class="si" lang="si">සම්පූර්ණයි</span>
+                </button>
+              </div>
+              <h3 style="margin-top:14px"><span class="en">Enable KeyCraft &amp; switch IME</span><span class="si" lang="si">KeyCraft Enable කර Default ලෙස තෝරන්න</span></h3>
+              <p><span class="en">Open the installed KeyCraft app and complete the built-in 2-tap setup: Enable in System Keyboard Settings, select KeyCraft in the Input Method Picker, then type your first word!</span><span class="si" lang="si">KeyCraft App එක විවෘත කර Enable Keyboard → Select KeyCraft ලෙස තෝරා සිංහල typing ආරම්භ කරන්න.</span></p>
+            </div>
+            <a class="button tonal sm" href="#demo">
+              <span class="en">Practice Singlish first ↓</span>
+              <span class="si" lang="si">පළමුව Singlish පුහුණු වන්න ↓</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Theme Studio -->
+    <section id="themes" aria-labelledby="themes-title">
+      <div class="section-head">
+        <span class="section-kicker"><span class="en">Live Theme Preview</span><span class="si" lang="si">සජීවී Theme Studio</span></span>
+        <h2 id="themes-title"><span class="en">Preview KeyCraft themes live</span><span class="si" lang="si">KeyCraft Themes සජීවීව අත්හදා බලන්න</span></h2>
+        <p><span class="en">Filter by category, pick any theme swatch and tap keys on the interactive preview keyboard. You can also sync this page's Material accent colour with your chosen theme.</span><span class="si" lang="si">පහත categories වලින් theme එකක් තෝරා සජීවී keyboard preview එකේ පෙනුම සහ වර්ණ පරීක්ෂා කරන්න.</span></p>
+      </div>
+
+      <div class="theme-studio-grid">
+        <div class="m3-card">
+          <div class="chip-row" id="theme-category-chips" role="group" aria-label="Theme categories">
+            <button type="button" class="m3-chip active" data-theme-cat="all" aria-pressed="true"><span class="en">All</span><span class="si" lang="si">සියල්ල</span></button>
+            <button type="button" class="m3-chip" data-theme-cat="vibrant" aria-pressed="false">Vibrant</button>
+            <button type="button" class="m3-chip" data-theme-cat="srilanka" aria-pressed="false"><span class="en">Sri Lanka</span><span class="si" lang="si">ශ්‍රී ලංකා</span></button>
+            <button type="button" class="m3-chip" data-theme-cat="terminal" aria-pressed="false">Terminal</button>
+            <button type="button" class="m3-chip" data-theme-cat="dark" aria-pressed="false">Dark</button>
+            <button type="button" class="m3-chip" data-theme-cat="light" aria-pressed="false">Light</button>
+          </div>
+
+          <div class="swatch-grid" id="theme-swatch-grid" role="group" aria-label="Keyboard themes"></div>
+
+          <label class="theme-sync-row">
+            <span>
+              <strong id="active-theme-title">Royal Gold</strong>
+              <span style="display:block;color:var(--muted);font-size:.8rem">
+                <span class="en">Sync landing page accent colour with theme</span>
+                <span class="si" lang="si">Theme වර්ණය පිටුවේ accent සඳහාත් යොදන්න</span>
+              </span>
+            </span>
+            <input type="checkbox" id="sync-page-accent">
+          </label>
+        </div>
+
+        <div class="kbd-device" id="kbd-preview-stage" aria-label="Interactive keyboard theme preview">
+          <div class="kbd-app-preview">
+            <span class="kbd-typed-stream" id="kbd-preview-stream">සමහර</span>
+            <button type="button" class="button sm" id="kbd-preview-reset" style="min-height:32px;padding:4px 10px;font-size:.76rem">
+              <span class="en">Clear</span><span class="si" lang="si">මකන්න</span>
+            </button>
+          </div>
+          <div class="kbd-stage" id="kbd-stage-surface">
+            <div class="kbd-toolbar" aria-hidden="true">
+              <span>⊞</span><span>✥</span><span>⇥</span><span>文A</span><span>▤</span><span>🎨︎</span><span>⌨︎</span><span>⚙︎</span>
+            </div>
+            <div class="kbd-row r10">
+              <button type="button" class="vkey" data-vkey="q">q<span class="vkey-sub tr" aria-hidden="true">1</span><span class="vkey-sub br" aria-hidden="true">Esc</span></button>
+              <button type="button" class="vkey" data-vkey="w">w<span class="vkey-sub tl" aria-hidden="true">~</span><span class="vkey-sub tr" aria-hidden="true">2</span><span class="vkey-sub bl" aria-hidden="true">@</span></button>
+              <button type="button" class="vkey" data-vkey="e">e<span class="vkey-sub tl" aria-hidden="true">!</span><span class="vkey-sub tr" aria-hidden="true">3</span><span class="vkey-sub bl" aria-hidden="true">#</span></button>
+              <button type="button" class="vkey" data-vkey="r">r<span class="vkey-sub tr" aria-hidden="true">4</span><span class="vkey-sub bl" aria-hidden="true">$</span></button>
+              <button type="button" class="vkey" data-vkey="t">t<span class="vkey-sub tr" aria-hidden="true">5</span><span class="vkey-sub bl" aria-hidden="true">%</span></button>
+              <button type="button" class="vkey" data-vkey="y">y<span class="vkey-sub tr" aria-hidden="true">6</span><span class="vkey-sub bl" aria-hidden="true">^</span></button>
+              <button type="button" class="vkey" data-vkey="u">u<span class="vkey-sub tr" aria-hidden="true">7</span><span class="vkey-sub bl" aria-hidden="true">&amp;</span></button>
+              <button type="button" class="vkey" data-vkey="i">i<span class="vkey-sub tr" aria-hidden="true">8</span><span class="vkey-sub bl" aria-hidden="true">*</span></button>
+              <button type="button" class="vkey" data-vkey="o">o<span class="vkey-sub tr" aria-hidden="true">9</span><span class="vkey-sub bl" aria-hidden="true">(</span><span class="vkey-sub br" aria-hidden="true">)</span></button>
+              <button type="button" class="vkey" data-vkey="p">p<span class="vkey-sub tr" aria-hidden="true">0</span></button>
+            </div>
+            <div class="kbd-row r9">
+              <button type="button" class="vkey" data-vkey="a">a<span class="vkey-sub tl" aria-hidden="true">⇄</span><span class="vkey-sub tr" aria-hidden="true">`</span><span class="vkey-sub bl" aria-hidden="true">▣</span><span class="vkey-sub br" aria-hidden="true">Menu</span></button>
+              <button type="button" class="vkey" data-vkey="s">s</button>
+              <button type="button" class="vkey" data-vkey="d">d</button>
+              <button type="button" class="vkey" data-vkey="f">f</button>
+              <button type="button" class="vkey" data-vkey="g">g<span class="vkey-sub tr" aria-hidden="true">-</span><span class="vkey-sub bl" aria-hidden="true">_</span></button>
+              <button type="button" class="vkey" data-vkey="h">h<span class="vkey-sub tr" aria-hidden="true">=</span><span class="vkey-sub bl" aria-hidden="true">+</span></button>
+              <button type="button" class="vkey" data-vkey="j">j<span class="vkey-sub bl" aria-hidden="true">{</span><span class="vkey-sub br" aria-hidden="true">}</span></button>
+              <button type="button" class="vkey" data-vkey="k">k<span class="vkey-sub bl" aria-hidden="true">[</span><span class="vkey-sub br" aria-hidden="true">]</span></button>
+              <button type="button" class="vkey" data-vkey="l">l<span class="vkey-sub tr" aria-hidden="true">|</span><span class="vkey-sub bl" aria-hidden="true">\</span><span class="vkey-sub br" aria-hidden="true">£</span></button>
+            </div>
+            <div class="kbd-row r-mod">
+              <button type="button" class="vkey action" data-vkey="shift" aria-label="Shift">⇧</button>
+              <button type="button" class="vkey" data-vkey="z">z</button>
+              <button type="button" class="vkey" data-vkey="x">x<span class="vkey-sub br" aria-hidden="true">✂︎</span></button>
+              <button type="button" class="vkey" data-vkey="c">c<span class="vkey-sub tr" aria-hidden="true">&lt;</span><span class="vkey-sub bl" aria-hidden="true">.</span><span class="vkey-sub br" aria-hidden="true">▣</span></button>
+              <button type="button" class="vkey" data-vkey="v">v<span class="vkey-sub tr" aria-hidden="true">&gt;</span><span class="vkey-sub bl" aria-hidden="true">,</span><span class="vkey-sub br" aria-hidden="true">▤</span></button>
+              <button type="button" class="vkey" data-vkey="b">b<span class="vkey-sub tr" aria-hidden="true">?</span><span class="vkey-sub bl" aria-hidden="true">/</span></button>
+              <button type="button" class="vkey" data-vkey="n">n<span class="vkey-sub tr" aria-hidden="true">:</span><span class="vkey-sub bl" aria-hidden="true">;</span></button>
+              <button type="button" class="vkey" data-vkey="m">m<span class="vkey-sub tr" aria-hidden="true">&quot;</span><span class="vkey-sub bl" aria-hidden="true">&#x27;</span></button>
+              <button type="button" class="vkey action" data-vkey="back" aria-label="Backspace">⌫<span class="vkey-sub tr" aria-hidden="true">⌫</span></button>
+            </div>
+            <div class="kbd-row r-bot">
+              <button type="button" class="vkey action" data-vkey="sym" aria-label="Symbols preview">123+<span class="vkey-sub tl" aria-hidden="true">Ctrl</span><span class="vkey-sub br" aria-hidden="true">▤</span></button>
+              <button type="button" class="vkey action" disabled aria-label="Function key preview">Fn<span class="vkey-sub tr" aria-hidden="true">⌨︎</span><span class="vkey-sub bl" aria-hidden="true">☺︎</span><span class="vkey-sub br" aria-hidden="true">⚙︎</span></button>
+              <button type="button" class="vkey action" data-vkey="si" aria-label="Language key preview">EN<span class="vkey-sub br" aria-hidden="true">◎</span></button>
+              <button type="button" class="vkey space" data-vkey=" " aria-label="Space">␣<span class="vkey-sub tc" aria-hidden="true">⌨︎</span><span class="vkey-sub ml" aria-hidden="true">←</span><span class="vkey-sub mr" aria-hidden="true">→</span></button>
+              <button type="button" class="vkey action" disabled aria-label="Cursor pad preview"><span class="vkey-sub tc" aria-hidden="true">↑</span><span class="vkey-sub ml" aria-hidden="true">←</span><span class="vkey-sub mr" aria-hidden="true">→</span><span class="vkey-sub bc" aria-hidden="true">↓</span></button>
+              <button type="button" class="vkey action enter" data-vkey="enter" aria-label="Search key preview">Search<span class="vkey-sub tr" aria-hidden="true">↵</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Singlish Sandbox & Phonetic Guide -->
+    <section id="demo" aria-labelledby="demo-title">
+      <div class="section-head">
+        <span class="section-kicker"><span class="en">Interactive Singlish Lab</span><span class="si" lang="si">සජීවී Singlish මාර්ගෝපදේශය</span></span>
+        <h2 id="demo-title"><span class="en">Type Singlish. Master Sinhala rules.</span><span class="si" lang="si">Singlish ටයිප් කර සිංහල අකුරු රීති ඉගෙන ගන්න.</span></h2>
+        <p><span class="en">Test words live in your browser with simulated KeyCraft candidate pills, or click any phonetic rule chip below to insert vowels, pillam and conjuncts right away.</span><span class="si" lang="si">පහත කොටුවේ Singlish ටයිප් කර බලන්න, නැතිනම් cheat sheet එකේ ඕනෑම උදාහරණයක් ක්ලික් කර සිංහලට හැරෙන ආකාරය බලන්න.</span></p>
+      </div>
+
+      <div class="demo-layout">
+        <div class="m3-card">
+          <div class="demo-label">
+            <label for="singlish-input"><span class="en">Your Singlish input</span><span class="si" lang="si">ඔබේ Singlish වචන</span></label>
+            <span class="badge-live">100% ON-DEVICE</span>
+          </div>
+          <textarea id="singlish-input" spellcheck="false" autocomplete="off" autocapitalize="off">amma kohomada? sri lanka</textarea>
+          <div class="demo-examples" aria-label="Sample phrases">
+            <button class="m3-chip" type="button" data-example="amma kohomada?">amma kohomada?</button>
+            <button class="m3-chip" type="button" data-example="ayubowan sri lanka">ayubowan sri lanka</button>
+            <button class="m3-chip" type="button" data-example="samahara welawata">samahara welawata</button>
+            <button class="m3-chip" type="button" data-example="sthuthiyi oba hamatama">sthuthiyi</button>
+          </div>
+        </div>
+
+        <div class="m3-card">
+          <div class="demo-label">
+            <span><span class="en">Simulated Suggestion Bar &amp; Output</span><span class="si" lang="si">Candidate තීරුව සහ ප්‍රතිදානය</span></span>
+            <span style="color:var(--accent)">අ · ක</span>
+          </div>
+          <div class="candidate-strip-sim" id="candidate-strip-sim" aria-label="Simulated candidate suggestions">
+            <span class="cand-pill">lanka</span>
+            <span class="cand-pill primary-cand">ලංකා</span>
+            <span class="cand-pill">ලංකා්</span>
+          </div>
+          <output id="sinhala-output" class="output-box" aria-live="polite" aria-atomic="true">අම්මා කොහොමද? ශ්‍රී ලංකා</output>
+        </div>
+      </div>
+
+      <!-- Categorized Interactive Cheat Sheet -->
+      <div class="m3-card cheat-sheet-card">
+        <div class="progress-title-row" style="flex-wrap:wrap;gap:12px">
+          <div>
+            <h3><span class="en">Interactive Singlish Phonetic Reference</span><span class="si" lang="si">Singlish අකුරු මාර්ගෝපදේශය (ක්ලික් කර අත්හදා බලන්න)</span></h3>
+            <p style="margin:0;color:var(--muted);font-size:.9rem"><span class="en">Click any key mapping card to insert it into the live sandbox above.</span><span class="si" lang="si">ඕනෑම අකුරක් ක්ලික් කර ඉහත sandbox එකට එක් කරන්න.</span></p>
+          </div>
+          <div class="chip-row" id="guide-cat-chips" role="tablist" aria-label="Phonetic categories">
+            <button type="button" class="m3-chip active" role="tab" aria-selected="true" data-guide-cat="vowels"><span class="en">Vowels</span><span class="si" lang="si">ස්වර</span></button>
+            <button type="button" class="m3-chip" role="tab" aria-selected="false" data-guide-cat="consonants"><span class="en">Consonants</span><span class="si" lang="si">ව්‍යංජන</span></button>
+            <button type="button" class="m3-chip" role="tab" aria-selected="false" data-guide-cat="pillam"><span class="en">Pillam</span><span class="si" lang="si">පිල්ලම්</span></button>
+            <button type="button" class="m3-chip" role="tab" aria-selected="false" data-guide-cat="conjuncts"><span class="en">Conjuncts</span><span class="si" lang="si">බැඳි අකුරු</span></button>
+          </div>
+        </div>
+        <div class="cheat-grid" id="cheat-grid">
+          <div class="cheat-chip"><span class="cheat-roman">a</span><span class="cheat-sinhala">අ</span></div>
+          <div class="cheat-chip"><span class="cheat-roman">aa</span><span class="cheat-sinhala">ආ</span></div>
+          <div class="cheat-chip"><span class="cheat-roman">ae</span><span class="cheat-sinhala">ඇ</span></div>
+          <div class="cheat-chip"><span class="cheat-roman">aae</span><span class="cheat-sinhala">ඈ</span></div>
+          <div class="cheat-chip"><span class="cheat-roman">i</span><span class="cheat-sinhala">ඉ</span></div>
+          <div class="cheat-chip"><span class="cheat-roman">ii</span><span class="cheat-sinhala">ඊ</span></div>
+          <div class="cheat-chip"><span class="cheat-roman">u</span><span class="cheat-sinhala">උ</span></div>
+          <div class="cheat-chip"><span class="cheat-roman">uu</span><span class="cheat-sinhala">ඌ</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Feature Quick Guides -->
+    <section id="guides" aria-labelledby="guides-title">
+      <div class="section-head">
+        <span class="section-kicker"><span class="en">Feature Quick Guides</span><span class="si" lang="si">විශේෂාංග මාර්ගෝපදේශ</span></span>
+        <h2 id="guides-title"><span class="en">Explore KeyCraft's built-in productivity tools</span><span class="si" lang="si">KeyCraft හි ප්‍රධාන පහසුකම් ඉක්මනින් හඳුනාගන්න</span></h2>
+        <p><span class="en">Select any tool below to inspect interactive examples, gestures and shortcuts.</span><span class="si" lang="si">පහත විශේෂාංග තෝරා ඒවා භාවිත කරන ආකාරය සජීවීව බලන්න.</span></p>
+      </div>
+
+      <div class="guide-shell">
+        <div class="guide-nav" role="tablist" aria-label="Feature quick guides">
+          <button type="button" class="guide-tab-btn" role="tab" aria-selected="true" data-guide-tab="gestures">
+            <span class="guide-ico" aria-hidden="true">↗</span>
+            <div>
+              <strong><span class="en">Corner-Swipe Gestures</span><span class="si" lang="si">Corner-Swipe Gestures</span></strong>
+              <span><span class="en">Tap center or slide to 4 corners for numbers &amp; symbols</span><span class="si" lang="si">මැද tap කර හෝ කොන් 4ට swipe කර අංක සහ සංකේත ගන්න</span></span>
+            </div>
+          </button>
+          <button type="button" class="guide-tab-btn" role="tab" aria-selected="false" data-guide-tab="calculator">
+            <span class="guide-ico" aria-hidden="true">∑</span>
+            <div>
+              <strong><span class="en">Quick Calculator</span><span class="si" lang="si">Quick Calculator</span></strong>
+              <span><span class="en">Evaluate math formulas directly inside the suggestion strip</span><span class="si" lang="si">App එකෙන් ඉවත් නොවී suggestion bar හරහා ගණනය කරන්න</span></span>
+            </div>
+          </button>
+          <button type="button" class="guide-tab-btn" role="tab" aria-selected="false" data-guide-tab="snippets">
+            <span class="guide-ico" aria-hidden="true">⚡</span>
+            <div>
+              <strong><span class="en">Smart Snippets</span><span class="si" lang="si">Smart Snippets</span></strong>
+              <span><span class="en">Type // or .. triggers to expand dates and templates fast</span><span class="si" lang="si">// හෝ .. මගින් දිනය සහ කෙටි වාක්‍ය ඉක්මනින් ඇතුළත් කරන්න</span></span>
+            </div>
+          </button>
+          <button type="button" class="guide-tab-btn" role="tab" aria-selected="false" data-guide-tab="termux">
+            <span class="guide-ico" aria-hidden="true">⌘</span>
+            <div>
+              <strong><span class="en">Termux &amp; Coding Layout</span><span class="si" lang="si">Termux සහ Coding Layout</span></strong>
+              <span><span class="en">Dedicated Esc, Ctrl, Tab, brackets and arrow D-pad</span><span class="si" lang="si">Esc, Ctrl, Tab, brackets සහ arrow keys සමඟ coding පහසුව</span></span>
+            </div>
+          </button>
+          <button type="button" class="guide-tab-btn" role="tab" aria-selected="false" data-guide-tab="privacy">
+            <span class="guide-ico" aria-hidden="true">🛡</span>
+            <div>
+              <strong><span class="en">Web Safe &amp; Privacy Guard</span><span class="si" lang="si">Web Safe සහ Privacy ආරක්ෂාව</span></strong>
+              <span><span class="en">Clean Chrome &amp; Gemini typing, split/one-hand &amp; password lock</span><span class="si" lang="si">Chrome සහ Gemini වල නිවැරදි සිංහල typing සහ password ආරක්ෂාව</span></span>
+            </div>
+          </button>
+        </div>
+
+        <div class="m3-card guide-stage" id="guide-stage-panel">
+          <div>
+            <span class="section-kicker">Built-in Tools</span>
+            <h3>5 actions from a single key · Quick Calculator · Smart Snippets</h3>
+            <p style="color:var(--muted)">Tap center for the main letter or slide toward any corner for digits and symbols. KeyCraft also evaluates math expressions inline, expands <code>//date</code> / <code>//time</code> snippets, offers a Termux developer row, and isolates password/incognito fields.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Feature Showcase Strip (Zero-broken-asset M3 cards) -->
+    <section id="screenshots" aria-labelledby="screenshots-title">
+      <div class="section-head">
+        <span class="section-kicker"><span class="en">Visual Overview</span><span class="si" lang="si">Keyboard දසුන්</span></span>
+        <h2 id="screenshots-title"><span class="en">Built for phones, foldables &amp; developers</span><span class="si" lang="si">සෑම තිරයකටම ගැළපෙන නිර්මාණය</span></h2>
+        <p><span class="en">Swipe or use the controls to inspect all six signature modes inside KeyCraft.</span><span class="si" lang="si">KeyCraft ඇතුළත ඇති ප්‍රධාන modes හය පහතින් බලන්න.</span></p>
+      </div>
+      <div class="gallery-shell">
+        <div class="gallery" id="screenshot-gallery" tabindex="0" aria-label="KeyCraft capability showcase cards">
+          <figure class="showcase-card">
+            <div class="mini-screen" style="background:linear-gradient(155deg,#101722,#253448)">
+              <div class="mini-bar"><span>Samahara</span><span class="mini-pill-accent">සමහර</span><span>ෂමහර</span></div>
+              <div class="mini-keys-grid">
+                <span class="mini-k">q¹</span><span class="mini-k">w²</span><span class="mini-k">e³</span><span class="mini-k">r⁴</span><span class="mini-k">t⁵</span><span class="mini-k">y⁶</span>
+                <span class="mini-k">a</span><span class="mini-k">s</span><span class="mini-k">d</span><span class="mini-k">f</span><span class="mini-k">g</span><span class="mini-k">h</span>
+              </div>
+              <div style="text-align:center;font-size:.76rem;color:#67D5FF;font-weight:700">සිංහල Phonetic · Spacebar Commit</div>
+            </div>
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Singlish → Sinhala Phonetic Bar</span><span class="si" lang="si">සිංහල Phonetic සහ Suggestion තීරුව</span></figcaption>
+          </figure>
+
+          <figure class="showcase-card">
+            <div class="mini-screen" style="background:linear-gradient(155deg,#2b151a,#4a121d)">
+              <div class="mini-bar"><span>🎨 Lanka Maroon</span><span style="color:#FFC107;font-weight:800">★ Sri Lanka</span></div>
+              <div class="mini-keys-grid">
+                <span class="mini-k" style="background:#5c1927;border-color:#922b3d">අ</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ආ</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ක</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ම</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ර</span><span class="mini-k" style="background:#FFC107;color:#2a080e">↵</span>
+              </div>
+              <div style="text-align:center;font-size:.76rem;color:#FFD54F;font-weight:700">25+ Categorized Theme Picker</div>
+            </div>
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Vibrant &amp; Sri Lanka Heritage Themes</span><span class="si" lang="si">Vibrant සහ Sri Lanka Themes</span></figcaption>
+          </figure>
+
+          <figure class="showcase-card">
+            <div class="mini-screen" style="background:linear-gradient(155deg,#10162b,#1e2c54)">
+              <div class="mini-bar"><span style="font-family:var(--font-mono)">25*4+10</span><span class="mini-pill-accent">= 110</span></div>
+              <div class="mini-keys-grid">
+                <span class="mini-k">7</span><span class="mini-k">8</span><span class="mini-k">9</span><span class="mini-k">÷</span><span class="mini-k">(</span><span class="mini-k">)</span>
+                <span class="mini-k">4</span><span class="mini-k">5</span><span class="mini-k">6</span><span class="mini-k">×</span><span class="mini-k">+</span><span class="mini-k">-</span>
+              </div>
+              <div style="text-align:center;font-size:.76rem;color:#38BDF8;font-weight:700">Inline Quick Calculator</div>
+            </div>
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Instant Math in Candidate Bar</span><span class="si" lang="si">Candidate තීරුවේම Quick Calculator</span></figcaption>
+          </figure>
+
+          <figure class="showcase-card">
+            <div class="mini-screen" style="background:linear-gradient(155deg,#091418,#10242c)">
+              <div class="mini-bar" style="font-family:var(--font-mono)"><span>Esc</span><span>Ctrl</span><span>Alt</span><span>Tab</span><span>{ }</span></div>
+              <div class="mini-keys-grid">
+                <span class="mini-k">~</span><span class="mini-k">|</span><span class="mini-k">/</span><span class="mini-k">\</span><span class="mini-k">[</span><span class="mini-k">]</span>
+                <span class="mini-k">←</span><span class="mini-k">↓</span><span class="mini-k">↑</span><span class="mini-k">→</span><span class="mini-k">$_</span><span class="mini-k">↵</span>
+              </div>
+              <div style="text-align:center;font-size:.76rem;color:#69e0c0;font-weight:700">Zero-Gap Termux Coding Layout</div>
+            </div>
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Termux Developer Layout</span><span class="si" lang="si">Termux Coding Layout එක</span></figcaption>
+          </figure>
+
+          <figure class="showcase-card">
+            <div class="mini-screen" style="background:linear-gradient(155deg,#181321,#342044)">
+              <div class="mini-bar"><span>😀</span><span>❤</span><span>🙏</span><span>🎉</span><span>🇱🇰</span></div>
+              <div class="mini-keys-grid">
+                <span class="mini-k">😊</span><span class="mini-k">👍</span><span class="mini-k">🔥</span><span class="mini-k">✨</span><span class="mini-k">😂</span><span class="mini-k">🥳</span>
+              </div>
+              <div style="text-align:center;font-size:.76rem;color:#CBA6F7;font-weight:700">Emoji, Flags &amp; Opt-In Clipboard</div>
+            </div>
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Emoji &amp; Clipboard History Pane</span><span class="si" lang="si">Emoji සහ Clipboard History පැනලය</span></figcaption>
+          </figure>
+
+          <figure class="showcase-card">
+            <div class="mini-screen" style="background:linear-gradient(155deg,#0d1b2a,#1b3a4b)">
+              <div class="mini-bar"><span>⊟ Split</span><span>📱 One-Hand</span><span>⧉ Float</span></div>
+              <div style="display:grid;grid-template-columns:1fr 22px 1fr;gap:6px">
+                <div class="mini-keys-grid" style="grid-template-columns:repeat(3,1fr)"><span class="mini-k">q</span><span class="mini-k">w</span><span class="mini-k">e</span><span class="mini-k">a</span><span class="mini-k">s</span><span class="mini-k">d</span></div>
+                <div></div>
+                <div class="mini-keys-grid" style="grid-template-columns:repeat(3,1fr)"><span class="mini-k">u</span><span class="mini-k">i</span><span class="mini-k">o</span><span class="mini-k">j</span><span class="mini-k">k</span><span class="mini-k">l</span></div>
+              </div>
+              <div style="text-align:center;font-size:.76rem;color:#9af2d9;font-weight:700">Foldable &amp; Tablet Ergonomics</div>
+            </div>
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Split, One-Hand &amp; Floating Modes</span><span class="si" lang="si">Split, One-Hand සහ Floating Modes</span></figcaption>
+          </figure>
+        </div>
+        <div class="gallery-controls">
+          <button class="icon-button" type="button" data-gallery-dir="-1" aria-label="Previous showcase card">←</button>
+          <button class="icon-button" type="button" data-gallery-dir="1" aria-label="Next showcase card">→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust & Verification -->
+    <section id="trust" aria-labelledby="trust-title">
+      <div class="section-head">
+        <span class="section-kicker"><span class="en">Privacy &amp; Architecture</span><span class="si" lang="si">පෞද්ගලිකත්වය සහ විවෘත බව</span></span>
+        <h2 id="trust-title"><span class="en">Respects your words and device</span><span class="si" lang="si">ඔබේ දත්ත සහ පෞද්ගලිකත්වය සුරකියි</span></h2>
+        <p><span class="en">Built cleanly without ad SDKs, keystroke telemetry or hidden trackers.</span><span class="si" lang="si">දැන්වීම් SDK හෝ රහසිගත දත්ත එකතු කිරීම් නොමැතිව නිර්මාණය කර ඇත.</span></p>
+      </div>
+      <div class="security-grid">
+        <article class="m3-card">
+          <h3>⌁ <span class="en">On-device typing by design</span><span class="si" lang="si">උපාංගය තුළම සිංහල පරිවර්තනය</span></h3>
+          <p style="margin:0;color:var(--muted)"><span class="en">Core Singlish transliteration and personal dictionary suggestions run locally on Android. Password and incognito inputs automatically disable context reading, translation prompts and learning.</span><span class="si" lang="si">සිංහල පරිවර්තනය සහ වචන යෝජනා උපාංගය තුළම සිදු වේ. Password හා Incognito ක්ෂේත්‍ර වලදී learning හා suggestions ආරක්ෂිතව අක්‍රිය වේ.</span></p>
+        </article>
+        <article class="m3-card">
+          <h3>◇ <span class="en">Free &amp; GPL-3.0 Open Source</span><span class="si" lang="si">නොමිලේ සහ GPL-3.0 Open Source</span></h3>
+          <p style="margin:0 0 12px;color:var(--muted)"><span class="en">Audit the full Kotlin/Java codebase, report issues or build from source. Network permission is only used when downloading optional dictionaries.</span><span class="si" lang="si">සම්පූර්ණ Source Code එක පරීක්ෂා කළ හැක. අන්තර්ජාල අවසරය භාවිත වන්නේ optional dictionaries download කිරීමට පමණි.</span></p>
+          <a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/blob/main/LICENSE">GPL-3.0 License</a> · <a href="privacy.html"><span class="en">Full privacy notice</span><span class="si" lang="si">Privacy විස්තර</span></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <span class="section-kicker"><span class="en">Good to know</span><span class="si" lang="si">දැනගත යුතු දේ</span></span>
+        <h2 id="faq-title"><span class="en">Frequently asked questions</span><span class="si" lang="si">නිතර අසන ප්‍රශ්න</span></h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item"><summary><span class="en">Does KeyCraft work without internet?</span><span class="si" lang="si">Internet නැතිව KeyCraft වැඩ කරනවාද?</span></summary><p><span class="en">Yes. Core Singlish-to-Sinhala transliteration, gestures, snippets and the calculator run completely offline on your device. Internet access is only used if you choose to download extra dictionaries.</span><span class="si" lang="si">ඔව්. මූලික Singlish-to-Sinhala typing, gestures, snippets සහ calculator සම්පූර්ණයෙන්ම offline වැඩ කරයි.</span></p></details>
+        <details class="faq-item"><summary><span class="en">Does Sinhala work smoothly in Chrome web apps and Gemini?</span><span class="si" lang="si">Chrome Web Apps සහ Gemini වැනි apps වල සිංහල හොඳින් වැඩ කරනවාද?</span></summary><p><span class="en">Yes. KeyCraft detects Chrome/WebView editors and AI chat boxes to apply atomic text updates without duplicating characters, while keeping word suggestions visible even when apps request no-autocorrect.</span><span class="si" lang="si">ඔව්. Chrome, WebViews සහ Gemini වැනි apps වල අකුරු දෙගුණ නොවී පිරිසිදුව type වන අතර suggestion තීරුවද නිවැරදිව දිස්වේ.</span></p></details>
+        <details class="faq-item"><summary><span class="en">Does KeyCraft collect what I type?</span><span class="si" lang="si">මම ටයිප් කරන දේ App එක එකතු කරනවාද?</span></summary><p><span class="en">No. Transliteration runs locally, clipboard history is opt-in and off by default, and password/incognito fields never log or read surrounding text. See the <a href="privacy.html">privacy page</a>.</span><span class="si" lang="si">නැහැ. සියල්ල ඔබේ උපාංගය තුළම සිදු වේ. Clipboard History මුලින්ම අක්‍රියයි. වැඩි විස්තර <a href="privacy.html">Privacy පිටුවෙන්</a> බලන්න.</span></p></details>
+        <details class="faq-item"><summary><span class="en">Is KeyCraft free and ad-free?</span><span class="si" lang="si">KeyCraft සම්පූර්ණයෙන් නොමිලේද?</span></summary><p><span class="en">Yes. KeyCraft is 100% free, GPL-3.0 licensed open-source software with zero ads.</span><span class="si" lang="si">ඔව්. දැන්වීම් නොමැති GPL-3.0 විවෘත මූලාශ්‍ර මෘදුකාංගයකි.</span></p></details>
+        <details class="faq-item"><summary><span class="en">Where should I download the official APK?</span><span class="si" lang="si">නිල APK එක Download කළ යුත්තේ කොහෙන්ද?</span></summary><p><span class="en">Download only from the <a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/tag/v1.4.3">official GitHub Releases page</a> and verify the SHA-256 hash shown in Setup Step 1.</span><span class="si" lang="si"><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/tag/v1.4.3">නිල GitHub Releases පිටුවෙන්</a> පමණක් Download කර Setup Step 1 හි SHA-256 hash එක සමඟ තහවුරු කරන්න.</span></p></details>
+      </div>
+    </section>
+
+    <section aria-labelledby="cta-title">
+      <div class="cta">
+        <span class="section-kicker"><span class="en">Make Sinhala typing yours</span><span class="si" lang="si">සිංහල typing ඔබට ගැළපෙන ලෙස</span></span>
+        <h2 id="cta-title"><span class="en">Ready to switch to KeyCraft?</span><span class="si" lang="si">KeyCraft අත්හදා බලන්න සූදානම්ද?</span></h2>
+        <p><span class="en">Get the signed v1.4.3 release APK, explore the source code, or contribute themes and phonetic improvements on GitHub.</span><span class="si" lang="si">v1.4.3 APK එක ලබාගන්න, Source Code පරීක්ෂා කරන්න, නැතිනම් GitHub හරහා ව්‍යාපෘතියට දායක වන්න.</span></p>
+        <div class="actions release-actions">
+          <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/download/v1.4.3/KeyCraft-Sinhala-Keyboard-release.apk"><span class="en">Download v1.4.3 APK now</span><span class="si" lang="si">දැන්ම v1.4.3 APK Download කරන්න</span></a>
+          <a class="button tonal" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/tag/v1.4.3"><span class="en">View release notes</span><span class="si" lang="si">Release Notes බලන්න</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© KeyCraft Sinhala Keyboard · GPL-3.0 Open Source</span>
+      <span><a href="privacy.html"><span class="en">Privacy</span><span class="si" lang="si">Privacy</span></a> · <a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const body = document.body;
+      const root = document.documentElement;
+      const languageButtons = [...document.querySelectorAll("[data-lang-choice]")];
+
+      const state = {
+        lang: "en",
+        steps: { 1: false, 2: false, 3: false },
+        oem: "stock",
+        themeCat: "all",
+        themeId: "royal_gold",
+        syncAccent: false,
+        guideCat: "vowels",
+        guideTab: "gestures",
+        calcExpr: "25*4+10",
+        gestureZone: "center"
+      };
+
+      function getLang() {
+        return state.lang === "si" ? "si" : "en";
+      }
+
+      // 1. Language Switcher
+      function setLanguage(language) {
+        const next = language === "si" ? "si" : "en";
+        state.lang = next;
+        body.dataset.lang = next;
+        root.lang = next;
+        document.title = next === "si"
+          ? "KeyCraft — Android සඳහා සිංහල Keyboard"
+          : "KeyCraft — Sinhala Keyboard for Android";
+        languageButtons.forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.langChoice === next));
+        });
+        try { localStorage.setItem("keycraft-site-language", next); } catch {}
+        renderSetupProgress();
+        renderOemTip();
+        renderSwatches();
+        renderCheatSheet();
+        renderFeatureGuide();
+        updateDemo();
+      }
+
+      languageButtons.forEach(btn =>
+        btn.addEventListener("click", () => setLanguage(btn.dataset.langChoice))
+      );
+      try {
+        const savedLang = localStorage.getItem("keycraft-site-language");
+        if (savedLang === "si" || savedLang === "en") state.lang = savedLang;
+        const savedTheme = localStorage.getItem("keycraft-theme-id");
+        if (savedTheme) state.themeId = savedTheme;
+        const savedSync = localStorage.getItem("keycraft-sync-accent");
+        if (savedSync === "true" || savedSync === "false") state.syncAccent = savedSync === "true";
+      } catch {}
+
+      // 2. Smart Setup Checklist + Progress Bar + OEM Tips
+      const oemTips = {
+        stock: {
+          en: "Settings → Apps → Special app access → Install unknown apps → select your browser/Files app → toggle Allow from this source.",
+          si: "Settings → Apps → Special app access → Install unknown apps → ඔබේ Browser හෝ Files App එක තෝරා Allow from this source සක්‍රිය කරන්න."
+        },
+        samsung: {
+          en: "Settings → Apps → ⋮ (Top menu) → Special access → Install unknown apps → enable your browser or My Files.",
+          si: "Settings → Apps → ⋮ මෙනුව → Special access → Install unknown apps → Browser හෝ My Files සක්‍රිය කරන්න."
+        },
+        xiaomi: {
+          en: "When prompted on APK tap, choose Settings → turn on Allow from this source → accept the 10-second security prompt.",
+          si: "APK එක tap කළ විට එන Settings වෙත ගොස් Allow from this source සක්‍රිය කර තත්පර 10 තහවුරු කිරීම OK කරන්න."
+        }
+      };
+
+      try {
+        const savedSteps = JSON.parse(localStorage.getItem("keycraft-setup-steps") || "null");
+        if (savedSteps && typeof savedSteps === "object") {
+          state.steps = { 1: !!savedSteps[1], 2: !!savedSteps[2], 3: !!savedSteps[3] };
+        }
+      } catch {}
+
+      function saveSteps() {
+        try { localStorage.setItem("keycraft-setup-steps", JSON.stringify(state.steps)); } catch {}
+      }
+
+      function renderSetupProgress() {
+        const doneCount = [1, 2, 3].filter(id => state.steps[id]).length;
+        const pct = Math.round((doneCount / 3) * 100);
+        const fill = document.getElementById("setup-progress-fill");
+        const pctEl = document.getElementById("setup-progress-pct");
+        if (fill) fill.style.width = pct + "%";
+        if (pctEl) {
+          pctEl.textContent = getLang() === "si"
+            ? `${pct}% · පියවර ${doneCount}/3${doneCount === 3 ? " ✓ සූදානම්!" : ""}`
+            : `${pct}% · ${doneCount}/3${doneCount === 3 ? " ✓ Ready!" : ""}`;
+        }
+        [1, 2, 3].forEach(id => {
+          const card = document.querySelector(`[data-step-card="${id}"]`);
+          const btn = document.querySelector(`[data-step-toggle="${id}"]`);
+          const checked = !!state.steps[id];
+          if (card) card.classList.toggle("completed", checked);
+          if (btn) btn.setAttribute("aria-checked", String(checked));
+        });
+      }
+
+      function renderOemTip() {
+        const box = document.getElementById("oem-tip-text");
+        if (box) box.textContent = oemTips[state.oem][getLang()];
+        document.querySelectorAll("[data-oem]").forEach(tab => {
+          tab.setAttribute("aria-selected", String(tab.dataset.oem === state.oem));
+        });
+      }
+
+      document.querySelectorAll("[data-step-toggle]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.stepToggle);
+          state.steps[id] = !state.steps[id];
+          saveSteps();
+          renderSetupProgress();
+        });
+      });
+
+      const resetBtn = document.getElementById("reset-setup-btn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.steps = { 1: false, 2: false, 3: false };
+          saveSteps();
+          renderSetupProgress();
+        });
+      }
+
+      document.querySelectorAll("[data-oem]").forEach(tab => {
+        tab.addEventListener("click", () => {
+          state.oem = tab.dataset.oem;
+          renderOemTip();
+        });
+      });
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      const copyBtn = document.getElementById("copy-checksum");
+      const checksumEl = document.getElementById("sha256-value");
+      const copyStatus = document.getElementById("copy-status");
+      if (copyBtn && checksumEl && copyStatus) {
+        copyBtn.addEventListener("click", async () => {
+          const hash = checksumEl.textContent.trim();
+          let copied = false;
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            try {
+              await navigator.clipboard.writeText(hash);
+              copied = true;
+            } catch {}
+          }
+          if (!copied) copied = fallbackCopyText(hash);
+          if (copied) {
+            copyStatus.textContent = getLang() === "si" ? "✓ Copy කළා" : "✓ Copied";
+            state.steps[1] = true;
+            saveSteps();
+            renderSetupProgress();
+          } else {
+            try {
+              const range = document.createRange();
+              range.selectNodeContents(checksumEl);
+              const sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(range);
+            } catch {}
+            copyStatus.textContent = getLang() === "si" ? "Select කර copy කරන්න" : "Select hash manually";
+          }
+        });
+      }
+
+      // 3. Live Keyboard Theme Studio (authentic themes from res/values/themes.xml)
+      const themes = [
+        { id: "dark", name: "KeyCraft Dark", cat: "dark", labelSi: "Dark", bg: "#171A21", grad: "linear-gradient(180deg,#101722,#253448)", key: "#252B36", action: "#303A4A", space: "#202734", active: "#163B52", activeText: "#9BE7FF", text: "#F4F7FB", sub: "#B8C4D6", accent: "#67D5FF", border: "#303A49", radius: "7px", siteAccent: "#69e0c0", siteStrong: "#9af2d9" },
+        { id: "aurora_flow", name: "Aurora Flow", cat: "vibrant", labelSi: "Vibrant", bg: "#11162E", grad: "linear-gradient(160deg,#173D66,#34204F)", key: "#202B49", action: "#283452", space: "#1A2540", active: "#2F69C0", activeText: "#FFFFFF", text: "#F2F5FF", sub: "#B8C7E8", accent: "#9FE8D4", border: "#3B5483", radius: "9px", siteAccent: "#69e0c0", siteStrong: "#9FE8D4" },
+        { id: "cyberpunk_neon", name: "Cyberpunk Neon", cat: "vibrant", labelSi: "Vibrant", bg: "#0B0C10", grad: "linear-gradient(180deg,#0B0C10,#171224)", key: "#1F2833", action: "#451B38", space: "#1F2833", active: "#00F0FF", activeText: "#06161B", text: "#66FCF1", sub: "#FF4393", accent: "#00F0FF", border: "#00F0FF", radius: "6px", siteAccent: "#66FCF1", siteStrong: "#9ffdf7" },
+        { id: "sinhala_sand", name: "Sinhala Sand", cat: "srilanka", labelSi: "Sri Lanka", bg: "#FFF4E6", grad: "linear-gradient(180deg,#EAC9A6,#FFF2DE)", key: "#FFFFFF", action: "#F2E0D0", space: "#F5E5D6", active: "#E8B78E", activeText: "#2A1810", text: "#39271F", sub: "#795548", accent: "#8B4513", border: "#DCC5B2", radius: "7px", siteAccent: "#f5b971", siteStrong: "#ffd7a6" },
+        { id: "lanka_maroon", name: "Lanka Maroon", cat: "srilanka", labelSi: "Sri Lanka", bg: "#2A080E", grad: "linear-gradient(180deg,#3D0C14,#1A0509)", key: "#4A121D", action: "#801826", space: "#3E0E18", active: "#FFC107", activeText: "#2A080E", text: "#FFFDF7", sub: "#FFC107", accent: "#FFD54F", border: "#6B1D2C", radius: "8px", siteAccent: "#FFD54F", siteStrong: "#ffe68c" },
+        { id: "lanka_blue", name: "Lanka Blue", cat: "srilanka", labelSi: "Sri Lanka", bg: "#0A1A2F", grad: "linear-gradient(180deg,#0B2040,#050C16)", key: "#112D55", action: "#173B70", space: "#0F2545", active: "#1F4F99", activeText: "#F0F6FF", text: "#E8F1FF", sub: "#99C2FF", accent: "#A2C7FF", border: "#1C4685", radius: "8px", siteAccent: "#7cb4ff", siteStrong: "#b3d4ff" },
+        { id: "dracula", name: "Dracula", cat: "terminal", labelSi: "Terminal", bg: "#282A36", grad: "linear-gradient(180deg,#171522,#35204B)", key: "#343746", action: "#7446A8", space: "#343746", active: "#FF4FA3", activeText: "#171522", text: "#F8F8F2", sub: "#96A1C2", accent: "#50FA7B", border: "#4B5068", radius: "10px", siteAccent: "#ff79c6", siteStrong: "#ffa7da" },
+        { id: "tokyo_night", name: "Tokyo Night", cat: "terminal", labelSi: "Terminal", bg: "#1A1B26", grad: "linear-gradient(180deg,#10162B,#1E2C54)", key: "#24283B", action: "#343B58", space: "#24283B", active: "#38BDF8", activeText: "#0B1220", text: "#C0CAF5", sub: "#BB9AF7", accent: "#9ECE6A", border: "#343B59", radius: "6px", siteAccent: "#7dcfff", siteStrong: "#b4e5ff" },
+        { id: "ocean_breeze", name: "Ocean Breeze", cat: "light", labelSi: "Light", bg: "#E5FCF7", grad: "linear-gradient(180deg,#E5FCF7,#CCF5EC)", key: "#FFFFFF", action: "#C9F5E9", space: "#C0F0E2", active: "#9DE9D8", activeText: "#0C312D", text: "#123F3B", sub: "#39736B", accent: "#006B61", border: "#A4DCCE", radius: "8px", siteAccent: "#69e0c0", siteStrong: "#9af2d9" },
+        { id: "royal_gold", name: "Royal Gold", cat: "vibrant", labelSi: "Vibrant", bg: "#211A08", grad: "linear-gradient(180deg,#4A3A0B,#171205)", key: "#382D0B", action: "#4B3B10", space: "#2D2409", active: "#B18A16", activeText: "#171205", text: "#FFF8D8", sub: "#D8C783", accent: "#FFD54F", border: "#79611B", radius: "8px", siteAccent: "#ffd54f", siteStrong: "#ffe896" },
+        { id: "sunset_glow", name: "Sunset Glow", cat: "vibrant", labelSi: "Vibrant", bg: "#1A121E", grad: "linear-gradient(155deg,#B71C1C,#E65100)", key: "#2A1830", action: "#491D3D", space: "#251730", active: "#582B48", activeText: "#FFE082", text: "#FFF8E1", sub: "#FFA726", accent: "#FFD54F", border: "#662844", radius: "9px", siteAccent: "#ffb74d", siteStrong: "#ffd591" },
+        { id: "oled_black", name: "OLED Black", cat: "dark", labelSi: "Dark", bg: "#000000", grad: "linear-gradient(180deg,#000000,#080D12)", key: "#090B0E", action: "#0D1A21", space: "#050709", active: "#003B46", activeText: "#8BE3FF", text: "#FFFFFF", sub: "#C8C8C8", accent: "#55C7FF", border: "#292929", radius: "4px", siteAccent: "#55c7ff", siteStrong: "#99deff" }
+      ];
+
+      function applyTheme(themeId) {
+        const theme = themes.find(t => t.id === themeId) || themes[0];
+        state.themeId = theme.id;
+        try { localStorage.setItem("keycraft-theme-id", theme.id); } catch {}
+        const dev = document.getElementById("kbd-preview-stage");
+        if (dev) {
+          dev.style.setProperty("--kbd-bg", theme.bg);
+          dev.style.setProperty("--kbd-grad", theme.grad);
+          dev.style.setProperty("--kbd-key", theme.key);
+          dev.style.setProperty("--kbd-action", theme.action);
+          dev.style.setProperty("--kbd-space", theme.space);
+          dev.style.setProperty("--kbd-active", theme.active);
+          dev.style.setProperty("--kbd-active-text", theme.activeText || theme.accent);
+          dev.style.setProperty("--kbd-text", theme.text);
+          dev.style.setProperty("--kbd-sub", theme.sub);
+          dev.style.setProperty("--kbd-accent", theme.accent);
+          dev.style.setProperty("--kbd-border", theme.border);
+          dev.style.setProperty("--kbd-radius", theme.radius);
+        }
+        const titleEl = document.getElementById("active-theme-title");
+        if (titleEl) titleEl.textContent = theme.name;
+        if (state.syncAccent) {
+          root.style.setProperty("--accent", theme.siteAccent);
+          root.style.setProperty("--accent-strong", theme.siteStrong);
+        } else {
+          root.style.setProperty("--accent", "#69e0c0");
+          root.style.setProperty("--accent-strong", "#9af2d9");
+        }
+        renderSwatches();
+      }
+
+      function renderSwatches() {
+        const grid = document.getElementById("theme-swatch-grid");
+        if (!grid) return;
+        const visible = state.themeCat === "all"
+          ? themes
+          : themes.filter(t => t.cat === state.themeCat);
+        grid.innerHTML = "";
+        visible.forEach(t => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "theme-swatch";
+          btn.setAttribute("aria-pressed", String(t.id === state.themeId));
+          btn.innerHTML = `
+            <div class="swatch-preview-strip" style="background:${t.bg}">
+              <span style="background:${t.key}"></span>
+              <span style="background:${t.action}"></span>
+              <span style="background:${t.accent}"></span>
+            </div>
+            <span class="swatch-name">${t.name}</span>
+            <span class="swatch-cat">${t.labelSi}</span>
+          `;
+          btn.addEventListener("click", () => applyTheme(t.id));
+          grid.appendChild(btn);
+        });
+      }
+
+      document.querySelectorAll("[data-theme-cat]").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.themeCat = chip.dataset.themeCat;
+          document.querySelectorAll("[data-theme-cat]").forEach(c => {
+            const active = c.dataset.themeCat === state.themeCat;
+            c.classList.toggle("active", active);
+            c.setAttribute("aria-pressed", String(active));
+          });
+          renderSwatches();
+        });
+      });
+
+      const syncCheckbox = document.getElementById("sync-page-accent");
+      if (syncCheckbox) {
+        syncCheckbox.checked = state.syncAccent;
+        syncCheckbox.addEventListener("change", () => {
+          state.syncAccent = syncCheckbox.checked;
+          try { localStorage.setItem("keycraft-sync-accent", String(state.syncAccent)); } catch {}
+          applyTheme(state.themeId);
+        });
+      }
+
+      // Interactive mini-keyboard: always transliterate the raw Singlish buffer.
+      // Re-transliterating the already-rendered Sinhala output corrupts subsequent keys.
+      const previewStream = document.getElementById("kbd-preview-stream");
+      const previewReset = document.getElementById("kbd-preview-reset");
+      let previewRaw = "";
+      let previewHasInput = false;
+      const renderKeyboardPreview = () => {
+        if (previewStream) previewStream.textContent = transliterateText(previewRaw);
+      };
+      if (previewReset && previewStream) {
+        previewReset.addEventListener("click", () => {
+          previewRaw = "";
+          previewHasInput = true;
+          renderKeyboardPreview();
+        });
+      }
+      document.querySelectorAll("[data-vkey]").forEach(keyEl => {
+        keyEl.addEventListener("click", () => {
+          if (!previewStream) return;
+          const k = keyEl.dataset.vkey;
+          if (k === "back") {
+            if (!previewHasInput) {
+              previewRaw = "";
+              previewHasInput = true;
+            } else {
+              previewRaw = Array.from(previewRaw).slice(0, -1).join("");
+            }
+          } else if (k === "enter") {
+            previewRaw += "\n";
+            previewHasInput = true;
+          } else if (k === "shift" || k === "sym" || k === "si") {
+            return;
+          } else {
+            if (!previewHasInput) {
+              previewRaw = "";
+              previewHasInput = true;
+            }
+            previewRaw += k;
+          }
+          renderKeyboardPreview();
+        });
+      });
+
+      // 4. Singlish Engine & Categorized Cheat Sheet
+      const wordMap = {
+        amma: "අම්මා", ammaa: "අම්මා", kohomada: "කොහොමද", kohomadha: "කොහොමද",
+        thaththa: "තාත්තා", thatha: "තාත්තා", ayubowan: "ආයුබෝවන්", aayubowan: "ආයුබෝවන්",
+        sinhala: "සිංහල", singlish: "සිංග්ලිෂ්", sthuthi: "ස්තූතියි", sthuthiyi: "ස්තූතියි",
+        oba: "ඔබ", akka: "අක්කා", aiyya: "අයියා", aiya: "අයියා", malli: "මල්ලි",
+        nangi: "නංගි", suba: "සුබ", dawasak: "දවසක්", hoda: "හොඳ", honda: "හොඳ",
+        lanka: "ලංකා", lankawa: "ලංකාව", sri: "ශ්‍රී", samahara: "සමහර",
+        welawata: "වෙලාවට", karunakarala: "කරුණාකරලා", elakiri: "එළකිරි",
+        jayawewa: "ජයවේවා", parissamen: "පරිස්සමෙන්", budusaranai: "බුදුසරණයි",
+        hamatama: "හැමෝටම", hamotama: "හැමෝටම", keycraft: "කීක්‍රාෆ්ට්"
+      };
+
+      const consonants = [
+        ["ksh","ක්‍ෂ"],["chch","ච්ච"],["nndh","ඳ"],["shri","ශ්‍රී"],["shh","ෂ"],["chh","ඡ"],
+        ["nng","ඟ"],["mmb","ඹ"],["nnd","ඬ"],["nd","ඳ"],["kh","ඛ"],["gh","ඝ"],
+        ["ch","ච"],["jh","ඣ"],["th","ත"],["dh","ධ"],["ph","ඵ"],["bh","භ"],
+        ["sh","ශ"],["ny","ඤ"],["gn","ඤ"],["kn","ඤ"],["jn","ඥ"],["mb","ඹ"],["ng","ඟ"],
+        ["k","ක"],["g","ග"],["c","ච"],["j","ජ"],["t","ට"],["d","ද"],["n","න"],
+        ["p","ප"],["b","බ"],["m","ම"],["y","ය"],["r","ර"],["l","ල"],["v","ව"],
+        ["w","ව"],["s","ස"],["h","හ"],["f","ෆ"],["x","ං"]
+      ];
+      const independentVowels = [
+        ["aae","ඈ"],["aau","ඖ"],["ae","ඇ"],["aa","ආ"],["ii","ඊ"],["ee","ඒ"],
+        ["uu","ඌ"],["oo","ඕ"],["ai","ඓ"],["au","ඖ"],["ea","ඒ"],["ei","ඒ"],
+        ["oe","ඕ"],["a","අ"],["i","ඉ"],["u","උ"],["e","එ"],["o","ඔ"]
+      ];
+      const dependentVowels = [
+        ["aae","ෑ"],["aau","ෞ"],["ae","ැ"],["aa","ා"],["ii","ී"],["ee","ේ"],
+        ["uu","ූ"],["oo","ඕ".replace("ඕ","ෝ")],["ai","ෛ"],["au","ෞ"],["ea","ේ"],["ei","ේ"],
+        ["oe","ෝ"],["a",""],["i","ි"],["u","ු"],["e","ෙ"],["o","ො"]
+      ];
+
+      function matchAt(input, index, table) {
+        return table.find(([key]) => input.startsWith(key, index));
+      }
+
+      function transliterateWord(rawWord) {
+        const lower = rawWord.toLowerCase();
+        if (wordMap[lower]) return wordMap[lower];
+        let output = "";
+        let index = 0;
+        while (index < lower.length) {
+          const cMatch = matchAt(lower, index, consonants);
+          if (cMatch) {
+            output += cMatch[1];
+            index += cMatch[0].length;
+            if (cMatch[1].endsWith("්") || cMatch[0] === "shri") continue;
+            const vMatch = matchAt(lower, index, dependentVowels);
+            if (vMatch) {
+              output += vMatch[1];
+              index += vMatch[0].length;
+            } else if (lower[index] === "r" && index + 1 < lower.length) {
+              output += "\u0DCA\u200Dර";
+              index += 1;
+              const rv = matchAt(lower, index, dependentVowels);
+              if (rv) { output += rv[1]; index += rv[0].length; }
+            } else if (lower[index] === "y" && cMatch[0] !== "y" && matchAt(lower, index + 1, dependentVowels)) {
+              output += "\u0DCA\u200Dය";
+              index += 1;
+              const yv = matchAt(lower, index, dependentVowels);
+              if (yv) { output += yv[1]; index += yv[0].length; }
+            } else {
+              output += "්";
+            }
+            continue;
+          }
+          const ivMatch = matchAt(lower, index, independentVowels);
+          if (ivMatch) {
+            output += ivMatch[1];
+            index += ivMatch[0].length;
+          } else {
+            output += rawWord[index];
+            index += 1;
+          }
+        }
+        return output;
+      }
+
+      function transliterateText(value) {
+        return value.replace(/[A-Za-z]+/g, word => transliterateWord(word));
+      }
+
+      const singlishInput = document.getElementById("singlish-input");
+      const sinhalaOutput = document.getElementById("sinhala-output");
+      const candSim = document.getElementById("candidate-strip-sim");
+
+      function updateDemo() {
+        if (!singlishInput || !sinhalaOutput || !candSim) return;
+        const val = singlishInput.value;
+        sinhalaOutput.textContent = transliterateText(val);
+        const tokens = val.trim().split(/\s+/).filter(Boolean);
+        const lastRaw = tokens.length ? tokens[tokens.length - 1].replace(/[^A-Za-z]/g, "") : "amma";
+        const activeToken = lastRaw || "amma";
+        const primary = transliterateWord(activeToken);
+        const alt = primary.startsWith("ස") ? "ෂ" + primary.slice(1)
+          : primary.startsWith("ත") ? "ට" + primary.slice(1)
+          : primary + "්";
+
+        candSim.innerHTML = "";
+        [
+          { label: activeToken, isBest: false },
+          { label: primary, isBest: true },
+          { label: alt, isBest: false }
+        ].forEach(item => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "cand-pill" + (item.isBest ? " primary-cand" : "");
+          b.textContent = item.label;
+          b.addEventListener("click", () => {
+            candSim.querySelectorAll(".cand-pill").forEach(p => p.classList.remove("primary-cand"));
+            b.classList.add("primary-cand");
+            const converted = transliterateText(val);
+            const parts = converted.trimEnd().split(/\s+/);
+            if (parts.length && activeToken) {
+              parts[parts.length - 1] = item.label;
+              sinhalaOutput.textContent = parts.join(" ");
+            } else {
+              sinhalaOutput.textContent = item.label;
+            }
+          });
+          candSim.appendChild(b);
+        });
+      }
+
+      if (singlishInput) {
+        singlishInput.addEventListener("input", updateDemo);
+      }
+      document.querySelectorAll("[data-example]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!singlishInput) return;
+          singlishInput.value = btn.dataset.example;
+          updateDemo();
+          singlishInput.focus();
+        });
+      });
+
+      const guideEntries = {
+        vowels: [
+          ["a", "අ"], ["aa", "ආ"], ["ae", "ඇ"], ["aae", "ඈ"],
+          ["i", "ඉ"], ["ii", "ඊ"], ["u", "උ"], ["uu", "ඌ"],
+          ["e", "එ"], ["ee", "ඒ"], ["o", "ඔ"], ["oo", "ඕ"]
+        ],
+        consonants: [
+          ["ka", "ක"], ["kha", "ඛ"], ["ga", "ග"], ["cha", "ච"],
+          ["tha", "ත"], ["dha", "ධ"], ["ta", "ට"], ["da", "ද"],
+          ["pha", "ඵ"], ["bha", "භ"], ["sha", "ශ"], ["shha", "ෂ"]
+        ],
+        pillam: [
+          ["kaa", "කා"], ["kae", "කැ"], ["kaae", "කෑ"], ["ki", "කි"],
+          ["kii", "කී"], ["ku", "කු"], ["kuu", "කූ"], ["ke", "කෙ"],
+          ["kee", "කේ"], ["ko", "කො"], ["koo", "කෝ"], ["k", "ක්"]
+        ],
+        conjuncts: [
+          ["shri", "ශ්‍රී"], ["ksha", "ක්‍ෂ"], ["nndha", "ඳ"], ["nnga", "ඟ"],
+          ["mmba", "ඹ"], ["nnda", "ඬ"], ["nya", "ඤ"], ["jna", "ඥ"],
+          ["kra", "ක්‍ර"], ["kya", "ක්‍ය"], ["ayubowan", "ආයුබෝවන්"], ["lankawa", "ලංකාව"]
+        ]
+      };
+
+      function renderCheatSheet() {
+        const grid = document.getElementById("cheat-grid");
+        if (!grid) return;
+        const items = guideEntries[state.guideCat] || guideEntries.vowels;
+        grid.innerHTML = "";
+        items.forEach(([roman, siChar]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cheat-chip";
+          btn.setAttribute("aria-label", `Insert ${roman} (${siChar})`);
+          btn.innerHTML = `<span class="cheat-roman">${roman}</span><span class="cheat-sinhala">${siChar}</span>`;
+          btn.addEventListener("click", () => {
+            if (!singlishInput) return;
+            const cur = singlishInput.value.trim();
+            singlishInput.value = cur ? cur + " " + roman : roman;
+            updateDemo();
+            singlishInput.focus();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      document.querySelectorAll("[data-guide-cat]").forEach(tab => {
+        tab.addEventListener("click", () => {
+          state.guideCat = tab.dataset.guideCat;
+          document.querySelectorAll("[data-guide-cat]").forEach(t => {
+            const active = t.dataset.guideCat === state.guideCat;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+          renderCheatSheet();
+        });
+      });
+
+      // 5. Interactive Feature Quick Guides
+      const gestureOutputs = {
+        nw: { si: "ඉහළ-වම් කොන: අංකය '4' ඇතුළත් වේ", en: "Top-Left Swipe: types '4'" },
+        ne: { si: "ඉහළ-දකුණ කොන: '%' සංකේතය ඇතුළත් වේ", en: "Top-Right Swipe: types '%'" },
+        center: { si: "මැද Tap: ප්‍රධාන 't' / 'ත' අකුර ඇතුළත් වේ", en: "Center Tap: types primary 't' / 'ත'" },
+        sw: { si: "පහළ-වම් කොන: '[' වරහන ඇතුළත් වේ", en: "Bottom-Left Swipe: types '['" },
+        se: { si: "පහළ-දකුණ කොන: ']' වරහන ඇතුළත් වේ", en: "Bottom-Right Swipe: types ']'" }
+      };
+
+      function evalSafeCalc(expr) {
+        const clean = expr.replace(/\s+/g, "");
+        const sqrtMatch = clean.match(/^sqrt\(([\d.]+)\)$/);
+        if (sqrtMatch) {
+          const val = Math.sqrt(Number(sqrtMatch[1]));
+          return Number.isFinite(val) ? String(Number(val.toFixed(6))) : "0";
+        }
+        const roundMatch = clean.match(/^round\(([\d.]+)\)$/);
+        if (roundMatch) {
+          const val = Math.round(Number(roundMatch[1]));
+          return Number.isFinite(val) ? String(val) : "0";
+        }
+        const tokens = clean.match(/\d+(?:\.\d+)?|[+\-*/()]/g);
+        if (!tokens || tokens.join("") !== clean) return "0";
+        let pos = 0;
+        function parseExpr() {
+          let left = parseTerm();
+          while (tokens[pos] === "+" || tokens[pos] === "-") {
+            const op = tokens[pos++];
+            const right = parseTerm();
+            left = op === "+" ? left + right : left - right;
+          }
+          return left;
+        }
+        function parseTerm() {
+          let left = parseFactor();
+          while (tokens[pos] === "*" || tokens[pos] === "/") {
+            const op = tokens[pos++];
+            const right = parseFactor();
+            left = op === "*" ? left * right : (right === 0 ? NaN : left / right);
+          }
+          return left;
+        }
+        function parseFactor() {
+          if (tokens[pos] === "(") {
+            pos++;
+            const val = parseExpr();
+            if (tokens[pos] === ")") pos++;
+            return val;
+          }
+          return Number(tokens[pos++]);
+        }
+        const result = parseExpr();
+        return Number.isFinite(result) ? String(Number(result.toFixed(6))) : "0";
+      }
+
+      function renderFeatureGuide() {
+        const panel = document.getElementById("guide-stage-panel");
+        if (!panel) return;
+        const lang = getLang();
+
+        if (state.guideTab === "gestures") {
+          const msg = gestureOutputs[state.gestureZone][lang];
+          panel.innerHTML = `
+            <div>
+              <span class="section-kicker">${lang === "si" ? "Interactive Key" : "Interactive Key Demo"}</span>
+              <h3>${lang === "si" ? "එක් Key එකකින් සංකේත 5ක්" : "5 actions from a single key"}</h3>
+              <p style="color:var(--muted)">${lang === "si"
+                ? "මැද tap කර ප්‍රධාන අකුරද, කොන් 4 දිශාවට swipe කර අංක සහ brackets ද ලබාගන්න. පහත කලාප ක්ලික් කර බලන්න:"
+                : "Tap the center for the primary letter, or swipe toward any corner for digits and symbols. Click a zone to preview:"}</p>
+              <div class="gesture-key-demo">
+                <button type="button" class="gz ${state.gestureZone === "nw" ? "selected" : ""}" data-gz="nw">4</button>
+                <div></div>
+                <button type="button" class="gz ${state.gestureZone === "ne" ? "selected" : ""}" data-gz="ne">%</button>
+                <div></div>
+                <button type="button" class="gz center ${state.gestureZone === "center" ? "selected" : ""}" data-gz="center">t</button>
+                <div></div>
+                <button type="button" class="gz ${state.gestureZone === "sw" ? "selected" : ""}" data-gz="sw">[</button>
+                <div></div>
+                <button type="button" class="gz ${state.gestureZone === "se" ? "selected" : ""}" data-gz="se">]</button>
+              </div>
+            </div>
+            <div class="calc-result-banner">
+              <strong>${msg}</strong>
+              <span class="badge-live">GESTURE</span>
+            </div>
+          `;
+          panel.querySelectorAll("[data-gz]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              state.gestureZone = btn.dataset.gz;
+              renderFeatureGuide();
+            });
+          });
+        } else if (state.guideTab === "calculator") {
+          const res = evalSafeCalc(state.calcExpr);
+          panel.innerHTML = `
+            <div>
+              <span class="section-kicker">Quick Calculator</span>
+              <h3>${lang === "si" ? "ටයිප් කරන අතරතුරම ගණනය කරන්න" : "Calculate directly inside any chat"}</h3>
+              <p style="color:var(--muted)">${lang === "si"
+                ? "සාමාන්‍ය chat එකක ගණිත ප්‍රකාශනයක් ටයිප් කළ විට suggestion තීරුවේ පිළිතුර පෙන්වයි. Tap කළ විට එය replace වේ:"
+                : "Type any arithmetic formula or function like sqrt(). The answer appears live in the suggestion strip — tap it to insert:"}</p>
+              <div class="calc-sim-row">
+                ${["25*4+10", "sqrt(144)", "1500*0.15", "round(9.6)"].map(ex =>
+                  `<button type="button" class="m3-chip ${state.calcExpr === ex ? "active" : ""}" data-calc-ex="${ex}">${ex}</button>`
+                ).join("")}
+              </div>
+            </div>
+            <div class="calc-result-banner">
+              <span style="font-family:var(--font-mono);font-size:1.05rem">${state.calcExpr}</span>
+              <span class="calc-badge">= ${res}</span>
+            </div>
+          `;
+          panel.querySelectorAll("[data-calc-ex]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              state.calcExpr = btn.dataset.calcEx;
+              renderFeatureGuide();
+            });
+          });
+        } else if (state.guideTab === "snippets") {
+          panel.innerHTML = `
+            <div>
+              <span class="section-kicker">Smart Snippets</span>
+              <h3>${lang === "si" ? "// හෝ .. කෙටි මගින් ඉක්මන් text" : "Instant expansion with // and .."}</h3>
+              <p style="color:var(--muted)">${lang === "si"
+                ? "දිනය, වේලාව හෝ නිතර භාවිත වන කෙටි පණිවිඩ // මගින් suggestion bar එකේදී එක් tap එකකින් ලබාගන්න:"
+                : "Skip repetitive typing. KeyCraft recognizes // and .. triggers locally and expands them when tapped:"}</p>
+              <div class="cheat-grid">
+                <div class="cheat-chip"><span class="cheat-roman">//date</span><span>${new Date().toISOString().slice(0, 10)}</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">//time</span><span>${new Date().toTimeString().slice(0, 5)}</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">..shrug</span><span>¯\\_(ツ)_/¯</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">//ty</span><span>ස්තූතියි!</span></div>
+              </div>
+            </div>
+            <div class="calc-result-banner">
+              <span>${lang === "si" ? "Settings තුළින් සක්‍රිය/අක්‍රිය කළ හැක" : "Configurable anytime in Keyboard Settings"}</span>
+              <span class="badge-live">SNIPPETS</span>
+            </div>
+          `;
+        } else if (state.guideTab === "termux") {
+          panel.innerHTML = `
+            <div>
+              <span class="section-kicker">Termux Coding Layout</span>
+              <h3>${lang === "si" ? "Developers සහ Terminal සඳහා විශේෂයි" : "Engineered for Termux &amp; code editors"}</h3>
+              <p style="color:var(--muted)">${lang === "si"
+                ? "සෑම row එකකම zero-gap keys, Esc, Ctrl, Alt, Tab, brackets ({ } [ ] < >) සහ D-pad cursor slider එක පහසුවෙන් ලබා දෙයි."
+                : "Clean zero-gap rows place Esc, Ctrl, Tab, pipes, slashes and D-pad cursor navigation under your thumbs without hunting through secondary symbol pages."}</p>
+              <div class="cheat-grid">
+                <div class="cheat-chip"><span class="cheat-roman">Ctrl + C / D</span><span>Direct KeyEvent</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">Esc / Tab</span><span>Top &amp; Left Rails</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">{ } [ ] &lt; &gt;</span><span>Single-Swipe Pairs</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">Space Slide</span><span>Precision Cursor</span></div>
+              </div>
+            </div>
+            <div class="calc-result-banner">
+              <span>${lang === "si" ? "Terminal වලදී suggestions ස්වයංක්‍රියව සඟවයි" : "Terminal-aware: keeps Termux prompt unobstructed"}</span>
+              <span class="badge-live">CODING</span>
+            </div>
+          `;
+        } else {
+          panel.innerHTML = `
+            <div>
+              <span class="section-kicker">Web Safe &amp; Privacy</span>
+              <h3>${lang === "si" ? "Chrome, Gemini සහ Password ආරක්ෂාව" : "Built for modern browsers, AI chats &amp; privacy"}</h3>
+              <p style="color:var(--muted)">${lang === "si"
+                ? "Chrome PWAs, WebViews සහ Gemini වැනි apps වල සිංහල අකුරු දෙගුණ නොවී type වීමට atomic commit-replace භාවිත කරයි. Password සහ Incognito වලදී learning නතර වේ."
+                : "Atomic cluster-safe replacement prevents composition glitches in Chrome and AI chats, while password and incognito fields strictly block learning and context reads."}</p>
+              <div class="cheat-grid">
+                <div class="cheat-chip"><span class="cheat-roman">Chrome / Gemini</span><span>Atomic Sinhala</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">Split / Float</span><span>Tablet &amp; One-Hand</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">Clipboard</span><span>Opt-In Only</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">Password</span><span>Literal + Lock</span></div>
+              </div>
+            </div>
+            <div class="calc-result-banner">
+              <span>${lang === "si" ? "සම්පූර්ණයෙන්ම ඔබේ උපාංගය තුළ" : "Zero cloud keylogging · On-device rules"}</span>
+              <span class="badge-live">PRIVACY</span>
+            </div>
+          `;
+        }
+      }
+
+      document.querySelectorAll("[data-guide-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.guideTab = btn.dataset.guideTab;
+          document.querySelectorAll("[data-guide-tab]").forEach(b => {
+            b.setAttribute("aria-selected", String(b.dataset.guideTab === state.guideTab));
+          });
+          renderFeatureGuide();
+        });
+      });
+
+      // 6. Gallery Controls
+      const gallery = document.getElementById("screenshot-gallery");
+      document.querySelectorAll("[data-gallery-dir]").forEach(button => {
+        button.addEventListener("click", () => {
+          if (!gallery) return;
+          const firstShot = gallery.querySelector(".showcase-card");
+          const distance = firstShot ? firstShot.getBoundingClientRect().width + 16 : 300;
+          gallery.scrollBy({ left: distance * Number(button.dataset.galleryDir), behavior: "smooth" });
+        });
+      });
+
+      // Initial hydration
+      setLanguage(state.lang);
+      applyTheme(state.themeId);
+    })();
+  </script>
+</body>
+</html>
