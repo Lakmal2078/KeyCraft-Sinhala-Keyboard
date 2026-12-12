@@ -192,9 +192,15 @@ public class Theme
         float maxRowHeight)
     {
       // Respect both the configured screen-based size and the actual IME window.
-      row_height = Math.min(Math.min(config.keyboard_rows_height_pixels,
-          (config.screenHeightPixels - config.keyboard_rows_height_pixels) / layout.keysHeight),
-          maxRowHeight);
+      // Cap total rows to 85% of screen height without inverting larger height settings.
+      float screenMaxRowHeight = (config.screenHeightPixels > 0 && layout.keysHeight > 0)
+          ? Math.max(1f,
+              (config.screenHeightPixels * 0.85f - config.marginTop - config.margin_bottom)
+                  / layout.keysHeight)
+          : Float.POSITIVE_INFINITY;
+      row_height = Math.max(1f,
+          Math.min(Math.min(config.keyboard_rows_height_pixels, screenMaxRowHeight),
+              maxRowHeight));
       vertical_margin = config.key_vertical_margin * row_height;
       horizontal_margin = config.key_horizontal_margin * keyWidth;
       // Add half of the key margin on the left and on the top as it's also

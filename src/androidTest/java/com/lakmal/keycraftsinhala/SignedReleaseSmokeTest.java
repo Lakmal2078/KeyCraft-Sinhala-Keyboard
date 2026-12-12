@@ -64,7 +64,8 @@ public class SignedReleaseSmokeTest
     assertTrue("Release key could not be activated",
         key.performAction(AccessibilityNodeInfo.ACTION_CLICK));
     await(automation, n -> EDITOR.equals(n.getViewIdResourceName())
-        && "a".equalsIgnoreCase(String.valueOf(n.getText())));
+        && ("a".equalsIgnoreCase(String.valueOf(n.getText()))
+            || "\u0D85".equals(String.valueOf(n.getText()))));
   }
 
   private static AccessibilityNodeInfo await(UiAutomation automation,

@@ -163,7 +163,7 @@ public class Config
   {
     DisplayMetrics dm = res.getDisplayMetrics();
     orientation_landscape = res.getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-    foldable_unfolded = foldableUnfolded;
+    foldable_unfolded = Boolean.TRUE.equals(foldableUnfolded);
 
     float characterSizeScale = 1.f;
     String show_numpad_s = _prefs.getString("show_numpad", "never");
@@ -180,6 +180,7 @@ public class Config
     {
       keyboardHeightPercent = _prefs.getInt(foldable_unfolded ? "keyboard_height_unfolded" : "keyboard_height", 30);
     }
+    keyboardHeightPercent = Math.max(10, Math.min(65, keyboardHeightPercent));
     layouts = LayoutsPreference.load_from_preferences(res, _prefs);
     inverse_numpad = _prefs.getString("numpad_layout", "high_first").equals("low_first");
     String number_row = _prefs.getString("number_row", "no_number_row");
@@ -221,12 +222,11 @@ public class Config
     screenHeightPixels = dm.heightPixels;
     // Row height is proportional to the screen size.
     // The keyboard is keyboardHeightPercent of the screen height on 16/9
-    // screens (or less) and with a 3.95 high layout (in KeyboardData unit)
+    // screens (or less) and with a 3.95 high layout (in KeyboardData unit).
+    // Avoid a 48dp floor so portrait/landscape height sliders can shrink rows cleanly.
     float base_height = Math.min(dm.heightPixels, dm.widthPixels * 16.f / 9.f);
     int preferredRowHeight = (int)(base_height * keyboardHeightPercent / 395);
-    int minimumRowHeight = (int)TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP, 48, dm);
-    keyboard_rows_height_pixels = Math.max(preferredRowHeight, minimumRowHeight);
+    keyboard_rows_height_pixels = Math.max(1, preferredRowHeight);
     horizontal_margin =
       get_dip_pref_oriented(dm, "horizontal_margin", 3, 28);
     double_tap_lock_shift = _prefs.getBoolean("lock_double_tap", false);
