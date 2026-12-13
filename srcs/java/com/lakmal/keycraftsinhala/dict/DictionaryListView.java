@@ -263,18 +263,25 @@ public class DictionaryListView extends LinearLayout
       URLConnection con = url_of_dictionary(dict_name).openConnection();
       if (!(con instanceof HttpsURLConnection))
         throw new SecurityException("Dictionary download requires HTTPS");
-      ((HttpsURLConnection)con).setInstanceFollowRedirects(false);
-      con.setConnectTimeout(15000);
-      con.setReadTimeout(30000);
-      con.setRequestProperty("Accept-Encoding", "identity");
+      HttpsURLConnection https = (HttpsURLConnection)con;
       byte[] data;
-      try (InputStream response = con.getInputStream();
-           InputStream stream = new GZIPInputStream(response)) {
-        data = read_bounded(stream, MAX_DICTIONARY_BYTES);
+      try
+      {
+        https.setInstanceFollowRedirects(false);
+        https.setConnectTimeout(15000);
+        https.setReadTimeout(30000);
+        https.setRequestProperty("Accept-Encoding", "identity");
+        requireCompleteResponse(https.getResponseCode());
+        try (InputStream response = https.getInputStream();
+             InputStream stream = new GZIPInputStream(response)) {
+          data = read_bounded(stream, MAX_DICTIONARY_BYTES);
+        }
       }
-      verifyDictionaryIntegrity(dict_name, data, expectedSha256);
-      Cdict.of_bytes(data); // Structural and cyclic safety validation
-      _dictionaries.install(dict_name, data);
+      finally
+      {
+        https.disconnect();
+      }
+      installVerified(dict_name, data, expectedSha256);
       return DownloadStatus.SUCCESS;
     }
     catch (Exception e)
@@ -286,9 +293,7 @@ public class DictionaryListView extends LinearLayout
         try (InputStream inp = getContext().getAssets().open("dict/" + dict_name + ".dict")) {
           data = read_bounded(inp, MAX_DICTIONARY_BYTES);
         }
-        verifyDictionaryIntegrity(dict_name, data, expectedSha256);
-        Cdict.of_bytes(data);
-        _dictionaries.install(dict_name, data);
+        installVerified(dict_name, data, expectedSha256);
         return DownloadStatus.SUCCESS;
       }
       catch (Exception ignored) {}
@@ -297,6 +302,19 @@ public class DictionaryListView extends LinearLayout
           ? DownloadStatus.UNVERIFIED
           : DownloadStatus.NETWORK_ERROR;
     }
+  }
+
+  static void requireCompleteResponse(int status) throws IOException
+  {
+    if (status != HttpsURLConnection.HTTP_OK)
+      throw new IOException("Unexpected dictionary response: " + status);
+  }
+
+  private void installVerified(String name, byte[] data, String digest) throws Exception
+  {
+    verifyDictionaryIntegrity(name, data, digest);
+    Cdict.of_bytes(data); // Validate structure before persisting either source.
+    _dictionaries.install(name, data);
   }
 
   /**
