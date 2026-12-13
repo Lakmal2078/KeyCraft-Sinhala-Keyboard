@@ -6,9 +6,10 @@
 
 [![Latest release](https://img.shields.io/github/v/release/Lakmal2078/KeyCraft-Sinhala-Keyboard?color=00796b)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)
 [![Android CI](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/android.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/badge)](https://scorecard.dev/viewer/?uri=github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard)
 [![License](https://img.shields.io/badge/license-GPLv3-4254a5)](LICENSE)
 
-**[Download for Android 10+](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)** · [සිංහල මාර්ගෝපදේශය](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/wiki) · [Website](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/) · [Verify your APK](SECURITY.md)
+**[Download for Android 10+](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)** · [සිංහල මාර්ගෝපදේශය](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/wiki) · [Website](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/) · [Roadmap](ROADMAP.md) · [Verify your APK](SECURITY.md)
 
 </div>
 
