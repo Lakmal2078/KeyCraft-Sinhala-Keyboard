@@ -1,1 +1,1 @@
-First open-source release!
+Next-word predictions now avoid creating temporary strings for every word in long passages. New tests cover punctuation and mixed Sinhala and English input.
