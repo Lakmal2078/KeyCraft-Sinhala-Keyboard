@@ -1,0 +1,43 @@
+name: F-Droid source build and full lint
+on:
+  workflow_dispatch:
+  push:
+    branches: [audit/fdroid147]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [fdroid, lint]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
+      - name: Build pinned F-Droid source
+        if: matrix.check == 'fdroid'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fdroidserver
+          bash scripts/check_fdroid.sh
+      - name: Run lint without the baseline in this disposable checkout
+        if: matrix.check == 'lint'
+        run: |
+          sed -i '/baseline = file("lint-baseline.xml")/d' build.gradle.kts
+          ./gradlew lintDebug
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && matrix.check == 'lint'
+        with:
+          name: full-lint
+          path: build/reports/lint-results-debug.xml
+          if-no-files-found: error
