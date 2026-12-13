@@ -645,7 +645,14 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
+    .release-meta { display:flex; flex-wrap:wrap; gap:8px 20px; color:var(--muted); }
+    .release-meta strong { color:var(--accent); overflow-wrap:anywhere; }
+    .release-qr { display:inline-grid; justify-items:center; gap:8px; margin-top:20px; }
+    .release-qr img { border-radius:12px; }
+    #sinhala-output { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .cand-pill { max-width:100%; overflow-wrap:anywhere; }
   </style>
+  <script defer src="releases.js"></script>
 </head>
 <body data-lang="en">
   <a class="skip-link" href="#main"><span class="en">Skip to content</span><span class="si" lang="si">අන්තර්ගතයට යන්න</span></a>
@@ -698,6 +705,11 @@
         <div class="actions release-actions">
           <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest"><span class="en">Download APK now</span><span class="si" lang="si">දැන්ම APK Download කරන්න</span></a>
           <a class="button tonal" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases"><span class="en">View release notes</span><span class="si" lang="si">Release Notes බලන්න</span></a>
+        </div>
+        <div class="release-meta" aria-live="polite">
+          <span hidden><span class="en">Latest stable</span><span class="si" lang="si">නවතම ස්ථාවර අනුවාදය</span> <strong id="latest-tag"></strong></span>
+          <span hidden><strong id="apk-total"></strong> <span class="en">APK downloads across all releases</span><span class="si" lang="si">සියලුම නිකුතු සඳහා APK බාගැනීම්</span></span>
+          <a href="#release-qr"><span class="en">Scan QR code</span><span class="si" lang="si">QR කේතය බලන්න</span></a>
         </div>
         <p class="release-requirement"><span class="en">Requires Android 10 or later.</span><span class="si" lang="si">Android 10 හෝ ඊට පසු අනුවාදයක් අවශ්‍යයි.</span></p>
         <div class="trust-row" aria-label="KeyCraft highlights">
@@ -955,9 +967,13 @@
           <div class="candidate-strip-sim" id="candidate-strip-sim" aria-label="Simulated candidate suggestions">
             <span class="cand-pill">lanka</span>
             <span class="cand-pill primary-cand">ලංකා</span>
-            <span class="cand-pill">ලංකා්</span>
           </div>
-          <output id="sinhala-output" class="output-box" aria-live="polite" aria-atomic="true">අම්මා කොහොමද? ශ්‍රී ලංකා</output>
+          <output lang="si" id="sinhala-output" class="output-box" aria-live="polite" aria-atomic="true">අම්මා කොහොමද? ශ්‍රී ලංකා</output>
+          <div class="actions">
+            <button type="button" class="button tonal sm" id="copy-result"><span class="en">Copy result</span><span class="si" lang="si">පිටපත් කරන්න</span></button>
+            <button type="button" class="button tonal sm" id="clear-input"><span class="en">Clear</span><span class="si" lang="si">මකන්න</span></button>
+            <span role="status" id="copy-status"></span>
+          </div>
         </div>
       </div>
 
@@ -1176,6 +1192,11 @@
           <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest"><span class="en">Download APK now</span><span class="si" lang="si">දැන්ම APK Download කරන්න</span></a>
           <a class="button tonal" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases"><span class="en">View release notes</span><span class="si" lang="si">Release Notes බලන්න</span></a>
         </div>
+        <a id="release-qr" class="release-qr" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk">
+          <img src="release-qr.png" alt="" width="212" height="212" loading="lazy">
+          <span class="en">Scan or tap to download the latest APK</span>
+          <span class="si" lang="si">නවතම APK එක බාගැනීමට ස්කෑන් කරන්න හෝ මෙතැන ඔබන්න</span>
+        </a>
       </div>
     </section>
   </main>
@@ -1464,7 +1485,7 @@
       // 4. Singlish Engine & Categorized Cheat Sheet
       const wordMap = {
         amma: "අම්මා", ammaa: "අම්මා", kohomada: "කොහොමද", kohomadha: "කොහොමද",
-        thaththa: "තාත්තා", thatha: "තාත්තා", ayubowan: "ආයුබෝවන්", aayubowan: "ආයුබෝවන්",
+        thaththa: "තාත්තා", thatha: "තාත්තා", ayubowan: "ආයුබෝවන්", aayubowan: "ආයුබෝවන්", aayuboovan: "ආයුබෝවන්",
         sinhala: "සිංහල", singlish: "සිංග්ලිෂ්", sthuthi: "ස්තූතියි", sthuthiyi: "ස්තූතියි",
         oba: "ඔබ", akka: "අක්කා", aiyya: "අයියා", aiya: "අයියා", malli: "මල්ලි",
         nangi: "නංගි", suba: "සුබ", dawasak: "දවසක්", hoda: "හොඳ", honda: "හොඳ",
@@ -1500,7 +1521,7 @@
 
       function transliterateWord(rawWord) {
         const lower = rawWord.toLowerCase();
-        if (wordMap[lower]) return wordMap[lower];
+        if (Object.hasOwn(wordMap, lower)) return wordMap[lower];
         let output = "";
         let index = 0;
         while (index < lower.length) {
@@ -1548,43 +1569,58 @@
       const sinhalaOutput = document.getElementById("sinhala-output");
       const candSim = document.getElementById("candidate-strip-sim");
 
+      const copyResult = document.getElementById("copy-result");
+      const copyStatus = document.getElementById("copy-status");
+
       function updateDemo() {
-        if (!singlishInput || !sinhalaOutput || !candSim) return;
         const val = singlishInput.value;
         sinhalaOutput.textContent = transliterateText(val);
-        const tokens = val.trim().split(/\s+/).filter(Boolean);
-        const lastRaw = tokens.length ? tokens[tokens.length - 1].replace(/[^A-Za-z]/g, "") : "amma";
-        const activeToken = lastRaw || "amma";
-        const primary = transliterateWord(activeToken);
-        const alt = primary.startsWith("ස") ? "ෂ" + primary.slice(1)
-          : primary.startsWith("ත") ? "ට" + primary.slice(1)
-          : primary + "්";
+        copyStatus.textContent = "";
+        copyResult.disabled = !val.trim();
+        candSim.replaceChildren();
+        const match = /[A-Za-z]+(?=[^A-Za-z]*$)/.exec(val);
+        if (!match) return;
 
-        candSim.innerHTML = "";
-        [
-          { label: activeToken, isBest: false },
-          { label: primary, isBest: true },
-          { label: alt, isBest: false }
-        ].forEach(item => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "cand-pill" + (item.isBest ? " primary-cand" : "");
-          b.textContent = item.label;
-          b.addEventListener("click", () => {
-            candSim.querySelectorAll(".cand-pill").forEach(p => p.classList.remove("primary-cand"));
-            b.classList.add("primary-cand");
-            const converted = transliterateText(val);
-            const parts = converted.trimEnd().split(/\s+/);
-            if (parts.length && activeToken) {
-              parts[parts.length - 1] = item.label;
-              sinhalaOutput.textContent = parts.join(" ");
-            } else {
-              sinhalaOutput.textContent = item.label;
+        const raw = match[0];
+        const primary = transliterateWord(raw);
+        const choices = [raw, primary];
+        if (primary.startsWith("ස")) choices.push("ෂ" + primary.slice(1));
+        if (primary.startsWith("ත")) choices.push("ට" + primary.slice(1));
+
+        for (const label of new Set(choices)) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "cand-pill";
+          button.classList.toggle("primary-cand", label === primary);
+          button.setAttribute("aria-pressed", String(label === primary));
+          button.textContent = label;
+          button.addEventListener("click", () => {
+            for (const pill of candSim.children) {
+              pill.classList.toggle("primary-cand", pill === button);
+              pill.setAttribute("aria-pressed", String(pill === button));
             }
+            copyStatus.textContent = "";
+            sinhalaOutput.textContent = transliterateText(val.slice(0, match.index))
+              + label + val.slice(match.index + raw.length);
           });
-          candSim.appendChild(b);
-        });
+          candSim.appendChild(button);
+        }
       }
+
+      copyResult.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(sinhalaOutput.textContent);
+          copyStatus.textContent = state.lang === "si" ? "පිටපත් කළා" : "Copied";
+        } catch {
+          copyStatus.textContent = state.lang === "si"
+            ? "පෙළ තෝරා පිටපත් කරන්න." : "Select the result and copy it manually.";
+        }
+      });
+      document.getElementById("clear-input").addEventListener("click", () => {
+        singlishInput.value = "";
+        updateDemo();
+        singlishInput.focus();
+      });
 
       if (singlishInput) {
         singlishInput.addEventListener("input", updateDemo);
@@ -1634,8 +1670,8 @@
           btn.innerHTML = `<span class="cheat-roman">${roman}</span><span class="cheat-sinhala">${siChar}</span>`;
           btn.addEventListener("click", () => {
             if (!singlishInput) return;
-            const cur = singlishInput.value.trim();
-            singlishInput.value = cur ? cur + " " + roman : roman;
+            const cur = singlishInput.value;
+            singlishInput.value += (cur && !/\s$/.test(cur) ? " " : "") + roman;
             updateDemo();
             singlishInput.focus();
           });
