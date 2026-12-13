@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible keyboard problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        සිංහලෙන් හෝ ඉංග්‍රීසියෙන් ලියන්න. Use invented text only. Remove private messages, clipboard data and passwords.
+        [Report security issues privately](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: KeyCraft version, Android version and keyboard layout
+      placeholder: "1.4.6, Android 14, Latin with Singlish enabled"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the app, keys pressed and relevant settings.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true

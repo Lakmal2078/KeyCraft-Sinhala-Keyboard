@@ -74,6 +74,19 @@ public class ContextPredictionTest
   }
 
   @Test
+  public void tokenExtractionKeepsOnlyRecentNonemptyWords()
+  {
+    assertEquals(0, SinhalaPredictionEngine.extractRecentTokens(null).length);
+    assertEquals(0, SinhalaPredictionEngine.extractRecentTokens(" \n.,?![]{} ").length);
+    assertArrayEquals(new String[] { "කෙ" },
+        SinhalaPredictionEngine.extractRecentTokens("(\tකෙ... )"));
+    assertArrayEquals(new String[] { "සුබ", "අලුත්" },
+        SinhalaPredictionEngine.extractRecentTokens("word, ".repeat(1000) + "සුබ [අලුත්]?!"));
+    assertArrayEquals(new String[] { "Hi", "ශ්‍රී" },
+        SinhalaPredictionEngine.extractRecentTokens("old Hi:\nශ්‍රී;"));
+  }
+
+  @Test
   public void dynamicLearnerRecordsAndPrioritizesUserTransitions()
   {
     learner.recordTransition("මම", "ක්‍රිකට්");

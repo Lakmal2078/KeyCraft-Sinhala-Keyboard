@@ -372,7 +372,7 @@ public class ProductionRemediationTest
   }
 
   @Test
-  public void phase3_ciWorkflowAndFdroidDocsAlignWithSdk36AndV130() throws Exception
+  public void ciUsesSdk36AndFdroidDocsMatchPinnedBuild() throws Exception
   {
     String androidYml = new String(
         Files.readAllBytes(new File(".github/workflows/android.yml").toPath()),
@@ -383,8 +383,18 @@ public class ProductionRemediationTest
     String fdroidMd = new String(
         Files.readAllBytes(new File("docs/F_DROID.md").toPath()),
         StandardCharsets.UTF_8);
-    assertTrue(fdroidMd.contains("CurrentVersion: 1.3.0"));
-    assertTrue(fdroidMd.contains("CurrentVersionCode: 5"));
+    String metadata = new String(Files.readAllBytes(
+        new File("docs/fdroiddata/com.lakmal.keycraftsinhala.yml").toPath()), StandardCharsets.UTF_8);
+    Matcher current = Pattern.compile("(?m)^CurrentVersion: ([0-9.]+)$").matcher(metadata);
+    Matcher code = Pattern.compile("(?m)^CurrentVersionCode: ([0-9]+)$").matcher(metadata);
+    assertTrue(current.find());
+    assertTrue(code.find());
+    assertTrue(fdroidMd.contains("Prepared app version: `" + current.group(1)
+        + "` (`versionCode` " + code.group(1) + ")"));
+    String build = "  - versionName: " + current.group(1)
+        + "\n    versionCode: " + code.group(1) + "\n    commit: ";
+    assertTrue(Pattern.compile("(?m)^" + Pattern.quote(build) + "[a-f0-9]{40}$")
+        .matcher(metadata).find());
   }
 
   @Test
