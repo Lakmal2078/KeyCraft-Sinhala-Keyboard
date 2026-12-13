@@ -2,6 +2,8 @@
 
 KeyCraft is an open-source Sinhala keyboard for Android. It supports Sinhala typing with transliteration, configurable keyboard layouts, dictionary-based suggestions, themes, haptic feedback, and optional dictionary downloads.
 
+[Download APK and view release notes](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest) · [සිංහල මාර්ගෝපදේශය](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/wiki)
+
 ## Features
 
 - **Sinhala keyboard:** Type Sinhala using the app's Sinhala input support.
@@ -61,7 +63,7 @@ Suggestion quality සඳහා [වාක්‍ය 100ක Top‑3 benchmark එ
 | `test/`, `src/androidTest/` | JVM unit tests and Android instrumentation tests |
 | `scripts/` | Sinhala test runner and release APK smoke-test tooling |
 | `buildSrc/`, `gradle/` | Gradle build logic and wrapper |
-| `vendor/cdict` | Dictionary library submodule |
+| `srcs/java/juloo/cdict/` | Java dictionary reader |
 | `docs/` | Documentation, release notes, and landing page |
 | `fastlane/metadata/android/` | App listing metadata and screenshots |
 
@@ -80,11 +82,11 @@ To build the Android app, install:
 Clone the repository:
 
 ```sh
-git clone --recurse-submodules https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard.git
+git clone https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard.git
 cd KeyCraft-Sinhala-Keyboard
 ```
 
-If you already cloned the repository without its submodules, run `git submodule update --init --recursive` from the checkout.
+The app uses a Java dictionary reader. No native dictionary submodule or Android NDK is required.
 
 Build the debug APK with the included Gradle wrapper:
 
@@ -104,7 +106,7 @@ Run `./gradlew testDebugUnitTest` for JVM tests, `python3 scripts/run_sinhala_py
 
 ## Install
 
-Version 1.4.3 requires Android 10 (API 29) or later.
+KeyCraft requires Android 10 (API 29) or later.
 
 1. Download the latest APK from the [GitHub Releases](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases) page, or build it using the instructions above.
 2. Open the APK on your Android device and approve installation from that source if Android asks.

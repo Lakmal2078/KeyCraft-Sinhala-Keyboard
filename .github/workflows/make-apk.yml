@@ -31,6 +31,12 @@ jobs:
           python-version: '3.11'
       - name: Run unit tests and assemble release
         run: ./gradlew test assembleRelease assembleDebug assembleDebugAndroidTest
+      - name: Check packaged version and release notes before signing
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt" bash scripts/check_release_tag.sh "$GITHUB_REF_NAME" build/outputs/apk/release/KeyCraft-Sinhala-Keyboard-release-unsigned.apk
+          test -s "docs/releases/$GITHUB_REF_NAME.md" || { echo "Missing release notes for $GITHUB_REF_NAME"; exit 1; }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: unsigned-release-apk
