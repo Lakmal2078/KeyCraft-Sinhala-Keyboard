@@ -6,7 +6,7 @@ import java.util.Date
 import java.util.Locale
 
 plugins {
-  id("com.android.application") version "8.13.2"
+  id("com.android.application") version "9.5.3"
 }
 
 dependencies {
@@ -51,7 +51,8 @@ val releaseKeystoreFile = run {
 
 android {
   namespace = "com.lakmal.keycraftsinhala"
-  compileSdkVersion = "android-36"
+  compileSdk = 36
+  buildFeatures { resValues = true }
 
   defaultConfig {
     applicationId = "com.lakmal.keycraftsinhala"
