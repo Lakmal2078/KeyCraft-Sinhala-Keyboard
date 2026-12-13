@@ -15,7 +15,7 @@ dependencies {
   implementation("androidx.core:core:1.17.0")
   implementation("androidx.customview:customview:1.2.0") // Virtual accessibility nodes for the custom keyboard
   testImplementation("junit:junit:4.13.2")
-  testImplementation("org.mockito:mockito-core:5.14.2")
+  testImplementation("org.mockito:mockito-core:5.25.0")
   androidTestImplementation("androidx.test:core:1.6.1")
   androidTestImplementation("androidx.test.ext:junit:1.2.1")
   androidTestImplementation("androidx.test:runner:1.6.2")
