@@ -14,6 +14,5 @@ materials retain their respective upstream notices and licenses.
 | Roboto glyph artwork | Google / Material Design assets | Apache-2.0; source notice retained in `srcs/special_font` |
 | AndroidX dependencies | AndroidX libraries | Apache-2.0 |
 
-The `vendor/cdict` Git submodule is retained for historical/reference purposes;
-the Android application uses the pure-Java reader in `srcs/java/juloo/cdict`
-and does not package the submodule's native code.
+The Android application uses the pure-Java reader in `srcs/java/juloo/cdict`
+and does not package native cdict code.

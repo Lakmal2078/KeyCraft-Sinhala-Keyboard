@@ -62,7 +62,7 @@ Review generated-file changes before committing. Do not commit unrelated build o
 
 ## Dictionary implementation and vendored sources
 
-The Android app uses the pure-Java dictionary reader in the application source tree. **`vendor/cdict` and `vendor/Android.mk` are not required to build or package the current Android app.** They are retained in the repository for reference/history and are not part of the current app build path. An Android NDK installation or native-library build is not required for the current app.
+The Android app uses the pure-Java dictionary reader in the application source tree. **`vendor/cdict` and `vendor/Android.mk` are not required to build or package the current Android app.** The legacy build file and submodule declaration remain, but the repository has no Git link at `vendor/cdict`. An Android NDK installation or native-library build is not required for the current app.
 
 ## Pull request guidelines
 
