@@ -51,7 +51,8 @@ val releaseKeystoreFile = run {
 
 android {
   namespace = "com.lakmal.keycraftsinhala"
-  compileSdkVersion = "android-36"
+  compileSdk = 36
+  buildFeatures { resValues = true }
 
   defaultConfig {
     applicationId = "com.lakmal.keycraftsinhala"
