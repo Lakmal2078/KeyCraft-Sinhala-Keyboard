@@ -46,4 +46,4 @@ fdroid build --test com.lakmal.keycraftsinhala:11
 3. Verify that the output package, version name and version code match the pinned source. Review the source scanner findings, dictionary licenses and upstream attribution before submission.
 4. Explain how the direct Sinhala layout, offline Singlish candidates and personal dictionary work. Internet access supports optional dictionary downloads.
 
-F-Droid metadata lint passed in an isolated metadata directory. The independent F-Droid build and maintainer review are pending. An F-Droid build signed with a different certificate cannot update a GitHub installation in place.
+Metadata lint passed and the source scanner reported no problems for code 11. Local fdroidserver 2.2.1 stopped before compilation because its Gradle checksum list lacks 8.14.3. Retry with an updated F-Droid build environment that verifies this distribution before submitting. An F-Droid build signed with a different certificate cannot update a GitHub installation in place.
