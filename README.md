@@ -1,17 +1,36 @@
-# KeyCraft Sinhala Keyboard
+<div align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="96" alt="KeyCraft app icon">
+  <h1>KeyCraft Sinhala Keyboard</h1>
+  <p><strong>සිංහලෙන් ලියන්න · Type Sinhala on Android</strong></p>
+  <p>Use Sinhala keys or type Singlish and choose a suggestion. Both work offline.</p>
 
-KeyCraft is an open-source Sinhala keyboard for Android. It supports Sinhala typing with transliteration, configurable keyboard layouts, dictionary-based suggestions, themes, haptic feedback, and optional dictionary downloads.
+[![Latest release](https://img.shields.io/github/v/release/Lakmal2078/KeyCraft-Sinhala-Keyboard?color=00796b)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)
+[![Android CI](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/android.yml)
+[![License](https://img.shields.io/badge/license-GPLv3-4254a5)](LICENSE)
 
-[Download APK and view release notes](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest) · [සිංහල මාර්ගෝපදේශය](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/wiki)
+**[Download for Android 10+](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)** · [සිංහල මාර්ගෝපදේශය](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/wiki) · [Website](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/) · [Verify your APK](SECURITY.md)
 
-## Features
+</div>
 
-- **Sinhala keyboard:** Type Sinhala using the app's Sinhala input support.
-- **Keyboard layouts:** Choose and customize available layouts.
-- **Dictionary support:** Use dictionary-backed word suggestions.
-- **Themes:** Customize the keyboard's appearance.
-- **Haptic feedback:** Enable or adjust vibration feedback while typing.
-- **Optional dictionary downloads:** Download additional dictionaries when wanted.
+## Your first word
+
+1. Install the APK under **Assets** on the latest release. Open KeyCraft, enable the keyboard in Android settings and select it as your input method.
+2. Open a note. On the Latin layout, turn on Singlish with **සි / EN**.
+3. Type `aayuboovan` and tap **ආයුබෝවන්**. With the default settings, pressing Space keeps the Latin spelling.
+
+**සිංහල යතුරු භාවිත කරනවා නම්** Sinhala පිරිසැලැස්ම තෝරන්න. මුලින් **ක** ඔබා ඉන්පසු **ෙ** පිල්ලම යෙදූ විට **කෙ** ලැබේ.
+
+| Keyboard | Settings | Themes |
+| --- | --- | --- |
+| ![Keyboard screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![Settings screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | ![Themes screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png) |
+
+## Make it yours
+
+- **Personal dictionary** — save names and frequently used words on your device.
+- **Layout and feedback** — choose a theme, adjust vibration and turn swipe gestures on or off.
+- **Offline suggestions** — the Sinhala dictionary ships with the app. Optional dictionary downloads use the network.
+
+[Build from source](#build) · [Privacy and backups](#privacy-and-backups) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md)
 
 ## Typing Sinhala
 
@@ -117,14 +136,6 @@ The exact Settings labels can vary by Android version and device manufacturer.
 ## Privacy and backups
 
 KeyCraft disables Android cloud backup and configures Android to exclude its app data from cloud backup and device-to-device transfer. This includes keyboard settings, learned words, downloaded dictionaries, and pinned clipboard entries. The in-memory clipboard history is not persisted.
-
-## Screenshots
-
-The following screenshots are stored in this repository:
-
-| Keyboard | Settings | Themes |
-| --- | --- | --- |
-| ![Keyboard screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![Settings screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | ![Themes screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png) |
 
 ## Contributing
 

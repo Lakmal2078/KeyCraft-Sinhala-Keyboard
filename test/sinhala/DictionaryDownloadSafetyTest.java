@@ -91,4 +91,22 @@ public class DictionaryDownloadSafetyTest
     assertFalse(SupportedDictionaries.hasPinnedSha256(""));
     assertFalse(SupportedDictionaries.hasPinnedSha256(null));
   }
+
+  @Test
+  public void onlyFullDictionaryResponsesAreAccepted() throws IOException
+  {
+    DictionaryListView.requireCompleteResponse(200);
+    for (int status : new int[] { -1, 204, 206, 301, 302, 403, 404, 500 })
+    {
+      try
+      {
+        DictionaryListView.requireCompleteResponse(status);
+        fail("Unexpectedly accepted HTTP " + status);
+      }
+      catch (IOException expected)
+      {
+        assertTrue(expected.getMessage().contains(Integer.toString(status)));
+      }
+    }
+  }
 }
