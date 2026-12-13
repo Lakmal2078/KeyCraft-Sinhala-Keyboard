@@ -243,28 +243,36 @@ public final class SinhalaPredictionEngine
     return getPredictions(word, null);
   }
 
-  /**
-   * Helper to parse and extract the last 1 or 2 clean words from cursor context.
-   */
+  private static final java.util.regex.Pattern TOKEN =
+      java.util.regex.Pattern.compile("[^\\s\\.,\\?!:;\"'\\(\\)\\[\\]{}]+");
+
+  /** Keep only the last two token ranges, even for a long editor context. */
   public static String[] extractRecentTokens(String text)
   {
-    if (text == null)
+    if (text == null || text.isEmpty())
       return new String[0];
-    String trimmed = text.trim();
-    if (trimmed.isEmpty())
-      return new String[0];
-
-    // Split on whitespace or sentence punctuation
-    String[] parts = trimmed.split("[\\s\\.,\\?!:;\"'\\(\\)\\[\\]{}]+");
-    List<String> clean = new ArrayList<>();
-    for (int i = parts.length - 1; i >= 0 && clean.size() < 2; i--)
+    java.util.regex.Matcher tokens = TOKEN.matcher(text);
+    int previousStart = -1, previousEnd = -1, lastStart = -1, lastEnd = -1;
+    while (tokens.find())
     {
-      String p = parts[i].trim();
-      if (!p.isEmpty())
-      {
-        clean.add(0, p);
-      }
+      int start = tokens.start(), end = tokens.end();
+      // Match String.trim() for control characters outside the separator set.
+      while (start < end && text.charAt(start) <= ' ')
+        start++;
+      while (end > start && text.charAt(end - 1) <= ' ')
+        end--;
+      if (start == end)
+        continue;
+      previousStart = lastStart;
+      previousEnd = lastEnd;
+      lastStart = start;
+      lastEnd = end;
     }
-    return clean.toArray(new String[0]);
+    if (lastStart < 0)
+      return new String[0];
+    String last = text.substring(lastStart, lastEnd);
+    if (previousStart < 0)
+      return new String[] { last };
+    return new String[] { text.substring(previousStart, previousEnd), last };
   }
 }

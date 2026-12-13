@@ -29,55 +29,21 @@ word-list source and both upstream license notices are retained in
 - Website: <https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/>
 - Source: <https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard>
 - Issue tracker: <https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues>
-- Prepared app version: `1.3.0` (`versionCode` 5)
+- Prepared app version: `1.4.6` (`versionCode` 11)
 
-## Review notes
+## Review checklist
 
-- `INTERNET` is used for optional, user-initiated dictionary downloads.
-  Sinhala transliteration runs locally; keyboard text is not uploaded.
-- The F-Droid repository already lists Sithakuru, another Sinhala keyboard.
-  The submission description should clearly explain KeyCraft's distinct
-  Singlish transliteration, word suggestions, configurable swipe layouts,
-  themes and productivity tools. F-Droid maintainers decide whether the app
-  provides sufficient distinct value.
-- The package ID was not found in a public F-Droid package search during this
-  audit; verify it again with the current `fdroiddata` repository before PR.
-- A successful local Gradle build does not guarantee acceptance. Run the
-  official `fdroid lint` and `fdroid build` checks and address maintainer review.
-- The `v1.3.0` release is prepared alongside `docs/fdroiddata/com.lakmal.keycraftsinhala.yml`.
-  The F-Droid build entry below pins a full source commit hash rather than a mutable tag or branch name.
+Use [the metadata file](fdroiddata/com.lakmal.keycraftsinhala.yml) as the single source of build metadata. It pins the released v1.4.6 source, not a development branch. Keep this pin until the next tag and signed APK are verified.
 
-## Metadata template
+1. Check whether an entry for this application ID already exists in fdroiddata.
+2. Copy the YAML into its metadata directory and run the following from the fdroiddata checkout.
 
-The following metadata is ready to submit as
-`fdroiddata/metadata/com.lakmal.keycraftsinhala.yml`. The maintained draft is
-`docs/fdroiddata/com.lakmal.keycraftsinhala.yml`; its `commit` field points to
-the full source commit SHA and must remain a full hash, not a branch or tag name.
-
-```yaml
-Categories:
-  - System
-License: GPL-3.0-only
-AuthorName: Lakmal
-WebSite: https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/
-SourceCode: https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard
-IssueTracker: https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues
-Changelog: https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases
-CurrentVersion: 1.3.0
-CurrentVersionCode: 5
-RepoType: git
-Repo: https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard.git
-Builds:
-  - versionName: 1.3.0
-    versionCode: 5
-    commit: 5e2674809add9b554a1ad80cb4e0c3d66fbfcc24
-    gradle:
-      - yes
-AutoUpdateMode: Version
-UpdateCheckMode: Tags ^v1\.
+```sh
+fdroid lint com.lakmal.keycraftsinhala
+fdroid build --test com.lakmal.keycraftsinhala:11
 ```
 
-F-Droid's metadata reference requires the full source commit for each build and
-allows Gradle builds to be declared with `gradle: yes`. The `Tags` update check
-is restricted to `v1.*` because the Git history also contains upstream
-Unexpected Keyboard tags from a different package/version line.
+3. Verify that the output package, version name and version code match the pinned source. Review the source scanner findings, dictionary licenses and upstream attribution before submission.
+4. Explain how the direct Sinhala layout, offline Singlish candidates and personal dictionary work. Internet access supports optional dictionary downloads.
+
+F-Droid metadata lint passed in an isolated metadata directory. The independent F-Droid build and maintainer review are pending. An F-Droid build signed with a different certificate cannot update a GitHub installation in place.

@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest a change to the typing experience
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Give an example using fictional text in Sinhala or English.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: How should the keyboard respond?
+      description: Mention the layout and any shortcuts or settings involved.
+    validations:
+      required: true
