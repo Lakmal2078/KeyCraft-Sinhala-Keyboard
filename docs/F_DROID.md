@@ -46,3 +46,14 @@ fdroid build --test com.lakmal.keycraftsinhala:12
 3. Verify that the output package, version name and version code match the pinned source. Review the source scanner findings, dictionary licenses and upstream attribution before submission.
 4. Explain how the direct Sinhala layout, offline Singlish candidates and personal dictionary work. Internet access supports optional dictionary downloads.
 
+## Verified test build
+
+Run the **F-Droid source build and full lint** workflow manually or run the following on an Ubuntu 24.04 x86-64 host with JDK 17, fdroidserver, curl, unzip, Android SDK Platform 36 and Build Tools 36.0.0. Set `ANDROID_HOME` to the SDK directory.
+
+```sh
+bash scripts/check_fdroid.sh
+```
+
+Older fdroidserver installations lack the Gradle 9.6.0 checksum in their launcher. The script verifies the distribution with the pinned SHA-256 before extracting it and points a temporary F-Droid configuration at the verified Gradle executable. It leaves the system installation and global settings unchanged. The temporary directory printed at startup contains the F-Droid test output under `tmp/`.
+
+[The 1.4.7 verification run](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/runs/49148880574) passed metadata lint, source scanning and the F-Droid test build. The resulting APK reported `com.lakmal.keycraftsinhala`, version 1.4.7 and code 12. This test uses a clean checkout on a GitHub runner. F-Droid submission, maintainer review and repository signing are separate steps.

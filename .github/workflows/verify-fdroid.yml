@@ -1,8 +1,6 @@
 name: F-Droid source build and full lint
 on:
   workflow_dispatch:
-  push:
-    branches: [audit/fdroid147]
 permissions:
   contents: read
 jobs:

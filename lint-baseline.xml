@@ -2,17 +2,6 @@
 <issues format="6" by="lint 8.13.2" type="baseline" client="gradle" dependencies="false" name="AGP (8.13.2)" variant="all" version="8.13.2">
 
     <issue
-        id="AndroidGradlePluginVersion"
-        message="A newer version of com.android.application than 8.13.2 is available: 9.4.1"
-        errorLine1="  id(&quot;com.android.application&quot;) version &quot;8.13.2&quot;"
-        errorLine2="                                        ~~~~~~~~">
-        <location
-            file="build.gradle.kts"
-            line="8"
-            column="41"/>
-    </issue>
-
-    <issue
         id="GradleDependency"
         message="A newer version of androidx.window:window-java than 1.4.0 is available: 1.5.1"
         errorLine1="  implementation(&quot;androidx.window:window-java:1.4.0&quot;)"
@@ -65,17 +54,6 @@
             file="build.gradle.kts"
             line="20"
             column="29"/>
-    </issue>
-
-    <issue
-        id="NewerVersionAvailable"
-        message="A newer version of org.mockito:mockito-core than 5.14.2 is available: 5.24.0"
-        errorLine1="  testImplementation(&quot;org.mockito:mockito-core:5.14.2&quot;)"
-        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build.gradle.kts"
-            line="17"
-            column="22"/>
     </issue>
 
     <issue
@@ -3291,39 +3269,6 @@
     </issue>
 
     <issue
-        id="UseCompoundDrawables"
-        message="This tag and its children can be replaced by one `&lt;TextView/>` and a compound drawable"
-        errorLine1="    &lt;LinearLayout style=&quot;@style/anim_box&quot;>"
-        errorLine2="     ~~~~~~~~~~~~">
-        <location
-            file="res/layout/launcher_activity.xml"
-            line="17"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="UseCompoundDrawables"
-        message="This tag and its children can be replaced by one `&lt;TextView/>` and a compound drawable"
-        errorLine1="    &lt;LinearLayout style=&quot;@style/anim_box&quot;>"
-        errorLine2="     ~~~~~~~~~~~~">
-        <location
-            file="res/layout/launcher_activity.xml"
-            line="21"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="UseCompoundDrawables"
-        message="This tag and its children can be replaced by one `&lt;TextView/>` and a compound drawable"
-        errorLine1="    &lt;LinearLayout style=&quot;@style/anim_box&quot;>"
-        errorLine2="     ~~~~~~~~~~~~">
-        <location
-            file="res/layout/launcher_activity.xml"
-            line="25"
-            column="6"/>
-    </issue>
-
-    <issue
         id="Overdraw"
         message="Possible overdraw: Root element paints background `?attr/colorKeyboard` with a theme that also paints a background (inferred theme is `@android:style/Theme.Holo`)"
         errorLine1="&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:orientation=&quot;vertical&quot; android:background=&quot;?attr/colorKeyboard&quot; android:hardwareAccelerated=&quot;false&quot;>"
@@ -3332,17 +3277,6 @@
             file="res/layout/clipboard_pane.xml"
             line="2"
             column="105"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `?attr/colorKeyboard` with a theme that also paints a background (inferred theme is `@android:style/Theme.Holo`)"
-        errorLine1="&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:hardwareAccelerated=&quot;false&quot; android:orientation=&quot;vertical&quot; android:background=&quot;?attr/colorKeyboard&quot;>"
-        errorLine2="                                                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/layout/keyboard.xml"
-            line="2"
-            column="141"/>
     </issue>
 
     <issue
@@ -3567,28 +3501,6 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.pref_theme_favorite_add` appears to be unused"
-        errorLine1="    &lt;string name=&quot;pref_theme_favorite_add&quot;>Add to favorites&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/values/strings.xml"
-            line="285"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.pref_theme_favorite_remove` appears to be unused"
-        errorLine1="    &lt;string name=&quot;pref_theme_favorite_remove&quot;>Remove from favorites&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/values/strings.xml"
-            line="286"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.string.pref_theme_day_title` appears to be unused"
         errorLine1="    &lt;string name=&quot;pref_theme_day_title&quot;>Day theme&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -3639,28 +3551,6 @@
         <location
             file="res/values/themes.xml"
             line="66"
-            column="11"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.color.emoji_button_bg` appears to be unused"
-        errorLine1="    &lt;item name=&quot;emoji_button_bg&quot; type=&quot;color&quot;>#202020&lt;/item>"
-        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/values/themes.xml"
-            line="88"
-            column="11"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.color.emoji_color` appears to be unused"
-        errorLine1="    &lt;item name=&quot;emoji_color&quot; type=&quot;color&quot;>#ffffff&lt;/item>"
-        errorLine2="          ~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/values/themes.xml"
-            line="89"
             column="11"/>
     </issue>
 
@@ -3805,193 +3695,6 @@
             file="res/values/themes.xml"
             line="899"
             column="10"/>
-    </issue>
-
-    <issue
-        id="MonochromeLauncherIcon"
-        message="The application adaptive icon is missing a monochrome tag"
-        errorLine1="&lt;adaptive-icon xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
-        errorLine2="^">
-        <location
-            file="res/mipmap-anydpi-v26/ic_launcher.xml"
-            line="2"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="    hexLabel.setText(&quot;HEX: &quot;);"
-        errorLine2="                     ~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/prefs/ColorPickerPreference.java"
-            line="179"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="    btnReset.setText(&quot;Reset&quot;);"
-        errorLine2="                     ~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/prefs/ColorPickerPreference.java"
-            line="219"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="    presetsTitle.setText(&quot;Presets&quot;);"
-        errorLine2="                         ~~~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/prefs/ColorPickerPreference.java"
-            line="227"
-            column="26"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="      _textR.setText(&quot;Red: &quot; + _seekR.getProgress());"
-        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/prefs/ColorPickerPreference.java"
-            line="326"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="      _textR.setText(&quot;Red: &quot; + _seekR.getProgress());"
-        errorLine2="                     ~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/prefs/ColorPickerPreference.java"
-            line="326"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="      _textG.setText(&quot;Green: &quot; + _seekG.getProgress());"
-        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/prefs/ColorPickerPreference.java"
-            line="328"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="      _textG.setText(&quot;Green: &quot; + _seekG.getProgress());"
-        errorLine2="                     ~~~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/prefs/ColorPickerPreference.java"
-            line="328"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="      _textB.setText(&quot;Blue: &quot; + _seekB.getProgress());"
-        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/prefs/ColorPickerPreference.java"
-            line="330"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="      _textB.setText(&quot;Blue: &quot; + _seekB.getProgress());"
-        errorLine2="                     ~~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/prefs/ColorPickerPreference.java"
-            line="330"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="HardcodedText"
-        message="Hardcoded string &quot;Apps&quot;, should use `@string` resource"
-        errorLine1="    &lt;ImageButton android:id=&quot;@+id/toolbar_btn_apps&quot; style=&quot;@style/quick_toolbar_button&quot; android:src=&quot;@drawable/ic_toolbar_grid&quot; android:contentDescription=&quot;Apps&quot;/>"
-        errorLine2="                                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/layout/keyboard.xml"
-            line="4"
-            column="129"/>
-    </issue>
-
-    <issue
-        id="HardcodedText"
-        message="Hardcoded string &quot;Keyboard&quot;, should use `@string` resource"
-        errorLine1="    &lt;ImageButton android:id=&quot;@+id/toolbar_btn_keyboard&quot; style=&quot;@style/quick_toolbar_button&quot; android:src=&quot;@drawable/ic_toolbar_keyboard&quot; android:contentDescription=&quot;Keyboard&quot;/>"
-        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/layout/keyboard.xml"
-            line="5"
-            column="137"/>
-    </issue>
-
-    <issue
-        id="HardcodedText"
-        message="Hardcoded string &quot;Translate&quot;, should use `@string` resource"
-        errorLine1="    &lt;ImageButton android:id=&quot;@+id/toolbar_btn_translate&quot; style=&quot;@style/quick_toolbar_button&quot; android:src=&quot;@drawable/ic_toolbar_translate&quot; android:contentDescription=&quot;Translate&quot;/>"
-        errorLine2="                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/layout/keyboard.xml"
-            line="6"
-            column="139"/>
-    </issue>
-
-    <issue
-        id="HardcodedText"
-        message="Hardcoded string &quot;Settings&quot;, should use `@string` resource"
-        errorLine1="    &lt;ImageButton android:id=&quot;@+id/toolbar_btn_settings&quot; style=&quot;@style/quick_toolbar_button&quot; android:src=&quot;@drawable/ic_toolbar_settings&quot; android:contentDescription=&quot;Settings&quot;/>"
-        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/layout/keyboard.xml"
-            line="7"
-            column="137"/>
-    </issue>
-
-    <issue
-        id="HardcodedText"
-        message="Hardcoded string &quot;Clipboard&quot;, should use `@string` resource"
-        errorLine1="    &lt;ImageButton android:id=&quot;@+id/toolbar_btn_clipboard&quot; style=&quot;@style/quick_toolbar_button&quot; android:src=&quot;@drawable/ic_toolbar_clipboard&quot; android:contentDescription=&quot;Clipboard&quot;/>"
-        errorLine2="                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/layout/keyboard.xml"
-            line="8"
-            column="139"/>
-    </issue>
-
-    <issue
-        id="HardcodedText"
-        message="Hardcoded string &quot;Theme&quot;, should use `@string` resource"
-        errorLine1="    &lt;ImageButton android:id=&quot;@+id/toolbar_btn_theme&quot; style=&quot;@style/quick_toolbar_button&quot; android:src=&quot;@drawable/ic_toolbar_palette&quot; android:contentDescription=&quot;Theme&quot;/>"
-        errorLine2="                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/layout/keyboard.xml"
-            line="9"
-            column="133"/>
-    </issue>
-
-    <issue
-        id="HardcodedText"
-        message="Hardcoded string &quot;Color preview&quot;, should use `@string` resource"
-        errorLine1="    android:contentDescription=&quot;Color preview&quot; />"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="res/layout/pref_color_picker_widget.xml"
-            line="9"
-            column="5"/>
     </issue>
 
     <issue
