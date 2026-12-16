@@ -1,0 +1,15 @@
+// Scan the resolved release graph without changing Gradle dependency locking.
+gradle.projectsEvaluated {
+    rootProject.tasks.register('exportReleaseDependencies') {
+        doLast {
+            def config = project.configurations.getByName('releaseRuntimeClasspath')
+            def modules = config.resolvedConfiguration.resolvedArtifacts.collect {
+                it.moduleVersion.id.toString()
+            }.unique().sort()
+            if (!modules) throw new GradleException('Empty release dependency graph')
+            def output = project.file('build/security/gradle.lockfile')
+            output.parentFile.mkdirs()
+            output.text = modules.collect { it + '=releaseRuntimeClasspath\n' }.join()
+        }
+    }
+}

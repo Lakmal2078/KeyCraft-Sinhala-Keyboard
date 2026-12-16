@@ -95,7 +95,7 @@ public class SinhalaLearnerTest
     for (int i = 0; i < totalWords; i++)
     {
       char c1 = (char) (0x0D9A + (i / 16)); // Sinhala consonants
-      char c2 = (char) (0x0DAB + (i % 16)); // Sinhala consonants
+      char c2 = (char) (0x0D9A + (i % 16)); // Sinhala consonants
       String word = "" + c1 + c2;
       prevWords.add(word);
       learner.recordTransition(word, "යනවා");
@@ -233,6 +233,22 @@ public class SinhalaLearnerTest
     learner.clearLearnedData();
     assertNull(learner.getLearnedCorrection("amma"));
     assertNull(fakePrefs.getString("corr|amma", null));
+  }
+
+  @Test public void legacyWordsAreValidatedAndCanonicalizedOnLoad()
+  {
+    fakePrefs.edit().putInt("කිා", 4).putInt("ක\u200D", 2)
+        .putInt("කො", 3).putInt("කො", 2).apply();
+    PersonalWords words = new PersonalWords(fakePrefs);
+    assertEquals(java.util.Collections.singletonList("කො"), words.matching(""));
+    words.remove("කො");
+    assertTrue(new PersonalWords(fakePrefs).matching("").isEmpty());
+
+    fakePrefs.edit().putInt("මම|කිා", 4).putInt("මම|යනවා", 2)
+        .putString("corr|bad", "්්").apply();
+    SinhalaLearner reloaded = new SinhalaLearner(fakePrefs);
+    assertEquals(java.util.Collections.singletonList("යනවා"), reloaded.getLearnedPredictions("මම"));
+    assertNull(reloaded.getLearnedCorrection("bad"));
   }
 
   /**

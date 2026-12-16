@@ -167,14 +167,15 @@ public final class KeyEventHandler
     previousSpaceNanos = 0;
     _last_action = null;
     _next_last_action = null;
-    last_replaced_word = null;
-    last_replacement_word_len = 0;
+    clearUndo();
     _last_committed_sinhala = null;
   }
 
   /** Selection has been updated. */
   public void selection_updated(int oldSelStart, int newSelStart, int newSelEnd, int candidatesStart, int candidatesEnd)
   {
+    if (undoText != null && (newSelStart != newSelEnd || newSelStart != undoStart + undoText.length()))
+      clearUndo();
     if (has_sinhala_composition())
     {
       if (newSelStart != newSelEnd)
@@ -207,9 +208,32 @@ public final class KeyEventHandler
         recover_from_composing_expansion(newSelStart, candidatesStart, candidatesEnd);
       }
     }
+    boolean moved = !has_sinhala_composition() && !_typedword.matchesSelection(newSelStart, newSelEnd);
+    java.util.List<String> contextPredictions = java.util.Collections.emptyList();
+    if (moved)
+    {
+      _last_committed_sinhala = null;
+      _suggestions.resetContext();
+      if (newSelStart == newSelEnd && !_config.editor_config.is_sensitive_input)
+      {
+        InputConnection editor = _recv.getCurrentInputConnection();
+        CharSequence left = editor == null ? null : editor.getTextBeforeCursor(96, 0);
+        if (left != null)
+        {
+          int end = left.length();
+          while (end > 0 && SinhalaText.wordPart(left.charAt(end-1))) end--;
+          String context = left.subSequence(0, end).toString().trim();
+          if (!context.isEmpty() && SinhalaText.wordPart(context.charAt(context.length()-1)))
+            contextPredictions = SinhalaPredictionEngine.getPredictions(context, _sinhala_learner);
+        }
+      }
+    }
+    if (moved) _suggestions.setContext(contextPredictions);
     _autocap.selection_updated(oldSelStart, newSelStart);
     if (!has_sinhala_composition())
       _typedword.selection_updated(newSelStart, newSelEnd);
+    if (moved && _typedword.get().isEmpty() && !_typedword.is_selection_not_empty())
+      _suggestions.set_predictions(contextPredictions);
   }
 
   public void selection_updated(int oldSelStart, int newSelStart, int newSelEnd)
@@ -292,8 +316,7 @@ public final class KeyEventHandler
 
   public void suggestion_entered(String text, boolean add_space_after)
   {
-    last_replaced_word = null;
-    last_replacement_word_len = 0;
+    clearUndo();
     _next_last_action = LastAction.OTHER;
     InputConnection conn = _recv.getCurrentInputConnection();
     if (add_space_after && conn != null && !_config.editor_config.is_sensitive_input)
@@ -322,9 +345,8 @@ public final class KeyEventHandler
         text = text + " ";
       String old = _typedword.get();
       int cur_rel = _typedword.cursor_relative();
-      replace_surrounding_text(old.length() + cur_rel, -cur_rel, text);
-      last_replaced_word = old;
-      last_replacement_word_len = text.length();
+      if (!replace_surrounding_text(old.length() + cur_rel, -cur_rel, text)) return;
+      rememberUndo(conn, old, text);
       _next_last_action = LastAction.SUGGESTION_ENTERED;
       _suggestions.clear();
       _recv.set_suggestions(_suggestions);
@@ -336,9 +358,8 @@ public final class KeyEventHandler
       String rawText = text.trim();
       if (add_space_after)
         text = text + " ";
-      commit_sinhala_replacement(conn, text);
-      last_replaced_word = typedSinglish;
-      last_replacement_word_len = text.length();
+      if (!commit_sinhala_replacement(conn, text)) return;
+      rememberUndo(conn, typedSinglish, text);
       _sinhala_buffer.setLength(0);
       _typedword.typed(text);
       _suggestions.clear();
@@ -371,13 +392,12 @@ public final class KeyEventHandler
         text = rawText;
         replacementAddedSpace = false;
       }
-      replace_surrounding_text(cursor-left, right-cursor, text);
-      last_replaced_word = old.substring(left, right);
-      last_replacement_word_len = text.length();
+      if (!replace_surrounding_text(cursor-left, right-cursor, text)) return;
+      rememberUndo(conn, old.substring(left, right), text);
     }
     else if (conn != null)
     {
-      conn.commitText(text, 1);
+      if (!conn.commitText(text, 1)) return;
       _typedword.typed(text);
     }
     _suggestions.clear();
@@ -444,11 +464,12 @@ public final class KeyEventHandler
     if (conn == null)
       return;
     finish_composing();
-    conn.commitText(content, 1);
+    if (!conn.commitText(content, 1)) return;
+    _last_committed_sinhala = null;
+    _suggestions.resetContext();
     _autocap.typed(content);
     _typedword.typed(content);
-    last_replaced_word = null;
-    last_replacement_word_len = 0;
+    clearUndo();
     _last_action = _next_last_action = LastAction.OTHER;
   }
 
@@ -557,20 +578,20 @@ public final class KeyEventHandler
   }
 
   /** Commits Sinhala text and closes its composing span atomically. */
-  private static void commit_sinhala_text(InputConnection conn, String text)
+  private static boolean commit_sinhala_text(InputConnection conn, String text)
   {
-    if (conn == null) return;
+    if (conn == null) return false;
     conn.beginBatchEdit();
-    try { conn.commitText(text, 1); }
+    try { return conn.commitText(text, 1); }
     finally { conn.endBatchEdit(); }
   }
 
   /** Updates the active Sinhala composing region as one atomic editor operation. */
-  private static void update_sinhala_composing_text(InputConnection conn, String text)
+  private static boolean update_sinhala_composing_text(InputConnection conn, String text)
   {
-    if (conn == null) return;
+    if (conn == null) return false;
     conn.beginBatchEdit();
-    try { conn.setComposingText(text, 1); }
+    try { return conn.setComposingText(text, 1); }
     finally { conn.endBatchEdit(); }
   }
 
@@ -619,49 +640,51 @@ public final class KeyEventHandler
     return common;
   }
 
-  private void replace_sinhala_with_commit(InputConnection conn, String newText, boolean finalizing)
+  private boolean replace_sinhala_with_commit(InputConnection conn, String target, boolean finalizing)
   {
-    if (conn == null) return;
-    String prev = (_sinhala_committed_text != null) ? _sinhala_committed_text : "";
-    String target = (newText != null) ? newText : "";
+    if (conn == null) return false;
+    String prev = _sinhala_committed_text;
     int common = safe_common_prefix_length(prev, target);
-    int deleteBefore = prev.length() - common;
-    String appendText = target.substring(common);
-
-    if (deleteBefore > 0 || !appendText.isEmpty())
+    int remove = prev.length() - common;
+    String append = target.substring(common);
+    if (remove > 0 || !append.isEmpty())
     {
-      if (!finalizing)
+      if (remove > 0)
       {
-        _pending_commit_delta_sum += (appendText.length() - deleteBefore);
+        if (_config.editor_config.is_sensitive_input) return false;
+        CharSequence current = conn.getTextBeforeCursor(prev.length(), 0);
+        if (current == null || !prev.contentEquals(current)) return false;
       }
-      conn.beginBatchEdit();
-      try
-      {
-        if (deleteBefore > 0)
-          conn.deleteSurroundingText(deleteBefore, 0);
-        if (!appendText.isEmpty())
-          conn.commitText(appendText, 1);
-      }
-      finally
-      {
-        conn.endBatchEdit();
-      }
+      if (!editSurrounding(conn, remove, 0, append)) return false;
+      if (!finalizing) _pending_commit_delta_sum += append.length() - remove;
     }
     _sinhala_committed_text = finalizing ? "" : target;
+    return true;
   }
 
-  private void update_sinhala_composing(InputConnection conn, String text)
+  private boolean update_sinhala_composing(InputConnection conn, String text)
   {
     if (is_commit_replace_mode())
     {
-      replace_sinhala_with_commit(conn, text, false);
+      if (!replace_sinhala_with_commit(conn, text, false))
+      {
+        finish_composing();
+        _typedword.refresh_current_word();
+        return false;
+      }
     }
     else
     {
       if (text != null && text.length() > _max_sinhala_composing_len)
         _max_sinhala_composing_len = text.length();
-      update_sinhala_composing_text(conn, text);
+      if (!update_sinhala_composing_text(conn, text))
+      {
+        finish_composing();
+        _typedword.refresh_current_word();
+        return false;
+      }
     }
+    return true;
   }
 
   private void clear_sinhala_composing(InputConnection conn)
@@ -728,17 +751,18 @@ public final class KeyEventHandler
     _edited_sinhala_prefix = remaining;
   }
 
-  private void commit_sinhala_replacement(InputConnection conn, String text)
+  private boolean commit_sinhala_replacement(InputConnection conn, String text)
   {
-    if (is_commit_replace_mode())
-    {
-      replace_sinhala_with_commit(conn, text, true);
-    }
-    else
-    {
-      commit_sinhala_text(conn, text);
-    }
+    boolean success = is_commit_replace_mode()
+        ? replace_sinhala_with_commit(conn, text, true) : commit_sinhala_text(conn, text);
     reset_sinhala_composing_state();
+    if (!success)
+    {
+      _sinhala_buffer.setLength(0);
+      clearUndo();
+      _typedword.refresh_current_word();
+    }
+    return success;
   }
 
   private void recover_from_composing_expansion(int newSelStart, int candidatesStart, int candidatesEnd)
@@ -755,8 +779,12 @@ public final class KeyEventHandler
       if (newSelStart == candidatesEnd)
       {
         conn.finishComposingText();
-        conn.deleteSurroundingText(oldLen, 0);
-        conn.commitText(expected, 1);
+        if (!editSurrounding(conn, oldLen, 0, expected))
+        {
+          finish_composing();
+          _typedword.refresh_current_word();
+          return;
+        }
       }
       else
       {
@@ -795,7 +823,7 @@ public final class KeyEventHandler
         && QuickCalculator.isFunction(_sinhala_buffer.toString()))
     {
       String function = _sinhala_buffer.toString();
-      commit_sinhala_replacement(conn, function);
+      if (!commit_sinhala_replacement(conn, function)) return;
       _sinhala_buffer.setLength(0);
       _typedword.typed(function);
     }
@@ -810,7 +838,7 @@ public final class KeyEventHandler
       _hide_final_virama = false;
       _sinhala_buffer.append(text);
       String transliterated = composingPreview();
-      update_sinhala_composing(conn, transliterated);
+      if (!update_sinhala_composing(conn, transliterated)) return;
       if (_config.suggestions_enabled)
         _suggestions.currently_typed_word(sinhala_suggestion_input());
       _next_last_action = LastAction.OTHER;
@@ -825,26 +853,20 @@ public final class KeyEventHandler
     if (text.length() == 1 && SinhalaText.mark(text.charAt(0)) && !_config.editor_config.is_sensitive_input)
     {
       CharSequence before = conn.getTextBeforeCursor(16, 0);
-      if (before != null)
+      if (before == null) return;
+      int remove = SinhalaText.replaceBeforeMark(before, text.charAt(0));
+      int forward = SinhalaText.replaceAfterMark(conn.getTextAfterCursor(8, 0), text.charAt(0));
+      if (remove < 0 || forward < 0) return;
+      if (remove > 0 || forward > 0)
       {
-        int remove = SinhalaText.replaceBeforeMark(before, text.charAt(0));
-        if (remove < 0) return;
-        CharSequence after = conn.getTextAfterCursor(1, 0);
-        int forward = 0;
-        if (after != null && after.length() > 0 && !_typedword.is_selection_not_empty())
+        if (_typedword.is_selection_not_empty())
         {
-          char next = after.charAt(0);
-          char incoming = text.charAt(0);
-          if (SinhalaText.mark(next) && SinhalaText.nasal(next) == SinhalaText.nasal(incoming))
-            forward = 1;
-          else if (SinhalaText.nasal(incoming) && SinhalaText.mark(next))
-            return;
-        }
-        if ((remove > 0 || forward > 0) && !_typedword.is_selection_not_empty())
-        {
-          replace_surrounding_text(remove, forward, text);
+          replaceSelectedMark(conn, remove, forward, text);
           return;
         }
+        if (replace_surrounding_text(remove, forward, text))
+          _typedword.refresh_current_word();
+        return;
       }
     }
     // Updating the word tracker publishes candidates synchronously.
@@ -872,22 +894,84 @@ public final class KeyEventHandler
     return commit_content(uri, mime);
   }
 
-  void replace_surrounding_text(int remove_before, int remove_after,
-      String new_text)
+  // Extend the selection instead of deleting a sign before the editor accepts
+  // the replacement. Preserve the original selection direction on failure.
+  private void replaceSelectedMark(InputConnection conn, int before, int after, String text)
   {
-    InputConnection conn = _recv.getCurrentInputConnection();
-    if (conn == null)
-      return;
-    boolean committed;
+    ExtractedText pos = get_cursor_pos(conn);
+    if (pos == null || pos.selectionStart < 0 || pos.selectionEnd < 0
+        || pos.selectionStart == pos.selectionEnd) return;
+    int a = pos.startOffset + pos.selectionStart;
+    int b = pos.startOffset + pos.selectionEnd;
+    int start = Math.min(a, b) - before;
+    int end = Math.max(a, b) + after;
+    if (start < 0) return;
     conn.beginBatchEdit();
     try
     {
-      if (!conn.deleteSurroundingText(remove_before, remove_after)) return;
-      committed = conn.commitText(new_text, 1);
+      if (!conn.setSelection(start, end)) return;
+      if (!conn.commitText(text, 1))
+      {
+        conn.setSelection(a, b);
+        return;
+      }
+      clearUndo();
+      _typedword.selection_updated(start + text.length(), start + text.length());
     }
     finally { conn.endBatchEdit(); }
-    _typedword.remove_surrounding_text(remove_before, remove_after);
-    if (committed) _typedword.typed(new_text);
+  }
+
+  boolean replace_surrounding_text(int before, int after, String text)
+  {
+    InputConnection conn = _recv.getCurrentInputConnection();
+    if (conn == null) return false;
+    if (!editSurrounding(conn, before, after, text))
+    {
+      clearUndo();
+      _last_committed_sinhala = null;
+      _suggestions.resetContext();
+      _typedword.refresh_current_word();
+      return false;
+    }
+    _typedword.remove_surrounding_text(before, after);
+    _typedword.typed(text);
+    return true;
+  }
+
+  // Some editors accept deletion but reject the subsequent commit. Restore
+  // only when the cursor and both surrounding fragments still match.
+  private boolean editSurrounding(InputConnection conn, int before, int after, String text)
+  {
+    if (before == 0 && after == 0) return conn.commitText(text, 1);
+    if (_typedword.is_selection_not_empty()) return false;
+    if (_config.editor_config.is_sensitive_input) return false;
+    conn.beginBatchEdit();
+    try
+    {
+      CharSequence l = conn.getTextBeforeCursor(before + 12, 0);
+      CharSequence r = conn.getTextAfterCursor(after + 12, 0);
+      if (l == null || r == null || l.length() < before || r.length() < after) return false;
+      String left = l.toString(), right = r.toString();
+      int split = left.length() - before;
+      int cursor = cursorPosition(conn);
+      if (!conn.deleteSurroundingText(before, after)) return false;
+      if (text.isEmpty() || conn.commitText(text, 1)) return true;
+      if (cursor >= before && conn == _recv.getCurrentInputConnection()
+          && cursorPosition(conn) == cursor - before
+          && left.substring(0, split).equals(stringOrNull(conn.getTextBeforeCursor(12, 0)))
+          && right.substring(after).equals(stringOrNull(conn.getTextAfterCursor(12, 0))))
+      {
+        if (conn.commitText(left.substring(split) + right.substring(0, after), 1) && after > 0)
+          conn.setSelection(cursor, cursor);
+      }
+      return false;
+    }
+    finally { conn.endBatchEdit(); }
+  }
+
+  private static String stringOrNull(CharSequence value)
+  {
+    return value == null ? null : value.toString();
   }
 
   /** See {!InputConnection.performContextMenuAction}. */
@@ -972,9 +1056,10 @@ public final class KeyEventHandler
   {
     finish_composing();
     _last_committed_sinhala = null;
+    clearUndo();
+    _suggestions.resetContext();
     _config.sinhala_transliteration = !_config.sinhala_transliteration;
     Config.globalPrefs().edit().putBoolean("sinhala_transliteration", _config.sinhala_transliteration).apply();
-    _suggestions.clear();
     _recv.language_changed();
   }
 
@@ -1164,9 +1249,45 @@ public final class KeyEventHandler
       enter a suggestion (with the space bar or the candidates view) or [null]
       otherwise. */
   String last_replaced_word = null;
-  /** Length of the text before the cursor that should be replaced by
-      backspace. */
-  int last_replacement_word_len = 0;
+  /** Bound to one editing session and one exact UTF-16 range. */
+  private InputConnection undoEditor;
+  private String undoText;
+  private int undoStart;
+
+  private void clearUndo()
+  {
+    last_replaced_word = null;
+    undoEditor = null;
+    undoText = null;
+    undoStart = -1;
+  }
+
+  private int cursorPosition(InputConnection conn)
+  {
+    ExtractedText pos = get_cursor_pos(conn);
+    return pos != null && pos.selectionStart >= 0 && pos.selectionStart == pos.selectionEnd
+        ? pos.startOffset + pos.selectionStart : -1;
+  }
+
+  private void rememberUndo(InputConnection conn, String old, String inserted)
+  {
+    if (conn == null || _config.editor_config.is_sensitive_input || inserted.isEmpty()) return;
+    int start = cursorPosition(conn) - inserted.length();
+    if (start < 0) return;
+    undoStart = start;
+    undoEditor = conn;
+    undoText = inserted;
+    last_replaced_word = old;
+  }
+
+  private boolean canUndo(InputConnection conn)
+  {
+    if (conn == null || conn != undoEditor || undoText == null || _typedword.is_selection_not_empty()
+        || cursorPosition(conn) != undoStart + undoText.length()) return false;
+    CharSequence current = conn.getTextBeforeCursor(undoText.length(), 0);
+    return current != null && undoText.contentEquals(current);
+  }
+
   boolean replacementAddedSpace;
 
   private long previousSpaceNanos;
@@ -1183,7 +1304,7 @@ public final class KeyEventHandler
       // The literal-preview mode commits the original spelling on space.
       // Alternative candidates are committed only when the user taps one.
       String committedSinhala = composingPreview();
-      commit_sinhala_replacement(conn, committedSinhala + " ");
+      if (!commit_sinhala_replacement(conn, committedSinhala + " ")) return;
       _sinhala_buffer.setLength(0);
       _typedword.typed(committedSinhala + " ");
       _suggestions.clear();
@@ -1232,7 +1353,9 @@ public final class KeyEventHandler
     }
     String word = _typedword.get();
     boolean completeWord = !_typedword.is_selection_not_empty() && _typedword.cursor_relative() == 0;
-    send_text(" ");
+    if (conn == null || !conn.commitText(" ", 1)) return;
+    _autocap.typed(" ");
+    _typedword.typed(" ");
     if (completeWord && SinhalaLearner.isValidSinhalaWord(word))
       update_sinhala_predictions(conn, word);
     else
@@ -1313,7 +1436,7 @@ public final class KeyEventHandler
       if (has_sinhala_composition())
       {
         String transliterated = composingPreview();
-        update_sinhala_composing(conn, transliterated);
+        if (!update_sinhala_composing(conn, transliterated)) return;
         if (_config.suggestions_enabled)
           _suggestions.currently_typed_word(sinhala_suggestion_input());
       }
@@ -1327,23 +1450,30 @@ public final class KeyEventHandler
     }
 
     if (_last_action == LastAction.SUGGESTION_ENTERED
-        && last_replaced_word != null)
+        && last_replaced_word != null && canUndo(conn))
     {
-      replace_surrounding_text(last_replacement_word_len, 0, last_replaced_word + (replacementAddedSpace ? " " : ""));
-      last_replaced_word = null;
-      _typedword.refresh_current_word();
-      _next_last_action = LastAction.SUGGESTION_UNDO;
+      String original = last_replaced_word + (replacementAddedSpace ? " " : "");
+      int length = undoText.length();
+      clearUndo();
+      if (replace_surrounding_text(length, 0, original))
+      {
+        _typedword.refresh_current_word();
+        _next_last_action = LastAction.SUGGESTION_UNDO;
+      }
     }
     else
     {
+      clearUndo();
       if (conn != null && !_typedword.is_selection_not_empty() && !_config.editor_config.is_sensitive_input)
       {
         CharSequence before = conn.getTextBeforeCursor(8, 0);
         int count = before == null ? 0 : SinhalaText.backspaceLength(before);
         if (count > 0)
         {
-          int forward = SinhalaText.backspaceFollowingLength(before, count,
-              conn.getTextAfterCursor(8, 0));
+          CharSequence after = conn.getTextAfterCursor(8, 0);
+          if (after == null) return;
+          int forward = SinhalaText.backspaceFollowingLength(before, count, after);
+          if (forward == 8) return;
           if (conn.deleteSurroundingText(count, forward))
           {
             _typedword.backspace_deleted(count);

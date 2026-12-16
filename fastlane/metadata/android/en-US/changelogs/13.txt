@@ -1,3 +1,1 @@
-- Add support for Swedish
-- Fix keyboard shortcuts not working in some applications
-- Fix a graphical bug and add some tweaks
+Safer suggestion undo and Sinhala vowel editing. Singlish keeps your spelling by default. Hold a Sinhala key for alternatives when swipes are off. Improved local word validation and next-word suggestions.

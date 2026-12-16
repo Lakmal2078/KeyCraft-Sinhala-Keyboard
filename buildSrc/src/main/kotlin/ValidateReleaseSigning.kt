@@ -26,7 +26,7 @@ abstract class ValidateReleaseSigning : DefaultTask() {
     val missing = mutableListOf<String>()
 
     if (!keystoreReferenceProvided.get())
-      missing.add("RELEASE_KEYSTORE or RELEASE_KEYSTORE_BASE64")
+      missing.add("RELEASE_KEYSTORE (use build_release.sh for Base64)")
     if (!keystore.isFile || !keystore.canRead())
       missing.add("a readable RELEASE_KEYSTORE file")
     if (storePassword.isBlank()) missing.add("RELEASE_KEYSTORE_PASSWORD")

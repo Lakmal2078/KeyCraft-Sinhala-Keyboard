@@ -57,6 +57,47 @@ public class SinhalaEditorDeviceTest
     });
   }
 
+  @Test public void realSelectionReplacesOldSignAndSelectedCharacter()
+  {
+    withEditor((editor, handler) -> {
+      editor.setText("කිX!");
+      editor.setSelection(2, 3);
+      handler.selection_updated(0, 2, 3);
+      handler.send_text("ා");
+      assertEquals("කා!", editor.getText().toString());
+      assertEquals(2, editor.getSelectionStart());
+    });
+  }
+
+  @Test public void decomposedSignsAndJoinedConsonantsInEditText()
+  {
+    withEditor((editor, handler) -> {
+      editor.setText("කෝ!");
+      editor.setSelection(2);
+      handler.selection_updated(0, 2, 2);
+      handler.send_text("ි");
+      assertEquals("කි!", editor.getText().toString());
+      editor.setText("ක්‍ර!");
+      editor.setSelection(1);
+      handler.selection_updated(2, 1, 1);
+      handler.send_text("ි");
+      assertEquals("ක්‍ර!", editor.getText().toString());
+    });
+  }
+
+  @Test public void freshConfigCommitsLatinUntilExplicitCandidate()
+  {
+    withEditor((editor, handler) -> {
+      assertTrue(handler._config.literal_singlish);
+      for (char ch : "API".toCharArray()) handler.send_text(String.valueOf(ch));
+      handler.handle_space_bar();
+      assertEquals("API !", editor.getText().toString());
+      for (char ch : "aayuboovan".toCharArray()) handler.send_text(String.valueOf(ch));
+      handler.suggestion_entered("ආයුබෝවන්", false);
+      assertEquals("API ආයුබෝවන්!", editor.getText().toString());
+    });
+  }
+
   private void withEditor(java.util.function.BiConsumer<EditText, KeyEventHandler> test)
   {
     InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {

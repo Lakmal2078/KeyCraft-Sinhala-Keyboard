@@ -722,6 +722,10 @@ public class Keyboard2 extends InputMethodService
             .setMessage(R.string.translate_confirm_message)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.translate_confirm_action, (d, w) -> {
+              if (ic != getCurrentInputConnection() || _config == null
+                  || _config.editor_config.is_sensitive_input) return;
+              CharSequence current = ic.getSelectedText(0);
+              if (current == null || !query.equals(android.net.Uri.encode(current.toString()))) return;
               try { startActivity(webIntent); }
               catch (ActivityNotFoundException | SecurityException | IllegalArgumentException ex)
               {
@@ -734,28 +738,11 @@ public class Keyboard2 extends InputMethodService
       }
       startActivity(webIntent);
     }
-    catch (ActivityNotFoundException | SecurityException | IllegalArgumentException e)
+    catch (ActivityNotFoundException | SecurityException | IllegalArgumentException | WindowManager.BadTokenException e)
     {
       // Exception messages can include the URL and selected text.
       Logs.warn("Unable to launch translation: " + e.getClass().getSimpleName());
     }
-  }
-
-  private boolean shouldConfirmExternalTranslate()
-  {
-    if (getBaseContext() == null)
-      return false;
-    SharedPreferences prefs = DirectBootAwarePreferences.get_shared_preferences(this);
-    return prefs == null || !prefs.getBoolean("translate_external_confirmed", false);
-  }
-
-  private void markExternalTranslateConfirmed()
-  {
-    if (getBaseContext() == null)
-      return;
-    SharedPreferences prefs = DirectBootAwarePreferences.get_shared_preferences(this);
-    if (prefs != null)
-      prefs.edit().putBoolean("translate_external_confirmed", true).apply();
   }
 
   private void show_theme_picker()

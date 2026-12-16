@@ -175,8 +175,9 @@ public class ClipboardHistoryServiceTest
     service.add_current_clip();
 
     assertEquals(1, service.clear_expired_and_get_history().size());
-    // Host tests expose SDK_INT=0: legacy Android must never link getExtras.
-    verifyNoInteractions(description);
+    // All supported devices (API 29+) can read ClipDescription extras.
+    // A missing bundle must be checked and treated as unmarked.
+    verify(description).getExtras();
   }
 
   @Test

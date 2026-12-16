@@ -97,6 +97,17 @@ public final class Suggestions
     _sinhala_learner = learner;
   }
 
+  public void setContext(List<String> words)
+  {
+    contextWords = new java.util.ArrayList<>(words);
+  }
+
+  public void resetContext()
+  {
+    contextWords = java.util.Collections.emptyList();
+    clear();
+  }
+
   public void started()
   {
     contextWords = java.util.Collections.emptyList();
@@ -135,7 +146,7 @@ public final class Suggestions
     if (!_enabled || list == null || list.isEmpty())
       return;
     clear();
-    contextWords = new java.util.ArrayList<>(list);
+    setContext(list);
     is_prediction = true;
     for (int i = 0; i < list.size() && count < MAX_COUNT; i++)
       addUniqueSuggestion(list.get(i));

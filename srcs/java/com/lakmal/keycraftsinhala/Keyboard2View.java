@@ -127,16 +127,12 @@ public class Keyboard2View extends View
 
   public void refresh_navigation_bar(Context context)
   {
-    if (VERSION.SDK_INT < 21)
-      return;
     // The intermediate Window is a [Dialog].
     Window w = getParentWindow(context);
     if (w == null)
       return;
     if (VERSION.SDK_INT < 35)
       setLegacyNavigationBarColor(w, _theme.colorNavBar);
-    if (VERSION.SDK_INT < 26)
-      return;
     WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(w, this);
     if (controller != null)
       controller.setAppearanceLightNavigationBars(_theme.isLightNavBar);
@@ -158,8 +154,17 @@ public class Keyboard2View extends View
     reset();
   }
 
+  private android.app.AlertDialog alternateDialog;
+
+  private void dismissAlternates()
+  {
+    if (alternateDialog != null) alternateDialog.dismiss();
+    alternateDialog = null;
+  }
+
   public void reset()
   {
+    dismissAlternates();
     _mods = Pointers.Modifiers.EMPTY;
     _pointers.clear();
     hidePreviewPopup();
@@ -226,6 +231,59 @@ public class Keyboard2View extends View
     updateFlags();
     updatePreviewPopup();
     invalidate();
+  }
+
+  private static boolean hasAlternates(KeyboardData.Key key)
+  {
+    if (key.keys[0] == null || key.keys[0].getKind() != KeyValue.Kind.Char) return false;
+    char base = key.keys[0].getChar();
+    if (base < 'ඁ' || base > 'ෳ') return false;
+    for (int i = 1; i < key.keys.length; i++)
+      if (key.keys[i] != null) return true;
+    return false;
+  }
+
+  @Override
+  public boolean pickAlternate(KeyboardData.Key key, Pointers.Modifiers mods)
+  {
+    android.os.IBinder token = getWindowToken();
+    if (token == null || !hasAlternates(key)) return false;
+    java.util.List<KeyValue> values = new java.util.ArrayList<>();
+    java.util.List<String> labels = new java.util.ArrayList<>();
+    for (int i = 1; i < key.keys.length; i++)
+    {
+      if (key.keys[i] == null) continue;
+      KeyValue value = modifyKey(key.keys[i], mods);
+      if (value == null || values.contains(value)) continue;
+      values.add(value);
+      labels.add(accessibilityLabelForKeyValue(getContext(), value));
+    }
+    if (values.isEmpty()) return false;
+    android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(getContext())
+        .setItems(labels.toArray(new String[0]), (d, index) -> {
+          if (!isShown() || getWindowToken() != token) return;
+          KeyValue selected = values.get(index);
+          onPointerDown(selected, true);
+          onPointerUp(selected, mods);
+        })
+        .setNegativeButton(android.R.string.cancel, null)
+        .create();
+    dismissAlternates();
+    dialog.setOnDismissListener(d -> {
+      if (alternateDialog == dialog) alternateDialog = null;
+    });
+    try
+    {
+      Utils.show_dialog_on_ime(dialog, token);
+      if (!dialog.isShowing()) return false;
+      alternateDialog = dialog;
+      return true;
+    }
+    catch (android.view.WindowManager.BadTokenException e)
+    {
+      // The editor closed while the long-press timer was firing.
+      return false;
+    }
   }
 
   public void onPointerHold(KeyValue k, Pointers.Modifiers mods)
@@ -620,6 +678,7 @@ public class Keyboard2View extends View
       _pointers.set_fake_pointer_state(key, base, !currentlyLocked, true);
       return true;
     }
+    if (Float.isInfinite(_config.swipe_dist_px) && pickAlternate(key, mods)) return true;
     KeyValue longPress = KeyModifier.modify_long_press(base);
     if (longPress == null || longPress.equals(base))
       return false;
@@ -853,6 +912,7 @@ public class Keyboard2View extends View
   @Override
   public void onDetachedFromWindow()
   {
+    dismissAlternates();
     hidePreviewPopup();
     super.onDetachedFromWindow();
   }
@@ -1267,6 +1327,7 @@ public class Keyboard2View extends View
       if (base.hasFlagsAny(KeyValue.FLAG_LATCH)
           && base.hasFlagsAny(KeyValue.FLAG_SPECIAL))
         return true;
+      if (Float.isInfinite(_host._config.swipe_dist_px) && hasAlternates(key)) return true;
       KeyValue longPress = KeyModifier.modify_long_press(base);
       return longPress != null && !longPress.equals(base);
     }

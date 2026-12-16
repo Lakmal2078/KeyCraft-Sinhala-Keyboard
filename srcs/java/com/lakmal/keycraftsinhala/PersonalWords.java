@@ -33,27 +33,35 @@ public final class PersonalWords
   PersonalWords(SharedPreferences prefs)
   {
     this.prefs = prefs;
-    if (prefs != null)
-      for (Map.Entry<String, ?> entry : prefs.getAll().entrySet())
-        if (entry.getValue() instanceof Integer && valid(entry.getKey()))
-          words.put(entry.getKey(), (Integer)entry.getValue());
+    if (prefs == null) return;
+    SharedPreferences.Editor migration = null;
+    for (Map.Entry<String, ?> entry : prefs.getAll().entrySet())
+    {
+      String key = SinhalaText.nfc(entry.getKey());
+      if (!(entry.getValue() instanceof Integer) || !valid(key)) continue;
+      words.merge(key, (Integer)entry.getValue(), Math::max);
+      if (!key.equals(entry.getKey()))
+      {
+        if (migration == null) migration = prefs.edit();
+        migration.remove(entry.getKey());
+      }
+    }
+    if (migration != null)
+    {
+      for (Map.Entry<String, Integer> word : words.entrySet())
+        migration.putInt(word.getKey(), word.getValue());
+      migration.apply();
+    }
   }
 
   private static boolean valid(String word)
   {
-    if (word == null || word.isEmpty() || word.length() > SinhalaLearner.MAX_WORD_LENGTH
-        || !Character.isLetter(word.charAt(0))) return false;
-    for (int i = 0; i < word.length(); i++)
-    {
-      char c = word.charAt(i);
-      if (!(c >= 'අ' && c <= 'ෆ' && Character.isLetter(c)) && !SinhalaText.mark(c)
-          && c != 0x200C && c != 0x200D) return false;
-    }
-    return true;
+    return word.length() <= SinhalaLearner.MAX_WORD_LENGTH && SinhalaText.isSinhalaWord(word);
   }
 
   synchronized boolean learn(String word)
   {
+    word = SinhalaText.nfc(word);
     if (!valid(word)) return false;
     Integer count = words.get(word);
     if (count == null && words.size() >= LIMIT)
@@ -70,6 +78,7 @@ public final class PersonalWords
 
   synchronized void remove(String word)
   {
+    word = SinhalaText.nfc(word);
     words.remove(word);
     recentUse.remove(word);
     if (prefs != null) prefs.edit().remove(word).apply();
@@ -82,17 +91,17 @@ public final class PersonalWords
     if (prefs != null) prefs.edit().clear().apply();
   }
 
-  public synchronized boolean contains(String word) { return words.containsKey(word); }
+  public synchronized boolean contains(String word) { return words.containsKey(SinhalaText.nfc(word)); }
 
   public synchronized List<String> matching(String prefix)
   {
     String key = Normalizer.normalize(prefix, Normalizer.Form.NFC);
     List<String> result = new ArrayList<>();
     for (String word : words.keySet())
-      if (Normalizer.normalize(word, Normalizer.Form.NFC).startsWith(key)) result.add(word);
+      if (word.startsWith(key)) result.add(word);
     result.sort((a, b) -> {
-      boolean exactA = Normalizer.normalize(a, Normalizer.Form.NFC).equals(key);
-      boolean exactB = Normalizer.normalize(b, Normalizer.Form.NFC).equals(key);
+      boolean exactA = a.equals(key);
+      boolean exactB = b.equals(key);
       if (exactA != exactB) return exactA ? -1 : 1;
       int byCount = Integer.compare(words.get(b), words.get(a));
       if (byCount != 0) return byCount;

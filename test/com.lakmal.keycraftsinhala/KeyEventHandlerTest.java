@@ -31,7 +31,16 @@ public class KeyEventHandlerTest
     config.smart_snippets_enabled = true;
     config.suggestions_add_space = true;
     connection = mock(InputConnection.class);
+    when(connection.setComposingText(any(CharSequence.class), anyInt())).thenReturn(true);
+    when(connection.getExtractedText(any(), anyInt())).thenAnswer(call -> {
+      android.view.inputmethod.ExtractedText pos = new android.view.inputmethod.ExtractedText();
+      pos.selectionStart = pos.selectionEnd = document.length();
+      return pos;
+    });
     document = new StringBuilder();
+    when(connection.getTextBeforeCursor(anyInt(), anyInt())).thenAnswer(call ->
+        document.substring(Math.max(0, document.length() - (int)call.getArgument(0))));
+    when(connection.getTextAfterCursor(anyInt(), anyInt())).thenReturn("");
     when(connection.commitText(any(CharSequence.class), anyInt())).thenAnswer(call -> {
       document.append((CharSequence)call.getArgument(0));
       return true;
@@ -58,16 +67,17 @@ public class KeyEventHandlerTest
   @Test
   public void literalPreviewPreservesEnglishAndConvertsOnlyOnSelection()
   {
-    config.literal_singlish = true;
+    config.literal_singlish = new Config().literal_singlish;
+    assertTrue(config.literal_singlish);
     config.sinhala_transliteration = true;
     type("API");
     handler.handle_space_bar();
     assertEquals("API ", document.toString());
     type("niwaradhi");
     verify(connection).setComposingText("niwaradhi", 1);
-    assertEquals("නිවරදි", suggestions.suggestions[0]);
-    handler.suggestion_entered("නිවරදි", false);
-    assertEquals("API නිවරදි", document.toString());
+    assertEquals("නිවැරදි", suggestions.suggestions[0]);
+    handler.suggestion_entered("නිවැරදි", false);
+    assertEquals("API නිවැරදි", document.toString());
   }
 
   @Test
@@ -452,5 +462,36 @@ public class KeyEventHandlerTest
       handler.key_up(joiner, Pointers.Modifiers.EMPTY);
       assertEquals("ක්" + joiner.getChar(), document.toString());
     }
+  }
+
+  @Test public void defaultLiteralModePreservesMixedInputAndPaste()
+  {
+    config.literal_singlish = new Config().literal_singlish;
+    config.editor_config.use_commit_replace_composing = true;
+    config.sinhala_transliteration = true;
+    for (String input : new String[]{"API", "hello", "example.com", "me@example.com",
+        "x=main(42)", "123", "aayuboovan"})
+    {
+      String previous = document.toString();
+      type(input);
+      handler.handle_space_bar();
+      assertEquals(previous + input + " ", document.toString());
+    }
+    type("API");
+    handler.paste_from_clipboard_pane("hello");
+    assertTrue(document.toString().endsWith("APIhello"));
+    type("aayuboovan");
+    handler.suggestion_entered("ආයුබෝවන්", false);
+    assertTrue(document.toString().endsWith("APIhelloආයුබෝවන්"));
+  }
+
+  @Test public void rejectedCompositionCannotArmLearningOrUndo()
+  {
+    config.sinhala_transliteration = true;
+    when(connection.setComposingText(any(CharSequence.class), anyInt())).thenReturn(false);
+    type("a");
+    assertEquals("", handler._sinhala_buffer.toString());
+    assertNull(handler.last_replaced_word);
+    assertNull(handler._last_committed_sinhala);
   }
 }

@@ -29,6 +29,7 @@ public class ContextPredictionTest
     config.sinhala_transliteration = true;
 
     connection = mock(InputConnection.class);
+    when(connection.setComposingText(any(CharSequence.class), anyInt())).thenReturn(true);
     KeyEventHandler.IReceiver receiver = mock(KeyEventHandler.IReceiver.class);
     when(receiver.getCurrentInputConnection()).thenReturn(connection);
     when(receiver.getHandler()).thenReturn(mock(Handler.class));
@@ -130,6 +131,7 @@ public class ContextPredictionTest
   {
     when(connection.getTextBeforeCursor(anyInt(), anyInt())).thenReturn("සුබ ");
 
+    when(connection.commitText(any(CharSequence.class), anyInt())).thenReturn(true);
     handler.suggestion_entered("සුබ");
 
     assertTrue("Suggestions should mark is_prediction true", suggestions.is_prediction);
@@ -148,5 +150,26 @@ public class ContextPredictionTest
 
     List<String> learned = learner.getLearnedPredictions("රහස්");
     assertTrue("Learning must be suspended in sensitive input fields", learned.isEmpty());
+  }
+
+  // Secondary sample. Do not train prediction tables on these sentences.
+  @Test public void additionalConversationSample()
+  {
+    String[][] cases = {
+        {"හෙට උදේ අපි", "යමු"}, {"අක්කා අද පාසලට", "ගියා"},
+        {"උණු තේ", "බොමු"}, {"නංගිට කතා", "කරන්න"},
+        {"දවල්ට බත්", "කමු"}, {"අද නම් හරිම", "සතුටුයි"},
+        {"ගමට යන්න", "ඕනේ"}, {"පුතා පොත්", "කියවනවා"},
+        {"දානයට ගෙනා කෑම", "රසයි"}, {"අයියා මට", "කියන්න"},
+        {"ළමයි හෙට", "එනවා"}, {"වෙලාවට වැඩ", "කරන්න"}
+    };
+    int hits = 0;
+    for (String[] row : cases)
+    {
+      List<String> results = SinhalaPredictionEngine.getPredictions(row[0], null);
+      if (results.subList(0, Math.min(3, results.size())).contains(row[1])) hits++;
+    }
+    System.out.println("ADDITIONAL_TOP3 " + hits + "/" + cases.length);
+    assertTrue(hits >= 6);
   }
 }

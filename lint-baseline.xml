@@ -3236,39 +3236,6 @@
     </issue>
 
     <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is never &lt; 21"
-        errorLine1="    if (VERSION.SDK_INT &lt;= 11)"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/ClipboardHistoryService.java"
-            line="40"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is never &lt; 21"
-        errorLine1="    if (VERSION.SDK_INT &lt; 21)"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/Keyboard2View.java"
-            line="103"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 21"
-        errorLine1="      if (VERSION.SDK_INT >= 14)"
-        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="srcs/java/com/lakmal/keycraftsinhala/VoiceImeSwitcher.java"
-            line="143"
-            column="11"/>
-    </issue>
-
-    <issue
         id="Overdraw"
         message="Possible overdraw: Root element paints background `?attr/colorKeyboard` with a theme that also paints a background (inferred theme is `@android:style/Theme.Holo`)"
         errorLine1="&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:orientation=&quot;vertical&quot; android:background=&quot;?attr/colorKeyboard&quot; android:hardwareAccelerated=&quot;false&quot;>"
