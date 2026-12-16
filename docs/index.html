@@ -15,18 +15,18 @@
   <meta property="og:title" content="KeyCraft Sinhala Keyboard for Android" />
   <meta property="og:description" content="Type Sinhala offline with KeyCraft. Use the direct Sinhala layout or type in Singlish to get Sinhala suggestions." />
   <meta property="og:url" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/" />
-  <meta property="og:image" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg" />
-  <meta property="og:image:secure_url" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:alt" content="KeyCraft Sinhala Keyboard showing ආයුබෝවන් as a suggestion for ayubowan" />
+  <meta property="og:image" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/assets/keycraft-patterns.png" />
+  <meta property="og:image:secure_url" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/assets/keycraft-patterns.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:alt" content="KeyCraft Sinhala Keyboard with five patterned theme previews" />
   <meta property="og:site_name" content="KeyCraft" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="KeyCraft Sinhala Keyboard for Android" />
   <meta name="twitter:description" content="Type Sinhala offline with KeyCraft. Use the direct Sinhala layout or type in Singlish to get Sinhala suggestions." />
-  <meta name="twitter:image" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg" />
-  <meta name="twitter:image:alt" content="KeyCraft Sinhala Keyboard showing ආයුබෝවන් as a suggestion for ayubowan" />
+  <meta name="twitter:image" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/assets/keycraft-patterns.png" />
+  <meta name="twitter:image:alt" content="KeyCraft Sinhala Keyboard with five patterned theme previews" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -36,7 +36,7 @@
     "operatingSystem": "Android 10 or later",
     "description": "A free, open-source Android keyboard with offline Sinhala word suggestions, on-device Singlish transliteration, and improved Backspace editing.",
     "url": "https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/",
-    "image": "https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg",
+    "image": "https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/assets/keycraft-patterns.png",
     "downloadUrl": "https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest",
     "license": "https://www.gnu.org/licenses/gpl-3.0.html",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -651,6 +651,17 @@
     .release-qr img { border-radius:12px; }
     #sinhala-output { white-space:pre-wrap; overflow-wrap:anywhere; }
     .cand-pill { max-width:100%; overflow-wrap:anywhere; }
+    [data-theme="honeycomb"] .vkey { clip-path:polygon(50% 0,100% 15%,100% 85%,50% 100%,0 85%,0 15%); }
+    [data-theme="denim_stitch"] .vkey::after, [data-theme="planet_orbit"] .vkey::after,
+    [data-theme="school_notebook"] .vkey::after, [data-theme="dumbara_weave"] .vkey::after {
+      content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    }
+    [data-theme="denim_stitch"] .vkey::after { inset:2px; border:1px dashed #ffd18cce; background:repeating-linear-gradient(135deg,transparent 0 3px,#bbdcf012 3px 4px); }
+    [data-theme="school_notebook"] .vkey::after { background:linear-gradient(90deg,transparent 3px,#c44e5296 3px 4px,transparent 4px),repeating-linear-gradient(0deg,transparent 0 22%,#3b87af3d 22% 25%); }
+    [data-theme="planet_orbit"] .vkey::after { inset:33% 1%; border-bottom:1px solid #a4f8edba; transform:rotate(-14deg); background:radial-gradient(circle at 81% 86%,#ffc288 1.5px,transparent 2px); }
+    [data-theme="dumbara_weave"] .vkey::after { background:var(--weave) top/9px 5px repeat-x,var(--weave) bottom/9px 5px repeat-x; --weave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5'%3E%3Cpath d='M0 2.5 4.5 0 9 2.5 4.5 5Z' fill='none' stroke='%23efb665'/%3E%3C/svg%3E"); }
+    [data-theme="honeycomb"] .vkey-sub { display:none; }
+    .kbd-device[data-theme] .vkey.flash { background:var(--kbd-active);color:var(--kbd-active-text); }
   </style>
   <script defer src="releases.js"></script>
 </head>
@@ -699,8 +710,8 @@
           <span class="si" lang="si">සිංහල ලිවීම <span style="color:var(--accent)">ලස්සනට, ඉක්මනට.</span></span>
         </h1>
         <p class="lead">
-          <span class="en">Type Singlish naturally across messaging, Chrome web apps and AI chats. Customize 25+ themes, corner-swipe gestures, Termux coding rows and productivity tools — free and ad-free.</span>
-          <span class="si" lang="si">WhatsApp, Chrome Web Apps සහ AI chats ඇතුළු සෑම තැනකම පහසුවෙන් Singlish වලින් සිංහල ටයිප් කරන්න. Themes 25+, corner-swipe gestures, Termux coding layout සහ productivity tools සමඟ නොමිලේ.</span>
+          <span class="en">Type Singlish naturally across messaging, Chrome web apps and AI chats. Customize 32 theme options, corner-swipe gestures, Termux coding rows and productivity tools — free and ad-free.</span>
+          <span class="si" lang="si">WhatsApp, Chrome Web Apps සහ AI chats ඇතුළු සෑම තැනකම පහසුවෙන් Singlish වලින් සිංහල ටයිප් කරන්න. තේමා තේරීම් 32ක්, corner-swipe gestures, Termux coding layout සහ productivity tools සමඟ නොමිලේ.</span>
         </p>
         <div class="actions release-actions">
           <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest"><span class="en">Download APK now</span><span class="si" lang="si">දැන්ම APK Download කරන්න</span></a>
@@ -724,7 +735,7 @@
         <img class="preview-img" src="og-keycraft.jpg" alt="KeyCraft Sinhala Keyboard showing ආයුබෝවන් as a suggestion for ayubowan" width="1200" height="630" fetchpriority="high" decoding="async">
         <div class="hero-stat-strip">
           <div class="stat-mini">
-            <strong>25+ Themes</strong>
+            <strong>32 Theme Options</strong>
             <span><span class="en">Vibrant, Sri Lanka &amp; Dark</span><span class="si" lang="si">Vibrant, Sri Lanka සහ Dark</span></span>
           </div>
           <div class="stat-mini">
@@ -744,6 +755,7 @@
         <span class="section-kicker">KeyCraft</span>
         <h2 id="whats-new-title"><span class="en">Typing features</span><span class="si" lang="si">ටයිප් කිරීමේ පහසුකම්</span></h2>
         <ul class="update-list">
+          <li><strong><span class="en">Five new patterns in 1.4.9</span><span class="si" lang="si">1.4.9 සමඟ අලුත් රටා පහක්</span></strong><p><span class="en">Try Dumbara Weave, Honeycomb, School Notebook, Denim Stitch and Planet Orbit. Select Theme as the key shape and turn off custom colors.</span><span class="si" lang="si">දුම්බර වියමන්, මී වදය, රූල් පොත, ඩෙනිම් මැහුම් සහ ග්‍රහලෝක කක්ෂ බලන්න. යතුරු හැඩය Theme ලෙස තෝරා අභිරුචි වර්ණ අක්‍රිය කරන්න.</span></p></li>
           <li><strong><span class="en">Better Sinhala suggestions</span><span class="si" lang="si">වඩා හොඳ සිංහල වචන යෝජනා</span></strong><p><span class="en">Common words such as පාන්, පොත and හොඳයි appear sooner when you type their first letters.</span><span class="si" lang="si">පාන්, පොත සහ හොඳයි වැනි වචන මුල් අකුරු ටයිප් කළ විට ඉක්මනින් යෝජනා වෙයි.</span></p></li>
           <li><strong><span class="en">Suggestions refresh after Backspace</span><span class="si" lang="si">Backspace කළ පසු යෝජනා යාවත්කාලීන වෙයි</span></strong><p><span class="en">Suggestions follow the word as you edit it. Backspace handles Sinhala vowel signs and conjuncts more reliably.</span><span class="si" lang="si">වචනය සංස්කරණය කරන විට යෝජනා ඒ අනුව වෙනස් වෙයි. Backspace මගින් පිල්ලම් සහ බැඳි අකුරු වඩා නිවැරදිව මකා දැමිය හැක.</span></p></li>
           <li><strong><span class="en">Keep your Latin spelling in Singlish mode</span><span class="si" lang="si">Singlish වලදී මුල් Latin spelling එකත් රඳවාගන්න</span></strong><p><span class="en">Your original spelling stays visible alongside Sinhala candidates. Tap a candidate to apply it.</span><span class="si" lang="si">සිංහල යෝජනා සමඟ ඔබ ටයිප් කළ Latin spelling එකත් දිස් වෙයි. පරිවර්තනය යෙදීමට සිංහල යෝජනාවක් තෝරන්න.</span></p></li>
@@ -849,14 +861,15 @@
     <section id="themes" aria-labelledby="themes-title">
       <div class="section-head">
         <span class="section-kicker"><span class="en">Live Theme Preview</span><span class="si" lang="si">සජීවී Theme Studio</span></span>
-        <h2 id="themes-title"><span class="en">Preview KeyCraft themes live</span><span class="si" lang="si">KeyCraft Themes සජීවීව අත්හදා බලන්න</span></h2>
-        <p><span class="en">Filter by category, pick any theme swatch and tap keys on the interactive preview keyboard. You can also sync this page's Material accent colour with your chosen theme.</span><span class="si" lang="si">පහත categories වලින් theme එකක් තෝරා සජීවී keyboard preview එකේ පෙනුම සහ වර්ණ පරීක්ෂා කරන්න.</span></p>
+        <h2 id="themes-title"><span class="en">Try selected KeyCraft themes</span><span class="si" lang="si">KeyCraft Themes සජීවීව අත්හදා බලන්න</span></h2>
+        <p><span class="en">Filter by category, pick a sample theme and tap keys on the interactive preview keyboard. You can also sync this page's Material accent colour with your chosen theme.</span><span class="si" lang="si">පහත categories වලින් theme එකක් තෝරා සජීවී keyboard preview එකේ පෙනුම සහ වර්ණ පරීක්ෂා කරන්න.</span></p>
       </div>
 
       <div class="theme-studio-grid">
         <div class="m3-card">
           <div class="chip-row" id="theme-category-chips" role="group" aria-label="Theme categories">
             <button type="button" class="m3-chip active" data-theme-cat="all" aria-pressed="true"><span class="en">All</span><span class="si" lang="si">සියල්ල</span></button>
+            <button type="button" class="m3-chip" data-theme-cat="patterns" aria-pressed="false"><span class="en">Patterns</span><span class="si" lang="si">රටා</span></button>
             <button type="button" class="m3-chip" data-theme-cat="vibrant" aria-pressed="false">Vibrant</button>
             <button type="button" class="m3-chip" data-theme-cat="srilanka" aria-pressed="false"><span class="en">Sri Lanka</span><span class="si" lang="si">ශ්‍රී ලංකා</span></button>
             <button type="button" class="m3-chip" data-theme-cat="terminal" aria-pressed="false">Terminal</button>
@@ -1077,7 +1090,7 @@
                 <span class="mini-k">q¹</span><span class="mini-k">w²</span><span class="mini-k">e³</span><span class="mini-k">r⁴</span><span class="mini-k">t⁵</span><span class="mini-k">y⁶</span>
                 <span class="mini-k">a</span><span class="mini-k">s</span><span class="mini-k">d</span><span class="mini-k">f</span><span class="mini-k">g</span><span class="mini-k">h</span>
               </div>
-              <div style="text-align:center;font-size:.76rem;color:#67D5FF;font-weight:700">සිංහල Phonetic · Spacebar Commit</div>
+              <div style="text-align:center;font-size:.76rem;color:#67D5FF;font-weight:700">Singlish · Tap a suggestion / යෝජනාවක් තෝරන්න</div>
             </div>
             <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Singlish → Sinhala Phonetic Bar</span><span class="si" lang="si">සිංහල Phonetic සහ Suggestion තීරුව</span></figcaption>
           </figure>
@@ -1088,7 +1101,7 @@
               <div class="mini-keys-grid">
                 <span class="mini-k" style="background:#5c1927;border-color:#922b3d">අ</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ආ</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ක</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ම</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ර</span><span class="mini-k" style="background:#FFC107;color:#2a080e">↵</span>
               </div>
-              <div style="text-align:center;font-size:.76rem;color:#FFD54F;font-weight:700">25+ Categorized Theme Picker</div>
+              <div style="text-align:center;font-size:.76rem;color:#FFD54F;font-weight:700">32 Theme Options</div>
             </div>
             <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Vibrant &amp; Sri Lanka Heritage Themes</span><span class="si" lang="si">Vibrant සහ Sri Lanka Themes</span></figcaption>
           </figure>
@@ -1346,12 +1359,16 @@
 
       // 3. Live Keyboard Theme Studio (authentic themes from res/values/themes.xml)
       const themes = [
+        {"id": "dumbara_weave", "name": "Dumbara Weave", "cat": "patterns", "labelSi": "Patterns", "radius": "2px", "siteAccent": "#69e0c0", "siteStrong": "#9af2d9", "bg": "#241911", "key": "#453427", "action": "#663728", "space": "#5E462C", "active": "#7D3928", "activeText": "#FFF4D8", "text": "#FFF4D8", "sub": "#EDD9B5", "accent": "#78FFEA", "border": "#F4BD60", "grad": "linear-gradient(#241911,#241911)"},
+        {"id": "honeycomb", "name": "Honeycomb", "cat": "patterns", "labelSi": "Patterns", "radius": "0px", "siteAccent": "#69e0c0", "siteStrong": "#9af2d9", "bg": "#F3C45C", "key": "#FFF0B7", "action": "#FFC152", "space": "#FFDB79", "active": "#F7AB32", "activeText": "#352108", "text": "#352108", "sub": "#56390D", "accent": "#550078", "border": "#915810", "grad": "linear-gradient(#F3C45C,#F3C45C)"},
+        {"id": "school_notebook", "name": "School Notebook", "cat": "patterns", "labelSi": "Patterns", "radius": "2px", "siteAccent": "#69e0c0", "siteStrong": "#9af2d9", "bg": "#C2D8DB", "key": "#FFFDF4", "action": "#D9EAEF", "space": "#F6E1CC", "active": "#A4DBD6", "activeText": "#172F48", "text": "#172F48", "sub": "#374F63", "accent": "#890032", "border": "#427092", "grad": "linear-gradient(#C2D8DB,#C2D8DB)"},
+        {"id": "denim_stitch", "name": "Denim Stitch", "cat": "patterns", "labelSi": "Patterns", "radius": "6px", "siteAccent": "#69e0c0", "siteStrong": "#9af2d9", "bg": "#0D202F", "key": "#193D5E", "action": "#2D4B62", "space": "#17324B", "active": "#624030", "activeText": "#F6F9FF", "text": "#F6F9FF", "sub": "#C4E0F1", "accent": "#FFCC60", "border": "#E5B674", "grad": "linear-gradient(#0D202F,#0D202F)"},
+        {"id": "planet_orbit", "name": "Planet Orbit", "cat": "patterns", "labelSi": "Patterns", "radius": "50px", "siteAccent": "#69e0c0", "siteStrong": "#9af2d9", "bg": "#0E0C23", "key": "#28234E", "action": "#443560", "space": "#213451", "active": "#66366E", "activeText": "#FFF7EE", "text": "#FFF7EE", "sub": "#D5D1FF", "accent": "#68FFBE", "border": "#9FDCD9", "grad": "linear-gradient(#0E0C23,#0E0C23)"},
         { id: "dark", name: "KeyCraft Dark", cat: "dark", labelSi: "Dark", bg: "#171A21", grad: "linear-gradient(180deg,#101722,#253448)", key: "#252B36", action: "#303A4A", space: "#202734", active: "#163B52", activeText: "#9BE7FF", text: "#F4F7FB", sub: "#B8C4D6", accent: "#67D5FF", border: "#303A49", radius: "7px", siteAccent: "#69e0c0", siteStrong: "#9af2d9" },
         { id: "aurora_flow", name: "Aurora Flow", cat: "vibrant", labelSi: "Vibrant", bg: "#11162E", grad: "linear-gradient(160deg,#173D66,#34204F)", key: "#202B49", action: "#283452", space: "#1A2540", active: "#2F69C0", activeText: "#FFFFFF", text: "#F2F5FF", sub: "#B8C7E8", accent: "#9FE8D4", border: "#3B5483", radius: "9px", siteAccent: "#69e0c0", siteStrong: "#9FE8D4" },
         { id: "cyberpunk_neon", name: "Cyberpunk Neon", cat: "vibrant", labelSi: "Vibrant", bg: "#0B0C10", grad: "linear-gradient(180deg,#0B0C10,#171224)", key: "#1F2833", action: "#451B38", space: "#1F2833", active: "#00F0FF", activeText: "#06161B", text: "#66FCF1", sub: "#FF4393", accent: "#00F0FF", border: "#00F0FF", radius: "6px", siteAccent: "#66FCF1", siteStrong: "#9ffdf7" },
         { id: "sinhala_sand", name: "Sinhala Sand", cat: "srilanka", labelSi: "Sri Lanka", bg: "#FFF4E6", grad: "linear-gradient(180deg,#EAC9A6,#FFF2DE)", key: "#FFFFFF", action: "#F2E0D0", space: "#F5E5D6", active: "#E8B78E", activeText: "#2A1810", text: "#39271F", sub: "#795548", accent: "#8B4513", border: "#DCC5B2", radius: "7px", siteAccent: "#f5b971", siteStrong: "#ffd7a6" },
         { id: "lanka_maroon", name: "Lanka Maroon", cat: "srilanka", labelSi: "Sri Lanka", bg: "#2A080E", grad: "linear-gradient(180deg,#3D0C14,#1A0509)", key: "#4A121D", action: "#801826", space: "#3E0E18", active: "#FFC107", activeText: "#2A080E", text: "#FFFDF7", sub: "#FFC107", accent: "#FFD54F", border: "#6B1D2C", radius: "8px", siteAccent: "#FFD54F", siteStrong: "#ffe68c" },
-        { id: "lanka_blue", name: "Lanka Blue", cat: "srilanka", labelSi: "Sri Lanka", bg: "#0A1A2F", grad: "linear-gradient(180deg,#0B2040,#050C16)", key: "#112D55", action: "#173B70", space: "#0F2545", active: "#1F4F99", activeText: "#F0F6FF", text: "#E8F1FF", sub: "#99C2FF", accent: "#A2C7FF", border: "#1C4685", radius: "8px", siteAccent: "#7cb4ff", siteStrong: "#b3d4ff" },
         { id: "dracula", name: "Dracula", cat: "terminal", labelSi: "Terminal", bg: "#282A36", grad: "linear-gradient(180deg,#171522,#35204B)", key: "#343746", action: "#7446A8", space: "#343746", active: "#FF4FA3", activeText: "#171522", text: "#F8F8F2", sub: "#96A1C2", accent: "#50FA7B", border: "#4B5068", radius: "10px", siteAccent: "#ff79c6", siteStrong: "#ffa7da" },
         { id: "tokyo_night", name: "Tokyo Night", cat: "terminal", labelSi: "Terminal", bg: "#1A1B26", grad: "linear-gradient(180deg,#10162B,#1E2C54)", key: "#24283B", action: "#343B58", space: "#24283B", active: "#38BDF8", activeText: "#0B1220", text: "#C0CAF5", sub: "#BB9AF7", accent: "#9ECE6A", border: "#343B59", radius: "6px", siteAccent: "#7dcfff", siteStrong: "#b4e5ff" },
         { id: "ocean_breeze", name: "Ocean Breeze", cat: "light", labelSi: "Light", bg: "#E5FCF7", grad: "linear-gradient(180deg,#E5FCF7,#CCF5EC)", key: "#FFFFFF", action: "#C9F5E9", space: "#C0F0E2", active: "#9DE9D8", activeText: "#0C312D", text: "#123F3B", sub: "#39736B", accent: "#006B61", border: "#A4DCCE", radius: "8px", siteAccent: "#69e0c0", siteStrong: "#9af2d9" },
@@ -1366,6 +1383,7 @@
         try { localStorage.setItem("keycraft-theme-id", theme.id); } catch {}
         const dev = document.getElementById("kbd-preview-stage");
         if (dev) {
+          dev.dataset.theme = theme.id;
           dev.style.setProperty("--kbd-bg", theme.bg);
           dev.style.setProperty("--kbd-grad", theme.grad);
           dev.style.setProperty("--kbd-key", theme.key);

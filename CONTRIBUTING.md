@@ -80,3 +80,9 @@ Use the [GitHub issue tracker](https://github.com/Lakmal2078/KeyCraft-Sinhala-Ke
 ## License
 
 By submitting a contribution, you agree that it may be distributed under the project's [GPL-3.0 license](LICENSE), subject to the applicable rights and notices for third-party components.
+
+## Fonts and community
+
+The generated keyboard font is checked in. When editing glyphs in `srcs/special_font/`, install FontForge and run `./gradlew buildKeyboardFont`. Ordinary debug builds use the bundled font.
+
+Read the [code of conduct](CODE_OF_CONDUCT.md) before participating. Use synthetic text for all keyboard examples and screenshots.
