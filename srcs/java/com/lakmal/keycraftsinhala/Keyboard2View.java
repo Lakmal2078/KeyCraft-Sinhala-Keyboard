@@ -95,9 +95,14 @@ public class Keyboard2View extends View
 
   public Keyboard2View(Context context, AttributeSet attrs)
   {
+    this(context, attrs, Config.globalConfig());
+  }
+
+  Keyboard2View(Context context, AttributeSet attrs, Config config)
+  {
     super(context, attrs);
     _theme = new Theme(getContext(), attrs);
-    _config = Config.globalConfig();
+    _config = config;
     PatternKeyArt.Design design = PatternKeyArt.design(_config.theme);
     patternArt = design == null ? null :
         new PatternKeyArt(design, getResources().getDisplayMetrics().density);
@@ -520,6 +525,9 @@ public class Keyboard2View extends View
   @Override
   protected void onDraw(Canvas canvas)
   {
+    // A density change can reuse this view, including after a detached IME session.
+    if (patternArt != null)
+      patternArt.updateDensity(getResources().getDisplayMetrics().density);
     if (_tc.keyboard_background_paint != null)
     {
       canvas.drawRect(
@@ -1066,7 +1074,8 @@ public class Keyboard2View extends View
     if (patternArt != null && !_config.custom_colors_enabled && "theme".equals(_config.keyShape))
     {
       patternArt.draw(canvas, x, y, keyW, keyH, tc.bg_paint,
-          tc.border_width > 0 ? tc.border_left_paint : null);
+          tc.border_width > 0 ? tc.border_left_paint : null,
+          _config.borderConfig && _config.customBorderRadius > 0 ? tc.border_radius : 0f);
       return;
     }
     float r = tc.border_radius;

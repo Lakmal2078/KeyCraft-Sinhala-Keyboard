@@ -1499,7 +1499,7 @@
     <item name="colorLabel">#FFF4D8</item>
     <item name="colorLabelPressed">#FFF4D8</item>
     <item name="colorLabelActivated">#FFF4D8</item>
-    <item name="colorLabelLocked">#FFF4D8</item>
+    <item name="colorLabelLocked">#78FFEA</item>
     <item name="colorSubLabel">#EDD9B5</item>
     <item name="emoji_button_bg">#453427</item>
     <item name="emoji_color">#FFF4D8</item>
@@ -1525,7 +1525,7 @@
     <item name="colorLabel">#352108</item>
     <item name="colorLabelPressed">#352108</item>
     <item name="colorLabelActivated">#352108</item>
-    <item name="colorLabelLocked">#352108</item>
+    <item name="colorLabelLocked">#550078</item>
     <item name="colorSubLabel">#56390D</item>
     <item name="emoji_button_bg">#FFF0B7</item>
     <item name="emoji_color">#352108</item>
@@ -1551,7 +1551,7 @@
     <item name="colorLabel">#172F48</item>
     <item name="colorLabelPressed">#172F48</item>
     <item name="colorLabelActivated">#172F48</item>
-    <item name="colorLabelLocked">#172F48</item>
+    <item name="colorLabelLocked">#890032</item>
     <item name="colorSubLabel">#374F63</item>
     <item name="emoji_button_bg">#FFFDF4</item>
     <item name="emoji_color">#172F48</item>
@@ -1577,7 +1577,7 @@
     <item name="colorLabel">#F6F9FF</item>
     <item name="colorLabelPressed">#F6F9FF</item>
     <item name="colorLabelActivated">#F6F9FF</item>
-    <item name="colorLabelLocked">#F6F9FF</item>
+    <item name="colorLabelLocked">#FFCC60</item>
     <item name="colorSubLabel">#C4E0F1</item>
     <item name="emoji_button_bg">#193D5E</item>
     <item name="emoji_color">#F6F9FF</item>
@@ -1603,7 +1603,7 @@
     <item name="colorLabel">#FFF7EE</item>
     <item name="colorLabelPressed">#FFF7EE</item>
     <item name="colorLabelActivated">#FFF7EE</item>
-    <item name="colorLabelLocked">#FFF7EE</item>
+    <item name="colorLabelLocked">#68FFBE</item>
     <item name="colorSubLabel">#D5D1FF</item>
     <item name="emoji_button_bg">#28234E</item>
     <item name="emoji_color">#FFF7EE</item>

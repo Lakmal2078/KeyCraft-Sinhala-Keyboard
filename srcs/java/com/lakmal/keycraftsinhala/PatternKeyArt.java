@@ -24,16 +24,23 @@ final class PatternKeyArt
   }
 
   private final Design design;
-  private final float density;
+  private float density = -1f;
   private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Path frame = new Path();
   private final Path trim = new Path();
   private final RectF rect = new RectF();
-  private final DashPathEffect thread;
+  private DashPathEffect thread;
 
   PatternKeyArt(Design design, float density)
   {
     this.design = design;
+    updateDensity(density);
+  }
+
+  void updateDensity(float density)
+  {
+    if (density <= 0) density = 1f;
+    if (this.density == density) return;
     this.density = density;
     thread = design == Design.DENIM
         ? new DashPathEffect(new float[]{2.5f * density, 1.8f * density}, 0) : null;
@@ -48,7 +55,8 @@ final class PatternKeyArt
     ink.setPathEffect(null);
   }
 
-  void draw(Canvas c, float x, float y, float w, float h, Paint fill, Paint border)
+  void draw(Canvas c, float x, float y, float w, float h, Paint fill, Paint border,
+      float radiusOverride)
   {
     float size = Math.min(w, h);
     if (size <= 0) return;
@@ -60,7 +68,7 @@ final class PatternKeyArt
     c.translate(x, y);
     rect.set(pad, pad, w - pad, h - pad);
     frame.rewind();
-    if (design == Design.HONEY)
+    if (design == Design.HONEY && radiusOverride <= 0)
     {
       float tip = size * .19f;
       frame.moveTo(pad, tip);
@@ -73,7 +81,7 @@ final class PatternKeyArt
     }
     else
     {
-      float r = design == Design.ORBIT ? size * .5f :
+      float r = radiusOverride > 0 ? radiusOverride : design == Design.ORBIT ? size * .5f :
           design == Design.DENIM ? 6 * unit : 2 * unit;
       frame.addRoundRect(rect, r, r, Path.Direction.CW);
     }
@@ -171,7 +179,7 @@ final class PatternKeyArt
       {
         android.graphics.Rect bounds = getBounds();
         PatternKeyArt.this.draw(canvas, bounds.left, bounds.top, bounds.width(), bounds.height(),
-            fill, outline.getAlpha() == 0 ? null : outline);
+            fill, outline.getAlpha() == 0 ? null : outline, 0f);
       }
     };
   }
