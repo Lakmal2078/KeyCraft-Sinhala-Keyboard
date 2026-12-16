@@ -56,6 +56,11 @@
     <item>@string/pref_theme_e_royal_gold</item>
     <item>@string/pref_theme_e_rose_quartz</item>
     <item>@string/pref_theme_e_citrus_pop</item>
+    <item>@string/pref_theme_e_dumbara_weave</item>
+    <item>@string/pref_theme_e_honeycomb</item>
+    <item>@string/pref_theme_e_school_notebook</item>
+    <item>@string/pref_theme_e_denim_stitch</item>
+    <item>@string/pref_theme_e_planet_orbit</item>
   </string-array>
   <string-array name="pref_theme_values">
     <item>system</item>
@@ -85,6 +90,11 @@
     <item>royal_gold</item>
     <item>rose_quartz</item>
     <item>citrus_pop</item>
+    <item>dumbara_weave</item>
+    <item>honeycomb</item>
+    <item>school_notebook</item>
+    <item>denim_stitch</item>
+    <item>planet_orbit</item>
   </string-array>
   <string-array name="pref_keyboard_font_entries">
     <item>@string/pref_font_default</item>
