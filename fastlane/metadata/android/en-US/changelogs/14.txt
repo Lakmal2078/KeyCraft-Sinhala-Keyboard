@@ -1,8 +1,1 @@
-New languages: German
-
-New keyboard layouts: QWERTZ
-
-Added themes: White, Dark and OLED Black
-
-Added the Action key near the Enter key, required for some app.
-Improved some options and fixed a few bugs.
+Try five new themes under Patterns: Dumbara Weave, Honeycomb, School Notebook, Denim Stitch and Planet Orbit. Choose the Theme key shape and turn off custom colors to see the patterns. Each design distinguishes Shift from Shift Lock, adjusts to display density and supports custom corner radii. Your existing theme selection stays the same.
