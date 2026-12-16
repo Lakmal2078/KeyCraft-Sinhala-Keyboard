@@ -488,4 +488,10 @@
     <string name="add_word">වචනය එක් කරන්න</string>
     <string name="sinhala_word">සිංහල වචනයක් ඇතුළත් කරන්න</string>
     <string name="clipboard_pin_storage_error">අමුණා ඇති ක්ලිප්බෝඩ් අයිතමවල වෙනස්කම් සුරැකීමට නොහැකි විය.</string>
+    <string name="pref_theme_category_patterns">රටා</string>
+    <string name="pref_theme_e_dumbara_weave">දුම්බර වියමන් (Dumbara Weave)</string>
+    <string name="pref_theme_e_honeycomb">මී වදය (Honeycomb)</string>
+    <string name="pref_theme_e_school_notebook">රූල් පොත (School Notebook)</string>
+    <string name="pref_theme_e_denim_stitch">ඩෙනිම් මැහුම් (Denim Stitch)</string>
+    <string name="pref_theme_e_planet_orbit">ග්‍රහලෝක කක්ෂ (Planet Orbit)</string>
 </resources>

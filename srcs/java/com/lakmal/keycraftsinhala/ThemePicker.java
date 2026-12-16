@@ -35,6 +35,7 @@ final class ThemePicker
   {
     ALL,
     FAVORITES,
+    PATTERNS,
     SYSTEM,
     LIGHT,
     DARK,
@@ -53,6 +54,12 @@ final class ThemePicker
     if (key == null) return null;
     switch (key)
     {
+      case "dumbara_weave":
+      case "honeycomb":
+      case "school_notebook":
+      case "denim_stitch":
+      case "planet_orbit":
+        return ThemeCategory.PATTERNS;
       case "system":
       case "monet":
         return ThemeCategory.SYSTEM;
@@ -229,6 +236,7 @@ final class ThemePicker
     final ThemeCategory[] categories = {
       ThemeCategory.ALL,
       ThemeCategory.FAVORITES,
+      ThemeCategory.PATTERNS,
       ThemeCategory.SYSTEM,
       ThemeCategory.LIGHT,
       ThemeCategory.DARK,
@@ -356,6 +364,9 @@ final class ThemePicker
     {
       final String value = values[i];
       final ThemeCategory cat = categoryOf(value);
+      PatternKeyArt art = cat == ThemeCategory.PATTERNS
+          ? new PatternKeyArt(PatternKeyArt.design(Config.getThemeId(context.getResources(), value)),
+              context.getResources().getDisplayMetrics().density) : null;
       boolean chosen = value.equals(selected[0]);
       int[] colors = colorCache.get(value);
       if (colors == null)
@@ -483,7 +494,8 @@ final class ThemePicker
           cap.setSingleLine(true);
           cap.setGravity(Gravity.CENTER);
           cap.setTextColor(capTextColor);
-          GradientDrawable keyBg = rounded(capColor, dp(context, 4));
+          GradientDrawable keyBg = art == null
+              ? rounded(capColor, dp(context, 4)) : art.preview(capColor);
           if (borders)
           {
             keyBg.setStroke(dp(context, 1), 0x66808080);
@@ -589,6 +601,8 @@ final class ThemePicker
             return getStringSafe(context, R.string.pref_theme_category_all, "All");
           case FAVORITES:
             return getStringSafe(context, R.string.pref_theme_category_favorites, "Favorites");
+          case PATTERNS:
+            return getStringSafe(context, R.string.pref_theme_category_patterns, "Patterns");
           case SYSTEM:
             return getStringSafe(context, R.string.pref_theme_category_system, "System");
           case LIGHT:
@@ -611,6 +625,7 @@ final class ThemePicker
     {
       case ALL: return "All";
       case FAVORITES: return "Favorites";
+      case PATTERNS: return "Patterns";
       case SYSTEM: return "System";
       case LIGHT: return "Light";
       case DARK: return "Dark";

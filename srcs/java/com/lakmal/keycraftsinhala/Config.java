@@ -390,6 +390,11 @@ public class Config
       case "rose_quartz": return R.style.RoseQuartz;
       case "ocean_breeze": return R.style.OceanBreeze;
       case "citrus_pop": return R.style.CitrusPop;
+      case "dumbara_weave": return R.style.DumbaraWeave;
+      case "honeycomb": return R.style.Honeycomb;
+      case "school_notebook": return R.style.SchoolNotebook;
+      case "denim_stitch": return R.style.DenimStitch;
+      case "planet_orbit": return R.style.PlanetOrbit;
       case "copper_night": return R.style.CopperNight;
       case "berry_noir": return R.style.BerryNoir;
       case "mint_matcha": return R.style.MintMatcha;
@@ -506,6 +511,8 @@ public class Config
       case "solarized_dark": case "dracula": case "nord": case "tokyo_night":
       case "catppuccin_mocha": case "catppuccin_latte": case "sinhala_sand":
       case "lanka_maroon": case "high_contrast":
+      case "dumbara_weave": case "honeycomb": case "school_notebook":
+      case "denim_stitch": case "planet_orbit":
         return theme;
       case "monetlight": case "monetdark":
         return "monet";

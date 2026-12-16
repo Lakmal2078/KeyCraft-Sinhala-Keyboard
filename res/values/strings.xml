@@ -508,6 +508,12 @@
     <string name="add_word">Add word</string>
     <string name="sinhala_word">Enter a Sinhala word</string>
     <string name="clipboard_pin_storage_error">Could not save pinned clipboard changes.</string>
+    <string name="pref_theme_category_patterns">Patterns</string>
+    <string name="pref_theme_e_dumbara_weave">Dumbara Weave</string>
+    <string name="pref_theme_e_honeycomb">Honeycomb</string>
+    <string name="pref_theme_e_school_notebook">School Notebook</string>
+    <string name="pref_theme_e_denim_stitch">Denim Stitch</string>
+    <string name="pref_theme_e_planet_orbit">Planet Orbit</string>
 </resources>
 
 

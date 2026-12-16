@@ -334,6 +334,25 @@ public class ThemeTest
   }
 
   @Test
+  public void patternThemesResolveDistinctFramesAndKeepStoredSelections()
+  {
+    String[] keys = { "dumbara_weave", "honeycomb", "school_notebook", "denim_stitch", "planet_orbit" };
+    java.util.Set<PatternKeyArt.Design> designs = new java.util.HashSet<>();
+    for (String key : keys)
+    {
+      assertEquals(key, Config.migrateThemePreference(key));
+      assertEquals(ThemePicker.ThemeCategory.PATTERNS, ThemePicker.categoryOf(key));
+      int style = Config.getThemeId(null, key);
+      PatternKeyArt.Design design = PatternKeyArt.design(style);
+      assertNotNull(key, design);
+      assertTrue(key, designs.add(design));
+    }
+    assertNull(PatternKeyArt.design(Config.getThemeId(null, "graphite_pro")));
+    assertNull(PatternKeyArt.design(Config.getThemeId(null, "sinhala_sand")));
+    assertEquals("graphite_pro", Config.DEFAULT_THEME);
+  }
+
+  @Test
   public void testNightModeResolution()
   {
     assertTrue(Config.isNightMode(android.content.res.Configuration.UI_MODE_NIGHT_YES));

@@ -64,6 +64,7 @@ public class Keyboard2View extends View
   private int _insets_bottom = 0;
 
   private Theme _theme;
+  private final PatternKeyArt patternArt;
   private Theme.Computed _tc;
   private final KeyboardAccessibilityHelper _accessibilityHelper;
   private int _accessibilityMeasuredWidth = -1;
@@ -97,6 +98,9 @@ public class Keyboard2View extends View
     super(context, attrs);
     _theme = new Theme(getContext(), attrs);
     _config = Config.globalConfig();
+    PatternKeyArt.Design design = PatternKeyArt.design(_config.theme);
+    patternArt = design == null ? null :
+        new PatternKeyArt(design, getResources().getDisplayMetrics().density);
     _pointers = new Pointers(this, _config);
     _accessibilityHelper = new KeyboardAccessibilityHelper(this);
     ViewCompat.setAccessibilityDelegate(this, _accessibilityHelper);
@@ -1059,6 +1063,12 @@ public class Keyboard2View extends View
   void drawKeyFrame(Canvas canvas, float x, float y, float keyW, float keyH,
       Theme.Computed.Key tc)
   {
+    if (patternArt != null && !_config.custom_colors_enabled && "theme".equals(_config.keyShape))
+    {
+      patternArt.draw(canvas, x, y, keyW, keyH, tc.bg_paint,
+          tc.border_width > 0 ? tc.border_left_paint : null);
+      return;
+    }
     float r = tc.border_radius;
     float w = tc.border_width;
     float padding = w / 2.f;
