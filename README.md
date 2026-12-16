@@ -5,13 +5,18 @@
   <p>Use Sinhala keys or type Singlish and choose a suggestion. Both work offline.</p>
 
 [![Latest release](https://img.shields.io/github/v/release/Lakmal2078/KeyCraft-Sinhala-Keyboard?color=00796b)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)
+[![APK downloads](https://img.shields.io/github/downloads/Lakmal2078/KeyCraft-Sinhala-Keyboard/total?label=downloads)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases)
 [![Android CI](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/android.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/badge)](https://scorecard.dev/viewer/?uri=github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard)
 [![License](https://img.shields.io/badge/license-GPLv3-4254a5)](LICENSE)
 
-**[Download for Android 10+](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)** · [සිංහල මාර්ගෝපදේශය](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/wiki) · [Website](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/) · [Roadmap](ROADMAP.md) · [Verify your APK](SECURITY.md)
+**[Download APK · Android 10+](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk)** · **[Release notes](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)** · [සිංහල README](README.si.md) · [සිංහල මාර්ගෝපදේශය](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/wiki) · [Website](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/) · [Roadmap](ROADMAP.md) · [Verify your APK](SECURITY.md)
 
 </div>
+
+[![Five Sinhala keyboard pattern previews](docs/assets/keycraft-patterns.png)](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/#themes)
+
+**Verify before installing.** Download the [matching SHA-256 file](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk.sha256) alongside the APK and run `sha256sum -c KeyCraft-Sinhala-Keyboard-release.apk.sha256`. [Check the signer](SECURITY.md#checking-a-download) against a trusted copy.
 
 ## Your first word
 
@@ -25,7 +30,24 @@
 | --- | --- | --- |
 | ![Keyboard screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![Settings screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | ![Themes screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png) |
 
-## Make it yours
+## Themes and personalization
+
+Choose from **32 theme options**, including the system setting. Version 1.4.9 adds five designs in **Themes → Patterns**. [Preview the patterns on the website](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/#themes). The banner above illustrates the designs using Sinhala keys.
+
+| Design | Key detail |
+| --- | --- |
+| Dumbara Weave | Woven diamond bands |
+| Honeycomb | Hexagonal keys |
+| School Notebook | Ruled paper and a red margin |
+| Denim Stitch | Dashed seams on dark fabric |
+| Planet Orbit | Rounded keys with an orbital arc |
+
+Set **Key shape** to **Theme** and turn off custom colors to see the artwork. Reset the custom corner radius to zero for the original outlines. Your existing selection stays in place after updating.
+
+## More features
+
+- **Typing** — direct Sinhala input, offline Singlish suggestions and next-word prediction.
+- **Editing** — corner swipes for alternate characters, clipboard tools and shortcuts.
 
 - **Personal dictionary** — save names and frequently used words on your device.
 - **Layout and feedback** — choose a theme, adjust vibration and turn swipe gestures on or off.
@@ -97,6 +119,8 @@ To build the Android app, install:
 
 [Android Studio](https://developer.android.com/studio) can install and manage the required JDK and Android SDK components. If Gradle cannot locate your SDK, configure the SDK location in Android Studio or set `ANDROID_HOME` / `ANDROID_SDK_ROOT`.
 
+The keyboard font is bundled. Install FontForge only to regenerate it with `./gradlew buildKeyboardFont`.
+
 ## Build
 
 Clone the repository:
@@ -146,6 +170,10 @@ KeyCraft disables Android cloud backup and configures Android to exclude its app
 
 Bug reports, suggestions, and code contributions are welcome. Please read the [Contributing Guide](CONTRIBUTING.md) before submitting changes.
 
-## License
+Please follow the [community code of conduct](CODE_OF_CONDUCT.md).
+
+## License and credits
+
+KeyCraft builds on [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard) by Julow and contributors. Thank you to the original project and its community.
 
 KeyCraft is distributed under the [GNU General Public License v3.0](LICENSE). See [Third-party notices](docs/THIRD_PARTY_NOTICES.md) for notices and licensing information for bundled third-party components.
