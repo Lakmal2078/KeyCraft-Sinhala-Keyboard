@@ -42,8 +42,8 @@ public class SinhalaTransliteratorTest
   @Test
   public void intervocalicDhSupportsEverydaySinglish()
   {
-    assertEquals("නිවරදි", SinhalaTransliterator.transliterateWord("niwaradhi"));
-    assertEquals("නිවරදි", SinhalaTransliterator.getSuggestions("niwaradhi").get(0));
+    assertEquals("නිවැරදි", SinhalaTransliterator.transliterateWord("niwaradhi"));
+    assertEquals("නිවැරදි", SinhalaTransliterator.getSuggestions("niwaradhi").get(0));
     assertTrue(SinhalaTransliterator.getSuggestions("niwaradhi").contains("නිවරධි"));
     assertEquals("හොඳටම", SinhalaTransliterator.getSuggestions("hodhatama").get(0));
     assertEquals("මාධව", SinhalaTransliterator.getSuggestions("madhawa").get(0));

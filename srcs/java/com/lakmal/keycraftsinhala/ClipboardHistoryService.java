@@ -34,12 +34,9 @@ public final class ClipboardHistoryService
     _paste_callback = cb;
   }
 
-  /** Start the service if it hasn't been started before. Returns [null] if the
-      feature is unsupported. */
+  /** Start the service if it hasn't been started before. */
   public static ClipboardHistoryService get_service(Context ctx)
   {
-    if (VERSION.SDK_INT <= 11)
-      return null;
     if (_service == null)
       _service = new ClipboardHistoryService(ctx);
     return _service;
@@ -194,10 +191,7 @@ public final class ClipboardHistoryService
     // sensitive copy). Never clear an unrelated current clip.
     if (first_pos_changed && _cm != null && clip.equals(get_current_clip()))
     {
-      if (VERSION.SDK_INT >= 28)
-        _cm.clearPrimaryClip();
-      else
-        _cm.setText("");
+      _cm.clearPrimaryClip();
     }
     schedule_expiry(System.currentTimeMillis());
     if (_listener != null)
@@ -325,7 +319,7 @@ public final class ClipboardHistoryService
     if (clip == null)
       return null;
     // The sensitivity key also works before API 33 via the literal key in extras.
-    if (VERSION.SDK_INT >= 24 && clip.getDescription() != null
+    if (clip.getDescription() != null
         && shouldRejectSensitiveClip(VERSION.SDK_INT, isMarkedSensitive(clip.getDescription())))
       return null;
     return clip;
@@ -352,7 +346,6 @@ public final class ClipboardHistoryService
     return sdkInt >= 24 && markedSensitive;
   }
 
-  @androidx.annotation.RequiresApi(24)
   static boolean isMarkedSensitive(ClipDescription description)
   {
     android.os.PersistableBundle extras = description.getExtras();

@@ -59,11 +59,13 @@ public class SinhalaDictionaryTest
         new com.lakmal.keycraftsinhala.suggestions.Suggestions(ignored -> {}, config);
     suggestions.started();
     java.util.List<String> rows = Files.readAllLines(Paths.get("srcs/dictionaries/si_reviewed.tsv"));
+    int checked = 0;
     for (String row : rows.subList(1, rows.size()))
     {
       if (row.isEmpty()) continue;
       String[] fields = row.split("\\t", -1);
       if (!"APPROVED".equals(fields[6])) continue;
+      checked++;
       String word = java.text.Normalizer.normalize(fields[0], java.text.Normalizer.Form.NFC);
       Cdict.Result exact = dict.find(word);
       assertTrue("Missing reviewed entry " + word, exact.found);
@@ -75,6 +77,7 @@ public class SinhalaDictionaryTest
       assertTrue("Missing reviewed completion " + prefix + " -> " + word,
           java.util.Arrays.asList(suggestions.suggestions).contains(word));
     }
+    org.junit.Assume.assumeTrue("No human-approved vocabulary rows yet", checked > 0);
   }
 
   @Test

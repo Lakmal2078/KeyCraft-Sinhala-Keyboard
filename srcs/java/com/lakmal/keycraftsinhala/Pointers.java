@@ -147,6 +147,13 @@ public final class Pointers implements Handler.Callback
       return;
     }
     stopLongPress(ptr);
+    if (ptr.pickAlternate)
+    {
+      clearLatched();
+      removePtr(ptr);
+      _handler.onPointerFlagsChanged(false);
+      return;
+    }
     KeyValue ptr_value = ptr.value;
     if (ptr.gesture != null && ptr.gesture.is_in_progress())
     {
@@ -488,6 +495,12 @@ public final class Pointers implements Handler.Callback
     // Latched key, no key
     if (ptr.hasFlagsAny(FLAG_P_LATCHED) || ptr.value == null)
       return;
+    if (Float.isInfinite(_config.swipe_dist_px)
+        && _handler.pickAlternate(ptr.key, ptr.modifiers))
+    {
+      ptr.pickAlternate = true;
+      return;
+    }
     // Key is long-pressable
     KeyValue kv = KeyModifier.modify_long_press(ptr.value);
     if (!kv.equals(ptr.value))
@@ -585,6 +598,7 @@ public final class Pointers implements Handler.Callback
 
   private static final class Pointer
   {
+    boolean pickAlternate;
     /** -1 when latched. */
     public int pointerId;
     /** The Key pressed by this Pointer */
@@ -868,6 +882,8 @@ public final class Pointers implements Handler.Callback
 
     /** Flags changed because latched or locked keys or cancelled pointers. */
     public void onPointerFlagsChanged(boolean shouldVibrate);
+
+    default boolean pickAlternate(KeyboardData.Key key, Modifiers mods) { return false; }
 
     /** Key is repeating. */
     public void onPointerHold(KeyValue k, Modifiers mods);

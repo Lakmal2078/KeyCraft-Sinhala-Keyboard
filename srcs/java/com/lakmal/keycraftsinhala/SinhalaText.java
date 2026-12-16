@@ -17,17 +17,46 @@ public final class SinhalaText
     return c >= 'අ' && c <= 'ෆ' && Character.isLetter(c);
   }
 
+  public static String nfc(String word)
+  {
+    return word == null ? "" : Normalizer.normalize(word, Normalizer.Form.NFC);
+  }
+
   public static boolean isSinhalaWord(String word)
   {
-    if (word.isEmpty() || !letter(word.charAt(0)))
-      return false;
+    word = nfc(word);
+    if (word.isEmpty() || !letter(word.charAt(0))) return false;
     for (int i = 1; i < word.length(); i++)
     {
-      char c = word.charAt(i);
-      if (!letter(c) && !mark(c) && !joiner(c))
-        return false;
+      char c = word.charAt(i), prev = word.charAt(i-1);
+      if (letter(c)) continue;
+      if (joiner(c))
+      {
+        if (prev != '්' || i+1 == word.length() || !consonant(word.charAt(i+1))) return false;
+      }
+      else if (nasal(c))
+      {
+        if (!letter(prev) && !vowelSign(prev)) return false;
+      }
+      else if (!(vowelSign(c) || c == '්') || !consonant(prev)) return false;
     }
     return true;
+  }
+
+  // Replace a complete vowel, including any decomposed suffix across the cursor.
+  // A joiner belongs to its virama and must never be left on its own.
+  static int replaceAfterMark(CharSequence after, char incoming)
+  {
+    if (after == null) return -1;
+    int n = 0;
+    while (n < after.length() && mark(after.charAt(n)))
+    {
+      if (nasal(after.charAt(n)) != nasal(incoming))
+        return nasal(incoming) ? -1 : n;
+      n++;
+    }
+    if (n > 3 || (n < after.length() && joiner(after.charAt(n)))) return -1;
+    return n;
   }
 
   static boolean vowelSign(char c)
@@ -143,7 +172,7 @@ public final class SinhalaText
 
     while (cursor > start && cursor < end && continuesCluster(word, start, cursor))
       cursor--;
-    return word.substring(start, cursor);
+    return nfc(word.substring(start, cursor));
   }
 
   private static boolean continuesCluster(String word, int start, int boundary)

@@ -30,6 +30,7 @@ public class KeyboardIntegrationTest
     config.sinhala_transliteration = true;
 
     connection = mock(InputConnection.class);
+    when(connection.setComposingText(any(CharSequence.class), anyInt())).thenReturn(true);
     KeyEventHandler.IReceiver receiver = mock(KeyEventHandler.IReceiver.class);
     when(receiver.getCurrentInputConnection()).thenReturn(connection);
     when(receiver.getHandler()).thenReturn(mock(Handler.class));
@@ -187,6 +188,10 @@ public class KeyboardIntegrationTest
     final StringBuilder doc = new StringBuilder();
     final int[] cursor = new int[] { 0 };
     InputConnection docConn = mock(InputConnection.class);
+    when(docConn.getTextBeforeCursor(anyInt(), anyInt())).thenAnswer(call ->
+        doc.substring(Math.max(0, cursor[0] - (int)call.getArgument(0)), cursor[0]));
+    when(docConn.getTextAfterCursor(anyInt(), anyInt())).thenAnswer(call ->
+        doc.substring(cursor[0], Math.min(doc.length(), cursor[0] + (int)call.getArgument(0))));
     when(docConn.beginBatchEdit()).thenReturn(true);
     when(docConn.endBatchEdit()).thenReturn(true);
     when(docConn.deleteSurroundingText(anyInt(), anyInt())).thenAnswer(inv -> {
@@ -241,6 +246,10 @@ public class KeyboardIntegrationTest
     final StringBuilder doc = new StringBuilder();
     final int[] cursor = new int[] { 0 };
     InputConnection docConn = mock(InputConnection.class);
+    when(docConn.getTextBeforeCursor(anyInt(), anyInt())).thenAnswer(call ->
+        doc.substring(Math.max(0, cursor[0] - (int)call.getArgument(0)), cursor[0]));
+    when(docConn.getTextAfterCursor(anyInt(), anyInt())).thenAnswer(call ->
+        doc.substring(cursor[0], Math.min(doc.length(), cursor[0] + (int)call.getArgument(0))));
     when(docConn.deleteSurroundingText(anyInt(), anyInt())).thenAnswer(inv -> {
       int before = inv.getArgument(0);
       int start = Math.max(0, cursor[0] - before);
@@ -289,6 +298,10 @@ public class KeyboardIntegrationTest
     handler.key_up(KeyValue.makeCharKey('a'), Pointers.Modifiers.EMPTY);
 
     // Simulate a broken host expanding the composing span to 3 chars ("ෂ්ස")
+    when(connection.getTextBeforeCursor(anyInt(), anyInt())).thenReturn("ෂ්ස");
+    when(connection.getTextAfterCursor(anyInt(), anyInt())).thenReturn("");
+    when(connection.deleteSurroundingText(3, 0)).thenReturn(true);
+    when(connection.commitText(any(CharSequence.class), anyInt())).thenReturn(true);
     handler.selection_updated(2, 3, 3, 0, 3);
 
     verify(connection).deleteSurroundingText(3, 0);

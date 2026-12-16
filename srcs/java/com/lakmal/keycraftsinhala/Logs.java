@@ -30,9 +30,6 @@ public final class Logs
   {
     if (_debug_logs == null)
       return;
-    info.dump(_debug_logs, "");
-    if (info.extras != null)
-      _debug_logs.println("extras: "+info.extras.toString());
     _debug_logs.println("class: "+(info.inputType & InputType.TYPE_MASK_CLASS));
     _debug_logs.println("flags: "+(info.inputType & InputType.TYPE_MASK_FLAGS));
     _debug_logs.println("variation: "+(info.inputType & InputType.TYPE_MASK_VARIATION));

@@ -43,6 +43,12 @@ public class SinhalaSuggestionEditingTest
     config.current_dictionary_name = "si";
     config.current_dictionary = dictionary;
     connection = mock(InputConnection.class);
+    when(connection.setComposingText(any(CharSequence.class), anyInt())).thenReturn(true);
+    when(connection.getExtractedText(any(), anyInt())).thenAnswer(call -> {
+      android.view.inputmethod.ExtractedText pos = new android.view.inputmethod.ExtractedText();
+      pos.selectionStart = pos.selectionEnd = cursor;
+      return pos;
+    });
     when(connection.getTextBeforeCursor(anyInt(), anyInt())).thenAnswer(call -> {
       int length = call.getArgument(0);
       return editor.substring(Math.max(0, cursor - length), cursor);
@@ -319,5 +325,151 @@ public class SinhalaSuggestionEditingTest
         .subList(0, Suggestions.VISIBLE_COUNT);
     assertTrue(visible.contains(latin));
     assertTrue(visible.stream().anyMatch(word -> word != null && SinhalaText.isSinhalaWord(word)));
+  }
+
+  @Test public void undoRequiresUnchangedEditorAndCursor()
+  {
+    config.suggestions_add_space = true;
+    type("ABCDE ගෙ");
+    handler.suggestion_entered("ගෙදර");
+    moveCursor(5);
+    handler.handle_backspace();
+    verify(connection, times(2)).sendKeyEvent(any(android.view.KeyEvent.class));
+    assertEquals("ABCDE ගෙදර ", editor.toString()); // DEL is handled by the host.
+    assertNull(handler.last_replaced_word);
+  }
+
+  @Test public void silentMutationCannotUndoAnUnrelatedWord()
+  {
+    config.suggestions_add_space = true;
+    type("ගෙ");
+    handler.suggestion_entered("ගෙදර");
+    editor.replace(0, cursor, "ABCDE");
+    handler.handle_backspace();
+    assertEquals("ABCDE", editor.toString());
+    assertNull(handler.last_replaced_word);
+  }
+
+  @Test public void failedCandidateRestoresOnlyTheOriginalText()
+  {
+    type("ගෙ");
+    config.suggestions_add_space = true;
+    doReturn(false).when(connection).commitText("ගෙදර ", 1);
+    handler.suggestion_entered("ගෙදර");
+    assertEquals("ගෙ", editor.toString());
+    assertNull(handler.last_replaced_word);
+    assertNull(handler._last_committed_sinhala);
+  }
+
+  @Test public void middleReplacementHandlesCanonicalAndJoinedForms()
+  {
+    for (String signs : new String[]{"ො", "ෝ", "ේ", "ො", "ෝ", "ේ"})
+      for (int split = 0; split <= signs.length(); split++)
+      {
+        editor.setLength(0);
+        editor.append("ක").append(signs).append("!");
+        handler.started();
+        moveCursor(1 + split);
+        type("ි");
+        assertEquals("කි!", editor.toString());
+      }
+    for (String cluster : new String[]{"ක්‍ර", "ක්‌ක"})
+    {
+      editor.setLength(0);
+      editor.append(cluster);
+      moveCursor(1);
+      type("ි");
+      assertEquals(cluster, editor.toString());
+    }
+  }
+
+  @Test public void invalidWordsAreNeverLearned()
+  {
+    PersonalWords words = new PersonalWords(null);
+    for (String value : new String[]{"්්", "෧෨", "\u200D\u200D", "කිා", "ක\u200D"})
+    {
+      assertFalse(SinhalaLearner.isValidSinhalaWord(value));
+      assertFalse(words.learn(value));
+    }
+    assertTrue(words.learn("කො"));
+    assertTrue(words.contains("කො"));
+    assertTrue(words.learn("කො"));
+    assertEquals(1, words.matching("ක").size());
+    assertTrue(words.learn("ක්‍රමය"));
+  }
+
+  @Test public void selectionAndPriorSignAreReplacedTogether()
+  {
+    editor.append("කිX");
+    cursor = 2;
+    handler.selection_updated(0, 2, 3);
+    android.view.inputmethod.ExtractedText pos = new android.view.inputmethod.ExtractedText();
+    pos.selectionStart = 2;
+    pos.selectionEnd = 3;
+    doReturn(pos).when(connection).getExtractedText(any(), anyInt());
+    doReturn("").when(connection).getTextAfterCursor(anyInt(), anyInt());
+    when(connection.setSelection(1, 3)).thenReturn(true);
+    doAnswer(call -> {
+      editor.replace(1, 3, call.getArgument(0));
+      cursor = 2;
+      return true;
+    }).when(connection).commitText("ා", 1);
+    type("ා");
+    verify(connection).setSelection(1, 3);
+    verify(connection, never()).deleteSurroundingText(anyInt(), anyInt());
+    assertEquals("කා", editor.toString());
+  }
+
+  @Test public void movingToAnotherSentenceDoesNotLearnAcrossTheJump()
+  {
+    type("මම");
+    handler.handle_space_bar();
+    assertEquals("මම", handler._last_committed_sinhala);
+    moveCursor(0);
+    type("අපි");
+    handler.handle_space_bar();
+    assertFalse(handler._sinhala_learner.getLearnedPredictions("මම").contains("අපි"));
+  }
+
+  @Test public void incompleteContextDoesNotDestroyText()
+  {
+    type("කි");
+    doReturn(null).when(connection).getTextAfterCursor(anyInt(), anyInt());
+    type("ා");
+    assertEquals("කි", editor.toString());
+  }
+
+  @Test public void matchingTextElsewhereCannotTriggerUndoWithoutACallback()
+  {
+    config.suggestions_add_space = true;
+    type("ගෙදර ගෙ");
+    handler.suggestion_entered("ගෙදර");
+    cursor = 5;
+    handler.handle_backspace();
+    assertEquals("ගෙදර ගෙදර ", editor.toString());
+  }
+
+  @Test public void failedCommitWithHostMutationDoesNotRestoreOverNewText()
+  {
+    type("ගෙ");
+    doAnswer(call -> {
+      editor.append("X");
+      cursor++;
+      return false;
+    }).when(connection).commitText("ගෙදර", 1);
+    handler.suggestion_entered("ගෙදර", false);
+    assertEquals("X", editor.toString());
+    assertNull(handler.last_replaced_word);
+    assertFalse(handler.personalWords.contains("ගෙදර"));
+  }
+
+  @Test public void rejectedDeletionCannotLearnOrAppend()
+  {
+    type("ගෙ");
+    doReturn(false).when(connection).deleteSurroundingText(2, 0);
+    handler.suggestion_entered("ගෙදර", false);
+    assertEquals("ගෙ", editor.toString());
+    assertNull(handler.last_replaced_word);
+    assertFalse(handler.personalWords.contains("ගෙදර"));
   }
 }

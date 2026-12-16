@@ -42,6 +42,13 @@ public final class SinhalaTransliterator
     COMMON_PHRASES.put("nuwara eliya", "නුවරඑළිය");
     COMMON_PHRASES.put("point pedro", "පේදුරුතුඩුව");
 
+    COMMON_WORDS.put("niwaradhi", "නිවැරදි");
+    COMMON_WORDS.put("niwaradi", "නිවැරදි");
+    COMMON_WORDS.put("niwaeradi", "නිවැරදි");
+    COMMON_WORDS.put("nivaeradi", "නිවැරදි");
+    COMMON_WORDS.put("saakachchaawa", "සාකච්ඡාව");
+    COMMON_WORDS.put("sakachchawa", "සාකච්ඡාව");
+    COMMON_WORDS.put("saakachchaa", "සාකච්ඡා");
     COMMON_WORDS.put("amma", "අම්මා");
     COMMON_WORDS.put("ammaa", "අම්මා");
     COMMON_WORDS.put("thaththa", "තාත්තා");

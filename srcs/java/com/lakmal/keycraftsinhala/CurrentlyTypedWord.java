@@ -78,6 +78,11 @@ public final class CurrentlyTypedWord
     callback();
   }
 
+  boolean matchesSelection(int start, int end)
+  {
+    return !_has_selection && start == end && start == _cursor;
+  }
+
   public void selection_updated(int newSelStart, int newSelEnd)
   {
     boolean selected = newSelStart != newSelEnd;

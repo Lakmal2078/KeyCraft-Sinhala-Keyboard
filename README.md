@@ -39,7 +39,7 @@ Select the Sinhala layout in Settings for direct letter input. Shift selects vow
 
 Enter consonants before dependent vowels, including visually leading signs such as ෙ. For example ක followed by ෙ produces කෙ. A second vowel sign replaces the first. Type a virama followed by another consonant for ක්ක or ත්ත. The layout offers explicit joiner keys for joined forms. Backspace removes a final sign first, then unwinds the last consonant of a cluster and its connector. Clipboard paste inserts the original text.
 
-The candidate strip initially shows up to three words. Expand it to see more suggestions. When you move the cursor within Sinhala text or press Backspace, suggestions follow the complete Sinhala clusters before the cursor. For example, `niwaradhi` suggests නිවරදි, and `aayuboovan` suggests ආයුබෝවන්. Spellings can be ambiguous. The bundled Sinhala dictionary at `assets/dict/si.dict` is a compiled Cdict trie. Its generator combines Sinhala words with integer frequency weights. The next-word engine uses one- and two-word contexts and locally learned transitions.
+The candidate strip initially shows up to three words. Expand it to see more suggestions. When you move the cursor within Sinhala text or press Backspace, suggestions follow the complete Sinhala clusters before the cursor. For example, `niwaradhi` suggests නිවැරදි, and `aayuboovan` suggests ආයුබෝවන්. Spellings can be ambiguous. The bundled Sinhala dictionary at `assets/dict/si.dict` is a compiled Cdict trie. Its generator combines Sinhala words with integer frequency weights. The next-word engine uses one- and two-word contexts and locally learned transitions.
 
 **Personal Sinhala dictionary** in Settings lists saved words. Tap **Add word** to save one or tap an entry to remove it. The keyboard counts accepted Sinhala words and direct entries completed with Space, up to 256 words. The app stores these counts locally, outside Android backup. Sensitive fields skip learning. Swipe gestures and double-space punctuation have separate switches. Double-space punctuation is off by default.
 
@@ -122,7 +122,7 @@ build/outputs/apk/debug/KeyCraft-Sinhala-Keyboard-debug.apk
 
 ## Tests and limitations
 
-Run `./gradlew testDebugUnitTest` for JVM tests, `python3 scripts/run_sinhala_python_tests.py` for layout and dictionary generation tests, and `./gradlew connectedDebugAndroidTest` with an Android device for instrumentation tests. App-specific editing depends on the host exposing selection and surrounding text through Android’s input connection. Private fields and editors that omit surrounding text can limit contextual editing. Gesture-only alternatives require swipes to be enabled. Offline predictions depend on the bundled vocabulary and local history.
+Run `./gradlew testDebugUnitTest` for JVM tests, `python3 scripts/run_sinhala_python_tests.py` for layout and dictionary generation tests, and `./gradlew connectedDebugAndroidTest` with an Android device for instrumentation tests. App-specific editing depends on the host exposing selection and surrounding text through Android’s input connection. Private fields and editors that omit surrounding text can limit contextual editing. When swipes are off, hold a Sinhala letter and tap an alternate in the list. Hold අ for ආ, or hold ම after a virama for the zero width joiner. Offline predictions depend on the bundled vocabulary and local history.
 
 ## Install
 
@@ -135,6 +135,10 @@ KeyCraft requires Android 10 (API 29) or later.
 The exact Settings labels can vary by Android version and device manufacturer.
 
 ## Privacy and backups
+
+**Translate** opens Google Translate. If you select text, KeyCraft asks before putting it in the browser URL. The site and browser can see the selection and the URL may remain in browser history. Choose Cancel to keep the selection local. Sensitive fields disable Translate.
+
+**Translate** තෝරාගත් පෙළ Google Translate වෙත යැවීමට පෙර අවසර ඉල්ලයි. පෙළ බ්‍රවුසරයේ ලිපිනයට එකතු වන නිසා එය ඉතිහාසයේ රැඳිය හැකියි. යැවීම වැළැක්වීමට අවලංගු කරන්න.
 
 KeyCraft disables Android cloud backup and configures Android to exclude its app data from cloud backup and device-to-device transfer. This includes keyboard settings, learned words, downloaded dictionaries, and pinned clipboard entries. The in-memory clipboard history is not persisted.
 

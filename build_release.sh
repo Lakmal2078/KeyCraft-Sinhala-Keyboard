@@ -15,7 +15,15 @@ set -a
 source "${ENV_FILE}"
 set +a
 
-: "${RELEASE_KEYSTORE:?Missing RELEASE_KEYSTORE in .env}"
+if [[ -z "${RELEASE_KEYSTORE:-}" && -n "${RELEASE_KEYSTORE_BASE64:-}" ]]; then
+  umask 077
+  temp_key="$(mktemp /tmp/keycraft-signing.XXXXXXXX)"
+  trap 'rm -f -- "$temp_key"' EXIT
+  printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$temp_key"
+  RELEASE_KEYSTORE="$temp_key"
+fi
+unset RELEASE_KEYSTORE_BASE64
+: "${RELEASE_KEYSTORE:?Missing signing key}"
 : "${RELEASE_KEYSTORE_PASSWORD:?Missing RELEASE_KEYSTORE_PASSWORD in .env}"
 : "${RELEASE_KEY_ALIAS:?Missing RELEASE_KEY_ALIAS in .env}"
 : "${RELEASE_KEY_PASSWORD:?Missing RELEASE_KEY_PASSWORD in .env}"
@@ -33,4 +41,4 @@ fi
 
 export RELEASE_KEYSTORE="${KEYSTORE_PATH}"
 cd "${ROOT_DIR}"
-exec ./gradlew clean assembleRelease --no-daemon --max-workers=1
+./gradlew clean assembleRelease --no-configuration-cache --no-daemon --max-workers=1

@@ -1,7 +1,6 @@
 import buildlogic.InitDebugKeystore
 import buildlogic.ValidateReleaseSigning
 import java.io.FileOutputStream
-import java.util.Base64
 import java.util.Date
 import java.util.Locale
 
@@ -33,21 +32,8 @@ val releaseSigningRequested = listOf(
   System.getenv("RELEASE_KEY_ALIAS").orEmpty(),
   System.getenv("RELEASE_KEY_PASSWORD").orEmpty(),
 ).any(String::isNotBlank)
-val releaseKeystoreFile = run {
-  val configured = if (releaseKeystoreEnv.isBlank()) rootProject.file("release.keystore")
-    else rootProject.file(releaseKeystoreEnv)
-  if (!configured.isFile && releaseKeystoreBase64.isNotBlank()) {
-    try {
-      configured.parentFile?.mkdirs()
-      configured.writeBytes(Base64.getDecoder().decode(releaseKeystoreBase64))
-    }
-    catch (e: IllegalArgumentException) {
-      throw GradleException("RELEASE_KEYSTORE_BASE64 is not valid Base64.")
-    }
-  }
-  configured
-}
-
+// Signing material is prepared outside the checkout by build_release.sh or CI.
+val releaseKeystoreFile = rootProject.file(releaseKeystoreEnv.ifBlank { "release.keystore" })
 
 android {
   namespace = "com.lakmal.keycraftsinhala"
@@ -58,8 +44,8 @@ android {
     applicationId = "com.lakmal.keycraftsinhala"
     minSdk = 29
     targetSdk { version = release(36) }
-    versionCode = 12
-    versionName = "1.4.7"
+    versionCode = 13
+    versionName = "1.4.8"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
@@ -146,7 +132,7 @@ android {
 val validateReleaseSigning by tasks.registering(ValidateReleaseSigning::class) {
   keystoreFile.set(releaseKeystoreFile)
   keystoreReferenceProvided.set(
-    releaseKeystoreEnv.isNotBlank() || releaseKeystoreBase64.isNotBlank()
+    releaseKeystoreEnv.isNotBlank()
   )
 }
 
@@ -188,7 +174,10 @@ val genLayoutsList by tasks.registering(Exec::class) {
 
 val genSinhalaDict by tasks.registering(Exec::class) {
   inputs.file(projectDir.resolve("gen_sinhala_dict.py"))
-  inputs.file(projectDir.resolve("srcs/java/com/lakmal/keycraftsinhala/SinhalaTransliterator.java"))
+  inputs.files("srcs/dictionaries/si_LK.dic", "srcs/dictionaries/si_reviewed.tsv",
+      "srcs/dictionaries/si_existing_priorities.tsv", "srcs/dictionaries/si_legacy_keycraft.txt")
+  outputs.files("assets/dict/si_aliases.tsv",
+      "srcs/java/com/lakmal/keycraftsinhala/dict/SinhalaDictionaryDigest.java")
   outputs.file(projectDir.resolve("assets/dict/si.dict"))
   doFirst { println("\nGenerating Sinhala dictionary (assets/dict/si.dict)") }
   workingDir = projectDir
@@ -250,7 +239,7 @@ val copyLayoutDefinitions by tasks.registering(Copy::class) {
 }
 
 tasks.named("preBuild") {
-  dependsOn(initDebugKeystore, copyRawQwertyUS, copyLayoutDefinitions)
+  dependsOn(genSinhalaDict, initDebugKeystore, copyRawQwertyUS, copyLayoutDefinitions)
   // 'mustRunAfter' defines ordering between tasks (which is required by
   // Gradle) but doesn't create a dependency. These rules update files that
   // are checked in the repository that don't need to be updated during regular

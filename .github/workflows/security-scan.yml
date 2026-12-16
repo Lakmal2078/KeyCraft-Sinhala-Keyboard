@@ -52,7 +52,10 @@ jobs:
           sed -i '/android.aapt2FromMavenOverride/d' gradle.properties || true
 
       - name: Inspect Gradle dependencies
-        run: ./gradlew dependencies --configuration debugRuntimeClasspath
+        run: |
+          ./gradlew dependencies --configuration debugRuntimeClasspath
+          ./gradlew dependencies --configuration releaseRuntimeClasspath
+          ./gradlew --no-configuration-cache -I scripts/release-dependencies.init.gradle exportReleaseDependencies
 
       - name: Run Android Lint analysis
         run: ./gradlew lintDebug
@@ -69,7 +72,8 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: 'fs'
-          ignore-unfixed: true
+          ignore-unfixed: false
+          exit-code: '1'
           format: 'sarif'
           output: 'trivy-results.sarif'
           severity: 'CRITICAL,HIGH'
@@ -79,4 +83,3 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: 'trivy-results.sarif'
-        continue-on-error: true

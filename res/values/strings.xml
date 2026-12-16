@@ -494,7 +494,7 @@
   <string name="a11y_candidate_emoji_fmt">Emoji suggestion: %1$s</string>
   <string name="a11y_candidate_clipboard_fmt">Paste from clipboard: %1$s</string>
   <string name="translate_confirm_title">Open Google Translate?</string>
-  <string name="translate_confirm_message">Your selected text will be sent to Google Translate in your browser.</string>
+  <string name="translate_confirm_message">Your browser will send the selected text to translate.google.com in the URL. It may remain in browser history.</string>
   <string name="translate_confirm_action">Continue</string>
   <string name="text_edit_arrow_left_symbol" translatable="false">◀</string>
   <string name="text_edit_arrow_right_symbol" translatable="false">▶</string>
@@ -502,6 +502,7 @@
     <string name="personal_words">Personal Sinhala dictionary</string>
     <string name="literal_singlish">Keep Singlish until a suggestion is selected</string>
     <string name="double_space_period">Double-space inserts a period</string>
+    <string name="swipes_hint">When off, hold a Sinhala key to choose another character.</string>
     <string name="enable_swipes">Enable key swipes</string>
     <string name="remove_word">Remove word</string>
     <string name="add_word">Add word</string>

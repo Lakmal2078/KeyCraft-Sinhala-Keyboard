@@ -6,7 +6,6 @@ import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.inputmethodservice.InputMethodService;
-import android.os.Build.VERSION;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.InputMethodSubtype;
@@ -78,10 +77,7 @@ class VoiceImeSwitcher
 
   static void switch_input_method(InputMethodService ims, IME ime)
   {
-    if (VERSION.SDK_INT < 28)
-      ims.switchInputMethod(ime.get_id());
-    else
-      ims.switchInputMethod(ime.get_id(), ime.subtype);
+    ims.switchInputMethod(ime.get_id(), ime.subtype);
   }
 
   static IME get_ime_by_id(List<IME> imes, String id)
@@ -139,13 +135,9 @@ class VoiceImeSwitcher
     /** Localised display name. */
     String get_display_name(Context ctx)
     {
-      String subtype_name = "";
-      if (VERSION.SDK_INT >= 14)
-      {
-        subtype_name = subtype.getDisplayName(ctx, im.getPackageName(), null).toString();
-        if (!subtype_name.equals(""))
-          subtype_name = " - " + subtype_name;
-      }
+      String subtype_name = subtype.getDisplayName(ctx, im.getPackageName(), null).toString();
+      if (!subtype_name.isEmpty())
+        subtype_name = " - " + subtype_name;
       return im.loadLabel(ctx.getPackageManager()).toString() + subtype_name;
     }
   }

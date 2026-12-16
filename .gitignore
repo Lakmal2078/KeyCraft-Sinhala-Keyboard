@@ -24,3 +24,15 @@ Thumbs.db
 .env.*
 !.env.example
 .wrangler/
+
+**/.kotlin/
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+credentials*.json
+*.apk
+*.aab
+*.log

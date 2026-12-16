@@ -140,7 +140,7 @@ public final class SinhalaLearner
         Object val = entry.getValue();
         if (val instanceof String && isValidSinhalaWord((String) val) && _correctionsCache.size() < MAX_CORRECTIONS)
         {
-          _correctionsCache.put(raw, (String) val);
+          _correctionsCache.put(raw, SinhalaText.nfc((String) val));
         }
         continue;
       }
@@ -148,8 +148,8 @@ public final class SinhalaLearner
       int sep = key.indexOf('|');
       if (sep <= 0 || sep >= key.length() - 1)
         continue;
-      String prev = key.substring(0, sep);
-      String next = key.substring(sep + 1);
+      String prev = SinhalaText.nfc(key.substring(0, sep));
+      String next = SinhalaText.nfc(key.substring(sep + 1));
       if (!isValidSinhalaWord(prev) || !isValidSinhalaWord(next))
         continue;
       Object val = entry.getValue();
@@ -182,6 +182,8 @@ public final class SinhalaLearner
   {
     if (!isValidSinhalaWord(prevWord) || !isValidSinhalaWord(nextWord))
       return;
+    prevWord = SinhalaText.nfc(prevWord);
+    nextWord = SinhalaText.nfc(nextWord);
     if (prevWord.equals(nextWord))
       return;
 
@@ -236,7 +238,7 @@ public final class SinhalaLearner
     if (prevWord == null || prevWord.isEmpty())
       return results;
 
-    String clean = prevWord.trim();
+    String clean = SinhalaText.nfc(prevWord.trim());
     Map<String, Integer> nexts = _memoryCache.get(clean);
     if (nexts == null || nexts.isEmpty())
       return results;
@@ -263,6 +265,7 @@ public final class SinhalaLearner
     if (rawSinglish == null || chosenSinhala == null)
       return;
     String raw = rawSinglish.trim().toLowerCase(java.util.Locale.ROOT);
+    chosenSinhala = SinhalaText.nfc(chosenSinhala);
     if (!isValidSinglishKey(raw) || !isValidSinhalaWord(chosenSinhala))
       return;
     _correctionsCache.put(raw, chosenSinhala);
@@ -344,28 +347,8 @@ public final class SinhalaLearner
    */
   public static boolean isValidSinhalaWord(String word)
   {
-    if (word == null)
-      return false;
-    String trimmed = word.trim();
-    int len = trimmed.length();
-    if (len < 2 || len > MAX_WORD_LENGTH)
-      return false;
-
-    boolean hasSinhala = false;
-    for (int i = 0; i < len; i++)
-    {
-      char c = trimmed.charAt(i);
-      // Sinhala Unicode block: 0x0D80 to 0x0DFF, plus ZWJ (0x200D) / ZWNJ (0x200C)
-      if ((c >= '\u0D80' && c <= '\u0DFF') || c == '\u200D' || c == '\u200C')
-      {
-        hasSinhala = true;
-      }
-      else
-      {
-        // Contains ASCII digit, symbol, punctuation, or whitespace
-        return false;
-      }
-    }
-    return hasSinhala;
+    String normalized = SinhalaText.nfc(word);
+    return normalized.length() >= 2 && normalized.length() <= MAX_WORD_LENGTH
+        && SinhalaText.isSinhalaWord(normalized);
   }
 }
