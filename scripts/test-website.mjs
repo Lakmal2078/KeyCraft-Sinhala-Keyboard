@@ -40,7 +40,7 @@ test('hide incomplete totals and tolerate independent API failures', async () =>
   assert.equal((await stats([[]], null))['apk-total'].textContent, '0');
 });
 
-test('preserve mixed text and spacing on selection, copy and clear', async () => {
+function createDemo() {
   const html = read('index.html');
   const elements = {};
   const element = () => ({
@@ -60,13 +60,33 @@ test('preserve mixed text and spacing on selection, copy and clear', async () =>
   const navigator = {clipboard: {writeText(text) { copied = text; }}};
   const demo = html.slice(html.indexOf('const wordMap ='), html.indexOf('document.querySelectorAll("[data-example]")'));
   runInNewContext(demo, {document, navigator, state: {lang: 'en'}});
+  return {elements, getCopied: () => copied};
+}
+
+test('choose the last Latin word after a long paste and clear stale suggestions', () => {
+  const {elements} = createDemo();
+  const input = elements['singlish-input'];
+  const strip = elements['candidate-strip-sim'];
+  input.value = 'a'.repeat(10000) + ' AmMa! ඔබ 😊';
+  input.input();
+  assert.equal(strip.children[0].textContent, 'AmMa');
+  strip.children[0].click();
+  assert.ok(elements['sinhala-output'].textContent.endsWith(' AmMa! ඔබ 😊'));
+  input.value = 'ඔබ 😊 123';
+  input.input();
+  assert.equal(strip.children.length, 0);
+  assert.equal(elements['sinhala-output'].textContent, input.value);
+});
+
+test('preserve mixed text and spacing on selection, copy and clear', async () => {
+  const {elements, getCopied} = createDemo();
   const input = elements['singlish-input'];
   input.value = 'aayuboovan!\n  amma?  ඔබ';
   input.input();
   assert.equal(elements['sinhala-output'].textContent, 'ආයුබෝවන්!\n  අම්මා?  ඔබ');
   elements['candidate-strip-sim'].children[0].click();
   await elements['copy-result'].click();
-  assert.equal(copied, 'ආයුබෝවන්!\n  amma?  ඔබ');
+  assert.equal(getCopied(), 'ආයුබෝවන්!\n  amma?  ඔබ');
   elements['clear-input'].click();
   assert.equal(elements['sinhala-output'].textContent, '');
   assert.equal(elements['candidate-strip-sim'].children.length, 0);

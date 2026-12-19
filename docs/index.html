@@ -8,8 +8,8 @@
   <meta name="description" content="Download KeyCraft Sinhala Keyboard for Android 10+. Type Sinhala offline with improved word suggestions, Singlish input, and Backspace that refreshes suggestions.">
   <title>KeyCraft Sinhala Keyboard for Android</title>
   <link rel="canonical" href="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="icon" type="image/png" href="assets/logo-120.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <!-- Open Graph Tags -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="KeyCraft Sinhala Keyboard for Android" />
@@ -671,7 +671,7 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="./" aria-label="KeyCraft home">
-        <img src="assets/favicon.png" alt="" width="40" height="40" decoding="async">
+        <img src="assets/logo-120.png" alt="" width="40" height="40" decoding="async">
         <span>KeyCraft</span>
         <span class="brand-badge">Android</span>
       </a>
@@ -1596,10 +1596,14 @@
         copyStatus.textContent = "";
         copyResult.disabled = !val.trim();
         candSim.replaceChildren();
-        const match = /[A-Za-z]+(?=[^A-Za-z]*$)/.exec(val);
-        if (!match) return;
-
-        const raw = match[0];
+        // Scan backwards so a long earlier word is never retried at every offset.
+        const latinLetter = /[A-Za-z]/;
+        let end = val.length;
+        while (end > 0 && !latinLetter.test(val[end - 1])) end--;
+        if (!end) return;
+        let start = end;
+        while (start > 0 && latinLetter.test(val[start - 1])) start--;
+        const raw = val.slice(start, end);
         const primary = transliterateWord(raw);
         const choices = [raw, primary];
         if (primary.startsWith("ස")) choices.push("ෂ" + primary.slice(1));
@@ -1618,8 +1622,8 @@
               pill.setAttribute("aria-pressed", String(pill === button));
             }
             copyStatus.textContent = "";
-            sinhalaOutput.textContent = transliterateText(val.slice(0, match.index))
-              + label + val.slice(match.index + raw.length);
+            sinhalaOutput.textContent = transliterateText(val.slice(0, start))
+              + label + val.slice(end);
           });
           candSim.appendChild(button);
         }
