@@ -587,6 +587,11 @@
       padding: 7px 0; text-align: center; border-radius: 7px; font-size: .74rem; font-weight: 700;
       background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.09);
     }
+    .showcase-shot {
+      display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+      border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #091220;
+    }
     .gallery-controls { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
     .icon-button {
       width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong);
@@ -742,8 +747,8 @@
           <span class="si" lang="si">Android 10+ සඳහා නොමිලේ ලැබෙන, දැන්වීම් රහිත සිංහල Keyboard සහ Singlish typing app එක Download කරන්න. WhatsApp, Chrome Web Apps සහ AI chats ඇතුළු සෑම තැනකම offline සිංහල ටයිප් කරන්න — තේමා තේරීම් 32ක්, corner-swipe gestures සහ Termux coding layout සමඟ.</span>
         </p>
         <div class="actions release-actions">
-          <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest"><span class="en">Download APK now</span><span class="si" lang="si">දැන්ම APK Download කරන්න</span></a>
-          <a class="button tonal" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases"><span class="en">View release notes</span><span class="si" lang="si">Release Notes බලන්න</span></a>
+          <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk"><span class="en">Download APK now</span><span class="si" lang="si">දැන්ම APK Download කරන්න</span></a>
+          <a class="button tonal" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest"><span class="en">Release notes &amp; SHA-256</span><span class="si" lang="si">Release Notes සහ SHA-256</span></a>
         </div>
         <div class="release-meta" aria-live="polite">
           <span hidden><span class="en">Latest stable</span><span class="si" lang="si">නවතම ස්ථාවර අනුවාදය</span> <strong id="latest-tag"></strong></span>
@@ -789,7 +794,7 @@
           <li><strong><span class="en">Keep your Latin spelling in Singlish mode</span><span class="si" lang="si">Singlish වලදී මුල් Latin spelling එකත් රඳවාගන්න</span></strong><p><span class="en">Your original spelling stays visible alongside Sinhala candidates. Tap a candidate to apply it.</span><span class="si" lang="si">සිංහල යෝජනා සමඟ ඔබ ටයිප් කළ Latin spelling එකත් දිස් වෙයි. පරිවර්තනය යෙදීමට සිංහල යෝජනාවක් තෝරන්න.</span></p></li>
         </ul>
         <div class="actions release-actions">
-          <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases"><span class="en">All releases</span><span class="si" lang="si">දැන්ම KeyCraft කරන්න</span></a>
+          <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases"><span class="en">All releases</span><span class="si" lang="si">සියලුම නිකුතු බලන්න</span></a>
         </div>
       </div>
     </section>
@@ -837,7 +842,7 @@
               <h3 style="margin-top:14px"><span class="en">Download &amp; verify APK</span><span class="si" lang="si">APK එක Download සහ තහවුරු කරන්න</span></h3>
               <p><span class="en">Open Assets on the latest GitHub release and download the APK. Compare its SHA-256 with the digest for that exact file on GitHub. If they differ, do not install it.</span><span class="si" lang="si">නවතම GitHub නිකුතුවේ Assets යටතේ ඇති APK ගොනුව බාගන්න. එහි SHA-256 අගය GitHub හි එම ගොනුවට දක්වා ඇති අගය සමඟ සසඳන්න. අගයන් වෙනස් නම් ස්ථාපනය නොකරන්න.</span></p>
             </div>
-            <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest"><span class="en">Download APK</span><span class="si" lang="si">APK එක බාගන්න</span></a>
+            <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk"><span class="en">Download APK</span><span class="si" lang="si">APK එක බාගන්න</span></a>
           </article>
 
           <!-- Step 2 -->
@@ -1102,84 +1107,43 @@
       </div>
     </section>
 
-    <!-- Visual Feature Showcase Strip (Zero-broken-asset M3 cards) -->
+    <!-- Visual Feature Showcase Strip (Real Keyboard Screenshots) -->
     <section id="screenshots" aria-labelledby="screenshots-title">
       <div class="section-head">
         <span class="section-kicker"><span class="en">Visual Overview</span><span class="si" lang="si">Keyboard දසුන්</span></span>
         <h2 id="screenshots-title"><span class="en">Built for phones, foldables &amp; developers</span><span class="si" lang="si">සෑම තිරයකටම ගැළපෙන නිර්මාණය</span></h2>
-        <p><span class="en">Swipe or use the controls to inspect all six signature modes inside KeyCraft.</span><span class="si" lang="si">KeyCraft ඇතුළත ඇති ප්‍රධාන modes හය පහතින් බලන්න.</span></p>
+        <p><span class="en">Swipe or use the controls to inspect real screenshots of KeyCraft's layouts, themes and panes.</span><span class="si" lang="si">KeyCraft හි සැබෑ keyboard layouts, themes සහ panes පහතින් බලන්න.</span></p>
       </div>
       <div class="gallery-shell">
-        <div class="gallery" id="screenshot-gallery" tabindex="0" aria-label="KeyCraft capability showcase cards">
+        <div class="gallery" id="screenshot-gallery" tabindex="0" aria-label="KeyCraft screenshot gallery">
           <figure class="showcase-card">
-            <div class="mini-screen" style="background:linear-gradient(155deg,#101722,#253448)">
-              <div class="mini-bar"><span>Samahara</span><span class="mini-pill-accent">සමහර</span><span>ෂමහර</span></div>
-              <div class="mini-keys-grid">
-                <span class="mini-k">q¹</span><span class="mini-k">w²</span><span class="mini-k">e³</span><span class="mini-k">r⁴</span><span class="mini-k">t⁵</span><span class="mini-k">y⁶</span>
-                <span class="mini-k">a</span><span class="mini-k">s</span><span class="mini-k">d</span><span class="mini-k">f</span><span class="mini-k">g</span><span class="mini-k">h</span>
-              </div>
-              <div style="text-align:center;font-size:.76rem;color:#67D5FF;font-weight:700">Singlish · Tap a suggestion / යෝජනාවක් තෝරන්න</div>
-            </div>
-            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Singlish → Sinhala Phonetic Bar</span><span class="si" lang="si">සිංහල Phonetic සහ Suggestion තීරුව</span></figcaption>
+            <img class="showcase-shot" src="assets/keycraft-patterns.png" alt="KeyCraft v1.4.9 five patterned themes: Dumbara Weave, Honeycomb, School Notebook, Denim Stitch and Planet Orbit" width="1280" height="640" loading="lazy" decoding="async">
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">5 Patterned Themes in v1.4.9 (Dumbara Weave &amp; more)</span><span class="si" lang="si">v1.4.9 අලුත් Patterned Themes 5 (Dumbara Weave ඇතුළුව)</span></figcaption>
           </figure>
 
           <figure class="showcase-card">
-            <div class="mini-screen" style="background:linear-gradient(155deg,#2b151a,#4a121d)">
-              <div class="mini-bar"><span>🎨 Lanka Maroon</span><span style="color:#FFC107;font-weight:800">★ Sri Lanka</span></div>
-              <div class="mini-keys-grid">
-                <span class="mini-k" style="background:#5c1927;border-color:#922b3d">අ</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ආ</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ක</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ම</span><span class="mini-k" style="background:#5c1927;border-color:#922b3d">ර</span><span class="mini-k" style="background:#FFC107;color:#2a080e">↵</span>
-              </div>
-              <div style="text-align:center;font-size:.76rem;color:#FFD54F;font-weight:700">32 Theme Options</div>
-            </div>
-            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Vibrant &amp; Sri Lanka Heritage Themes</span><span class="si" lang="si">Vibrant සහ Sri Lanka Themes</span></figcaption>
+            <img class="showcase-shot" src="assets/gallery/keycraft-01.jpg" alt="Direct Sinhala keyboard layout in Lanka Maroon theme with top quick toolbar" width="1000" height="580" loading="lazy" decoding="async">
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Direct Sinhala Layout · Lanka Maroon Theme</span><span class="si" lang="si">සෘජු සිංහල Layout · Lanka Maroon Theme</span></figcaption>
           </figure>
 
           <figure class="showcase-card">
-            <div class="mini-screen" style="background:linear-gradient(155deg,#10162b,#1e2c54)">
-              <div class="mini-bar"><span style="font-family:var(--font-mono)">25*4+10</span><span class="mini-pill-accent">= 110</span></div>
-              <div class="mini-keys-grid">
-                <span class="mini-k">7</span><span class="mini-k">8</span><span class="mini-k">9</span><span class="mini-k">÷</span><span class="mini-k">(</span><span class="mini-k">)</span>
-                <span class="mini-k">4</span><span class="mini-k">5</span><span class="mini-k">6</span><span class="mini-k">×</span><span class="mini-k">+</span><span class="mini-k">-</span>
-              </div>
-              <div style="text-align:center;font-size:.76rem;color:#38BDF8;font-weight:700">Inline Quick Calculator</div>
-            </div>
-            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Instant Math in Candidate Bar</span><span class="si" lang="si">Candidate තීරුවේම Quick Calculator</span></figcaption>
+            <img class="showcase-shot" src="assets/gallery/keycraft-03.jpg" alt="Dark coding keyboard layout with Esc, Ctrl, corner-swipe brackets and cursor arrows" width="1000" height="580" loading="lazy" decoding="async">
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Singlish, Corner-Swipes &amp; Coding Keys</span><span class="si" lang="si">Singlish, Corner-Swipes සහ Coding Keys</span></figcaption>
           </figure>
 
           <figure class="showcase-card">
-            <div class="mini-screen" style="background:linear-gradient(155deg,#091418,#10242c)">
-              <div class="mini-bar" style="font-family:var(--font-mono)"><span>Esc</span><span>Ctrl</span><span>Alt</span><span>Tab</span><span>{ }</span></div>
-              <div class="mini-keys-grid">
-                <span class="mini-k">~</span><span class="mini-k">|</span><span class="mini-k">/</span><span class="mini-k">\</span><span class="mini-k">[</span><span class="mini-k">]</span>
-                <span class="mini-k">←</span><span class="mini-k">↓</span><span class="mini-k">↑</span><span class="mini-k">→</span><span class="mini-k">$_</span><span class="mini-k">↵</span>
-              </div>
-              <div style="text-align:center;font-size:.76rem;color:#69e0c0;font-weight:700">Zero-Gap Termux Coding Layout</div>
-            </div>
-            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Termux Developer Layout</span><span class="si" lang="si">Termux Coding Layout එක</span></figcaption>
+            <img class="showcase-shot" src="assets/gallery/keycraft-04.jpg" alt="Number pad and math symbols layout in KeyCraft" width="1000" height="580" loading="lazy" decoding="async">
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Number Pad &amp; Math Symbols Layout</span><span class="si" lang="si">අංක සහ ගණිත සංකේත Layout එක</span></figcaption>
           </figure>
 
           <figure class="showcase-card">
-            <div class="mini-screen" style="background:linear-gradient(155deg,#181321,#342044)">
-              <div class="mini-bar"><span>😀</span><span>❤</span><span>🙏</span><span>🎉</span><span>🇱🇰</span></div>
-              <div class="mini-keys-grid">
-                <span class="mini-k">😊</span><span class="mini-k">👍</span><span class="mini-k">🔥</span><span class="mini-k">✨</span><span class="mini-k">😂</span><span class="mini-k">🥳</span>
-              </div>
-              <div style="text-align:center;font-size:.76rem;color:#CBA6F7;font-weight:700">Emoji, Flags &amp; Opt-In Clipboard</div>
-            </div>
-            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Emoji &amp; Clipboard History Pane</span><span class="si" lang="si">Emoji සහ Clipboard History පැනලය</span></figcaption>
+            <img class="showcase-shot" src="assets/gallery/keycraft-05.jpg" alt="Built-in Emoji and World Flags picker pane in KeyCraft" width="1000" height="580" loading="lazy" decoding="async">
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Emoji, Flags &amp; Opt-In Clipboard Pane</span><span class="si" lang="si">Emoji, කොඩි සහ Clipboard පැනලය</span></figcaption>
           </figure>
 
           <figure class="showcase-card">
-            <div class="mini-screen" style="background:linear-gradient(155deg,#0d1b2a,#1b3a4b)">
-              <div class="mini-bar"><span>⊟ Split</span><span>📱 One-Hand</span><span>⧉ Float</span></div>
-              <div style="display:grid;grid-template-columns:1fr 22px 1fr;gap:6px">
-                <div class="mini-keys-grid" style="grid-template-columns:repeat(3,1fr)"><span class="mini-k">q</span><span class="mini-k">w</span><span class="mini-k">e</span><span class="mini-k">a</span><span class="mini-k">s</span><span class="mini-k">d</span></div>
-                <div></div>
-                <div class="mini-keys-grid" style="grid-template-columns:repeat(3,1fr)"><span class="mini-k">u</span><span class="mini-k">i</span><span class="mini-k">o</span><span class="mini-k">j</span><span class="mini-k">k</span><span class="mini-k">l</span></div>
-              </div>
-              <div style="text-align:center;font-size:.76rem;color:#9af2d9;font-weight:700">Foldable &amp; Tablet Ergonomics</div>
-            </div>
-            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Split, One-Hand &amp; Floating Modes</span><span class="si" lang="si">Split, One-Hand සහ Floating Modes</span></figcaption>
+            <img class="showcase-shot" src="assets/gallery/keycraft-06.jpg" alt="Light theme layout showing function keys, currency symbols and navigation pad" width="1000" height="580" loading="lazy" decoding="async">
+            <figcaption style="text-align:center;color:var(--muted);font-size:.9rem"><span class="en">Light Themes, Fn Keys &amp; Symbols</span><span class="si" lang="si">Light Themes, Fn Keys සහ සංකේත</span></figcaption>
           </figure>
         </div>
         <div class="gallery-controls">
@@ -1231,8 +1195,8 @@
         <h2 id="cta-title"><span class="en">Ready to switch to KeyCraft?</span><span class="si" lang="si">KeyCraft අත්හදා බලන්න සූදානම්ද?</span></h2>
         <p><span class="en">Get the signed release APK, explore the source code, or contribute themes and phonetic improvements on GitHub.</span><span class="si" lang="si">APK එක ලබාගන්න, Source Code පරීක්ෂා කරන්න, නැතිනම් GitHub හරහා ව්‍යාපෘතියට දායක වන්න.</span></p>
         <div class="actions release-actions">
-          <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest"><span class="en">Download APK now</span><span class="si" lang="si">දැන්ම APK Download කරන්න</span></a>
-          <a class="button tonal" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases"><span class="en">View release notes</span><span class="si" lang="si">Release Notes බලන්න</span></a>
+          <a class="button primary" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk"><span class="en">Download APK now</span><span class="si" lang="si">දැන්ම APK Download කරන්න</span></a>
+          <a class="button tonal" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest"><span class="en">Release notes &amp; SHA-256</span><span class="si" lang="si">Release Notes සහ SHA-256</span></a>
         </div>
         <a id="release-qr" class="release-qr" href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk">
           <img src="release-qr.png" alt="QR code to download KeyCraft Sinhala Keyboard APK" width="212" height="212" loading="lazy">
@@ -1280,8 +1244,8 @@
         body.dataset.lang = next;
         root.lang = next;
         document.title = next === "si"
-          ? "KeyCraft — Android සඳහා සිංහල Keyboard"
-          : "KeyCraft — Sinhala Keyboard for Android";
+          ? "KeyCraft: සිංහල Keyboard App සහ Singlish APK Download"
+          : "KeyCraft: Sinhala Keyboard App & Singlish APK Download";
         languageButtons.forEach(btn => {
           btn.setAttribute("aria-pressed", String(btn.dataset.langChoice === next));
         });
@@ -1298,8 +1262,10 @@
         btn.addEventListener("click", () => setLanguage(btn.dataset.langChoice))
       );
       try {
+        const paramLang = new URLSearchParams(window.location.search).get("lang");
         const savedLang = localStorage.getItem("keycraft-site-language");
-        if (savedLang === "si" || savedLang === "en") state.lang = savedLang;
+        if (paramLang === "si" || paramLang === "en") state.lang = paramLang;
+        else if (savedLang === "si" || savedLang === "en") state.lang = savedLang;
         const savedTheme = localStorage.getItem("keycraft-theme-id");
         if (savedTheme) state.themeId = savedTheme;
         const savedSync = localStorage.getItem("keycraft-sync-accent");
@@ -1558,7 +1524,7 @@
       ];
       const dependentVowels = [
         ["aae","ෑ"],["aau","ෞ"],["ae","ැ"],["aa","ා"],["ii","ී"],["ee","ේ"],
-        ["uu","ූ"],["oo","ඕ".replace("ඕ","ෝ")],["ai","ෛ"],["au","ෞ"],["ea","ේ"],["ei","ේ"],
+        ["uu","ූ"],["oo","ෝ"],["ai","ෛ"],["au","ෞ"],["ea","ේ"],["ei","ේ"],
         ["oe","ෝ"],["a",""],["i","ි"],["u","ු"],["e","ෙ"],["o","ො"]
       ];
 
