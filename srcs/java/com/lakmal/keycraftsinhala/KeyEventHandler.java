@@ -57,10 +57,16 @@ public final class KeyEventHandler
 
   public KeyEventHandler(Config conf, IReceiver recv, Suggestions sg)
   {
-    this(conf, recv, sg, null);
+    this(conf, recv, sg, null, null);
   }
 
   public KeyEventHandler(Config conf, IReceiver recv, Suggestions sg, Context context)
+  {
+    this(conf, recv, sg, context, null);
+  }
+
+  public KeyEventHandler(Config conf, IReceiver recv, Suggestions sg, Context context,
+      java.util.concurrent.Executor dictExecutor)
   {
     learningContext = context;
     _config = conf;
@@ -76,10 +82,15 @@ public final class KeyEventHandler
     if (_suggestions != null)
     {
       _suggestions.personalWords = personalWords;
-      if (context != null) _suggestions.loadSinhalaDictionary(context);
-    }
-    if (_suggestions != null)
+      if (context != null)
+      {
+        if (dictExecutor != null)
+          _suggestions.loadSinhalaDictionaryAsync(context, dictExecutor);
+        else
+          _suggestions.loadSinhalaDictionary(context);
+      }
       _suggestions.setSinhalaLearner(_sinhala_learner);
+    }
   }
 
   public void setSinhalaLearner(SinhalaLearner learner)
@@ -736,6 +747,7 @@ public final class KeyEventHandler
     if (!remaining.isEmpty() && remaining.startsWith(_edited_sinhala_prefix))
     {
       String withVirama = remaining + '්';
+      int minPreviewLen = Math.max(0, remaining.length() - 2);
       for (int length = _sinhala_buffer.length(); length > 0; length--)
       {
         String preview = composingPreview(_sinhala_buffer.substring(0, length));
@@ -745,6 +757,8 @@ public final class KeyEventHandler
           _hide_final_virama = preview.equals(withVirama);
           return;
         }
+        if (preview.length() < minPreviewLen)
+          break;
       }
     }
     _sinhala_buffer.setLength(0);
@@ -1466,11 +1480,29 @@ public final class KeyEventHandler
       clearUndo();
       if (conn != null && !_typedword.is_selection_not_empty() && !_config.editor_config.is_sensitive_input)
       {
-        CharSequence before = conn.getTextBeforeCursor(8, 0);
+        CharSequence before = null;
+        CharSequence after = null;
+        boolean hasAfter = false;
+        if (android.os.Build.VERSION.SDK_INT >= 31)
+        {
+          android.view.inputmethod.SurroundingText surrounding = conn.getSurroundingText(8, 8, 0);
+          if (surrounding != null && surrounding.getText() != null)
+          {
+            CharSequence full = surrounding.getText();
+            int selStart = Math.max(0, Math.min(surrounding.getSelectionStart(), full.length()));
+            int selEnd = Math.max(selStart, Math.min(surrounding.getSelectionEnd(), full.length()));
+            before = full.subSequence(0, selStart);
+            after = full.subSequence(selEnd, full.length());
+            hasAfter = true;
+          }
+        }
+        if (!hasAfter)
+          before = conn.getTextBeforeCursor(8, 0);
         int count = before == null ? 0 : SinhalaText.backspaceLength(before);
         if (count > 0)
         {
-          CharSequence after = conn.getTextAfterCursor(8, 0);
+          if (!hasAfter)
+            after = conn.getTextAfterCursor(8, 0);
           if (after == null) return;
           int forward = SinhalaText.backspaceFollowingLength(before, count, after);
           if (forward == 8) return;

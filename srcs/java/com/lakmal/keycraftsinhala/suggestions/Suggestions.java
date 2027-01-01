@@ -1,6 +1,7 @@
 package com.lakmal.keycraftsinhala.suggestions;
 
 import android.os.Build.VERSION;
+import android.os.Handler;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,6 +13,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicLong;
 import juloo.cdict.Cdict;
 import com.lakmal.keycraftsinhala.dict.Dictionaries;
 import com.lakmal.keycraftsinhala.Config;
@@ -34,8 +37,31 @@ public final class Suggestions
   Callback _callback;
   Config _config;
   boolean _enabled;
-  private Cdict sinhalaDictionary;
-  private Map<String, String> reviewedAliases = Collections.emptyMap();
+  private volatile Cdict sinhalaDictionary;
+  private volatile Map<String, String> reviewedAliases = Collections.emptyMap();
+  private Executor _asyncExecutor;
+  private Handler _mainHandler;
+  private final AtomicLong _querySeq = new AtomicLong(0);
+
+  public void setAsyncExecutor(Executor executor, Handler mainHandler)
+  {
+    _asyncExecutor = executor;
+    _mainHandler = mainHandler;
+  }
+
+  public void loadSinhalaDictionaryAsync(android.content.Context context, Executor executor)
+  {
+    if (context == null)
+      return;
+    final android.content.Context appCtx = context.getApplicationContext() != null
+        ? context.getApplicationContext() : context;
+    if (executor == null)
+    {
+      loadSinhalaDictionary(appCtx);
+      return;
+    }
+    executor.execute(() -> loadSinhalaDictionary(appCtx));
+  }
 
   public void loadSinhalaDictionary(android.content.Context context)
   {
@@ -104,12 +130,14 @@ public final class Suggestions
 
   public void resetContext()
   {
+    _querySeq.incrementAndGet();
     contextWords = java.util.Collections.emptyList();
     clear();
   }
 
   public void started()
   {
+    _querySeq.incrementAndGet();
     contextWords = java.util.Collections.emptyList();
     _enabled = _config.suggestions_enabled
       && !_config.editor_config.is_sensitive_input
@@ -145,6 +173,7 @@ public final class Suggestions
   {
     if (!_enabled || list == null || list.isEmpty())
       return;
+    _querySeq.incrementAndGet();
     clear();
     setContext(list);
     is_prediction = true;
@@ -157,6 +186,7 @@ public final class Suggestions
   {
     if (!_enabled)
       return;
+    final long seq = _querySeq.incrementAndGet();
     if (word == null || word.isEmpty())
     {
       clear();
@@ -165,6 +195,21 @@ public final class Suggestions
     }
     if (SinhalaText.isSinhalaWord(word))
     {
+      if (_asyncExecutor != null && _mainHandler != null)
+      {
+        final List<String> ctxSnapshot = new java.util.ArrayList<>(contextWords);
+        final Cdict dictSnapshot = getSinhalaDictionary();
+        final com.lakmal.keycraftsinhala.PersonalWords pwSnapshot = personalWords;
+        _asyncExecutor.execute(() -> {
+          if (_querySeq.get() != seq)
+            return;
+          QueryResult res = computeSinhalaQuery(word, dictSnapshot, pwSnapshot, ctxSnapshot);
+          if (_querySeq.get() != seq)
+            return;
+          _mainHandler.post(() -> applyAsyncResult(seq, res));
+        });
+        return;
+      }
       querySinhala(word);
       _callback.set_suggestions(this);
       return;
@@ -220,10 +265,161 @@ public final class Suggestions
     if (word.length() < 2 || _config.current_dictionary == null
         || word.indexOf('(') >= 0 || word.indexOf(')') >= 0
         || word.indexOf(',') >= 0)
+    {
       clear();
-    else
-      query_suggestions(word);
+      _callback.set_suggestions(this);
+      return;
+    }
+    if (_asyncExecutor != null && _mainHandler != null)
+    {
+      final Cdict dictSnapshot = _config.current_dictionary;
+      final Cdict emojiSnapshot = _config.emoji_dictionary;
+      _asyncExecutor.execute(() -> {
+        if (_querySeq.get() != seq)
+          return;
+        QueryResult res = computeDictionaryQuery(word, dictSnapshot, emojiSnapshot);
+        if (_querySeq.get() != seq)
+          return;
+        _mainHandler.post(() -> applyAsyncResult(seq, res));
+      });
+      return;
+    }
+    query_suggestions(word);
     _callback.set_suggestions(this);
+  }
+
+  private static final class QueryResult
+  {
+    final String[] items = new String[MAX_COUNT];
+    int count = 0;
+    String emoji = null;
+
+    void addUnique(String candidate)
+    {
+      if (candidate == null || candidate.isEmpty() || count >= MAX_COUNT)
+        return;
+      if (!containsSuggestion(items, count, candidate))
+        items[count++] = candidate;
+    }
+  }
+
+  private void applyAsyncResult(long seq, QueryResult res)
+  {
+    if (!_enabled || _querySeq.get() != seq)
+      return;
+    clear();
+    System.arraycopy(res.items, 0, suggestions, 0, res.count);
+    count = res.count;
+    emoji_suggestion = res.emoji;
+    _callback.set_suggestions(this);
+  }
+
+  private QueryResult computeSinhalaQuery(String word, Cdict dict,
+      com.lakmal.keycraftsinhala.PersonalWords pw, List<String> ctxWords)
+  {
+    QueryResult res = new QueryResult();
+    String prefix = normalized(word);
+    Cdict.Result match = dict == null ? null : dict.find(prefix);
+    List<String> personal = pw == null ? Collections.emptyList() : pw.matching(prefix);
+    if (match != null && match.found)
+      res.addUnique(dict.word(match.index));
+    if (!personal.isEmpty() && normalized(personal.get(0)).equals(prefix))
+      res.addUnique(prefix);
+
+    String variant = prefix.contains("්‍ර") || prefix.contains("්‍ය")
+        ? prefix.replace("්‍ර", "්ර").replace("්‍ය", "්ය")
+        : prefix.replace("්ර", "්‍ර").replace("්ය", "්‍ය");
+    Cdict.Result variantMatch = dict == null || variant.equals(prefix) ? null : dict.find(variant);
+    if (variantMatch != null && variantMatch.found && res.count == 0)
+      res.addUnique(dict.word(variantMatch.index));
+
+    addMatchingToResult(res, personal, prefix, res.count + 1);
+    addMatchingToResult(res, ctxWords, prefix, res.count + 1);
+    addRankedDirectCompletionsToResult(res, dict, match, prefix, MAX_COUNT);
+    if (res.count < VISIBLE_COUNT)
+      addRankedDirectCompletionsToResult(res, dict, variantMatch, variant, VISIBLE_COUNT);
+    addMatchingToResult(res, personal, prefix, MAX_COUNT);
+    addMatchingToResult(res, ctxWords, prefix, MAX_COUNT);
+    return res;
+  }
+
+  private static void addMatchingToResult(QueryResult res, List<String> candidates, String prefix, int limit)
+  {
+    for (String candidate : candidates)
+    {
+      if (res.count >= limit)
+        return;
+      String word = normalized(candidate);
+      if (word.startsWith(prefix))
+        res.addUnique(word);
+    }
+  }
+
+  private static void addRankedDirectCompletionsToResult(
+      QueryResult res, Cdict dict, Cdict.Result match, String prefix, int limit)
+  {
+    if (dict == null || match == null || res.count >= limit)
+      return;
+    int[] completions = dict.suffixes(match, limit - res.count, candidate -> {
+      if (!candidate.startsWith(prefix) || candidate.equals(prefix)
+          || containsSuggestion(res.items, res.count, candidate))
+        return -1;
+      int letters = 0;
+      for (int i = prefix.length(); i < candidate.length(); i++)
+        if (Character.isLetter(candidate.charAt(i))) letters++;
+      return letters;
+    });
+    for (int index : completions)
+      res.addUnique(dict.word(index));
+  }
+
+  private QueryResult computeDictionaryQuery(String word, Cdict dict, Cdict emojiDict)
+  {
+    QueryResult res = new QueryResult();
+    if (dict == null)
+      return res;
+    boolean first_char_upper = Character.isUpperCase(word.charAt(0));
+    String substituted = apply_substitutions(word);
+    Cdict.Result r = dict.find(substituted);
+    if (r.found)
+      res.addUnique(dict.word(r.index));
+    int[] suffixes = dict.suffixes(r, MAX_COUNT * 2);
+    int[] dist = substituted.length() < 3 ? NO_RESULTS : dict.distance(substituted, 1, MAX_COUNT * 2);
+    int limit = Math.max(suffixes.length, dist.length);
+    for (int j = 0; j < limit && res.count < MAX_COUNT; j++)
+    {
+      if (suffixes.length > j)
+        res.addUnique(dict.word(suffixes[j]));
+      if (dist.length > j)
+        res.addUnique(dict.word(dist[j]));
+    }
+    if (first_char_upper && res.count > 0)
+    {
+      capitalize_results(res.items, res.count);
+      int uniqueCount = 0;
+      for (int i = 0; i < res.count; i++)
+      {
+        String s = res.items[i];
+        if (s != null && !containsSuggestion(res.items, uniqueCount, s))
+          res.items[uniqueCount++] = s;
+      }
+      for (int i = uniqueCount; i < res.count; i++)
+        res.items[i] = null;
+      res.count = uniqueCount;
+    }
+    if (emojiDict != null && substituted.length() >= 3)
+    {
+      Cdict.Result er = emojiDict.find(substituted);
+      if (er.found)
+        res.emoji = emojiDict.word(er.index);
+      else
+      {
+        int[] s = emojiDict.suffixes(er, 1);
+        if (s.length > 0)
+          res.emoji = emojiDict.word(s[0]);
+      }
+    }
+    return res;
   }
 
   private Cdict getSinhalaDictionary()
@@ -343,6 +539,8 @@ public final class Suggestions
 
   private static String normalized(String word)
   {
+    if (word == null || word.isEmpty() || Normalizer.isNormalized(word, Normalizer.Form.NFC))
+      return word;
     return Normalizer.normalize(word, Normalizer.Form.NFC);
   }
 

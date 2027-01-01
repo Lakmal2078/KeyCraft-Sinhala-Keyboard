@@ -1,16 +1,27 @@
 package com.lakmal.keycraftsinhala;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
+import android.util.LruCache;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /** One renderer per keyboard or gallery card. All dimensions are local to a key.
  * Only the frame is painted here. Labels, hit testing and layout stay unchanged. */
 final class PatternKeyArt
 {
+  private static final int MAX_CACHED_FRAMES = 16;
+  private static final int MAX_CACHE_WIDTH = 1024;
+  private static final int MAX_CACHE_HEIGHT = 512;
+  private static final Set<PatternKeyArt> INSTANCES =
+      Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+
   enum Design { WEAVE, HONEY, PAPER, DENIM, ORBIT }
 
   static Design design(int style)
@@ -23,18 +34,34 @@ final class PatternKeyArt
     return null;
   }
 
+  static void clearAllCaches()
+  {
+    synchronized (INSTANCES)
+    {
+      for (PatternKeyArt art : INSTANCES)
+        if (art != null) art.clearCache();
+    }
+  }
+
   private final Design design;
   private float density = -1f;
   private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Path frame = new Path();
   private final Path trim = new Path();
   private final RectF rect = new RectF();
+  private final LruCache<String, Bitmap> frameCache = new LruCache<>(MAX_CACHED_FRAMES);
   private DashPathEffect thread;
 
   PatternKeyArt(Design design, float density)
   {
     this.design = design;
     updateDensity(density);
+    INSTANCES.add(this);
+  }
+
+  void clearCache()
+  {
+    frameCache.evictAll();
   }
 
   void updateDensity(float density)
@@ -42,6 +69,7 @@ final class PatternKeyArt
     if (density <= 0) density = 1f;
     if (this.density == density) return;
     this.density = density;
+    clearCache();
     thread = design == Design.DENIM
         ? new DashPathEffect(new float[]{2.5f * density, 1.8f * density}, 0) : null;
   }
@@ -56,6 +84,39 @@ final class PatternKeyArt
   }
 
   void draw(Canvas c, float x, float y, float w, float h, Paint fill, Paint border,
+      float radiusOverride)
+  {
+    float size = Math.min(w, h);
+    if (size <= 0) return;
+    int iw = (int) w;
+    int ih = (int) h;
+    if (iw == w && ih == h && iw > 0 && ih > 0 && iw <= MAX_CACHE_WIDTH && ih <= MAX_CACHE_HEIGHT)
+    {
+      int borderColor = border == null ? 0 : border.getColor();
+      int borderWidthBits = border == null ? 0 : Float.floatToIntBits(border.getStrokeWidth());
+      String key = iw + "x" + ih + ":" + fill.getColor() + ":" + fill.getAlpha()
+          + ":" + borderColor + ":" + borderWidthBits + ":" + Float.floatToIntBits(radiusOverride);
+      Bitmap cached = frameCache.get(key);
+      if (cached == null || cached.isRecycled())
+      {
+        Bitmap bmp = Bitmap.createBitmap(iw, ih, Bitmap.Config.ARGB_8888);
+        if (bmp != null)
+        {
+          drawDirect(new Canvas(bmp), 0f, 0f, w, h, fill, border, radiusOverride);
+          frameCache.put(key, bmp);
+          cached = bmp;
+        }
+      }
+      if (cached != null && !cached.isRecycled())
+      {
+        c.drawBitmap(cached, x, y, null);
+        return;
+      }
+    }
+    drawDirect(c, x, y, w, h, fill, border, radiusOverride);
+  }
+
+  private void drawDirect(Canvas c, float x, float y, float w, float h, Paint fill, Paint border,
       float radiusOverride)
   {
     float size = Math.min(w, h);

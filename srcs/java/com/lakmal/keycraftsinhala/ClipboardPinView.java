@@ -13,13 +13,22 @@ import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONException;
 
 public final class ClipboardPinView extends NonScrollListView
 {
+  private static final ExecutorService STORE_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+    Thread t = new Thread(r, "KeyCraft-PinStore");
+    t.setDaemon(true);
+    return t;
+  });
+
   private List<String> _entries = new ArrayList<>();
   private final ClipboardPinEntriesAdapter _adapter;
   private final PinnedClipboardStore _store;
+  private int _loadGeneration = 0;
 
   public ClipboardPinView(Context ctx, AttributeSet attrs)
   {
@@ -33,16 +42,33 @@ public final class ClipboardPinView extends NonScrollListView
   protected void onAttachedToWindow()
   {
     super.onAttachedToWindow();
-    try
-    {
-      _entries = _store.load();
-    }
-    catch (GeneralSecurityException | IOException | JSONException | RuntimeException e)
-    {
-      _entries = new ArrayList<>();
-    }
-    _adapter.notifyDataSetChanged();
-    notifySiblingEmptyStates();
+    final int gen = ++_loadGeneration;
+    STORE_EXECUTOR.execute(() -> {
+      List<String> loaded;
+      try
+      {
+        loaded = _store.load();
+      }
+      catch (GeneralSecurityException | IOException | JSONException | RuntimeException e)
+      {
+        loaded = new ArrayList<>();
+      }
+      final List<String> result = loaded;
+      post(() -> {
+        if (gen != _loadGeneration || !isAttachedToWindow())
+          return;
+        _entries = result;
+        _adapter.notifyDataSetChanged();
+        notifySiblingEmptyStates();
+      });
+    });
+  }
+
+  @Override
+  protected void onDetachedFromWindow()
+  {
+    _loadGeneration++;
+    super.onDetachedFromWindow();
   }
 
   /** Pin a clipboard and report whether the change was saved. */

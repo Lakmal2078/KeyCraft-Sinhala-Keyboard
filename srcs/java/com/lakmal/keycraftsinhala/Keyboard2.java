@@ -146,12 +146,21 @@ public class Keyboard2 extends InputMethodService
         current_layout_unmodified());
   }
 
+  private java.util.concurrent.ExecutorService _bgExecutor;
+  private Boolean _lastTopBarSideBySide = null;
+  private int _lastTopBarHeight = -1;
+
   @Override
   public void onCreate()
   {
     super.onCreate();
     SharedPreferences prefs = DirectBootAwarePreferences.get_shared_preferences(this);
     _handler = new Handler(getMainLooper());
+    _bgExecutor = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+      Thread t = new Thread(r, "KeyCraft-IME-BG");
+      t.setDaemon(true);
+      return t;
+    });
     _foldStateTracker = new FoldStateTracker(this);
     _dictionaries = Dictionaries.instance(this);
     Config.initGlobalConfig(prefs, getResources(),
@@ -160,7 +169,8 @@ public class Keyboard2 extends InputMethodService
     _last_configuration = new Configuration(getResources().getConfiguration());
     Receiver recvr = this.new Receiver();
     _suggestions = new Suggestions(recvr, _config);
-    _keyeventhandler = new KeyEventHandler(_config, recvr, _suggestions, this);
+    _suggestions.setAsyncExecutor(_bgExecutor, _handler);
+    _keyeventhandler = new KeyEventHandler(_config, recvr, _suggestions, this, _bgExecutor);
     KeyValue.Stateful._handler = recvr;
     _config.handler = _keyeventhandler;
     prefs.registerOnSharedPreferenceChangeListener(this);
@@ -169,12 +179,34 @@ public class Keyboard2 extends InputMethodService
     create_keyboard_view();
     ClipboardHistoryService.on_startup(this, _keyeventhandler);
     _foldStateTracker.setChangedCallback(() -> { refresh_config_and_layout(); });
+    // Pre-warm emoji table off the UI thread so opening the emoji pane has zero stall.
+    final android.content.res.Resources res = getResources();
+    _bgExecutor.execute(() -> Emoji.init(res));
+  }
+
+  @Override
+  public void onTrimMemory(int level)
+  {
+    super.onTrimMemory(level);
+    if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
+        || level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+    {
+      ThumbnailLoader.clear();
+      PatternKeyArt.clearAllCaches();
+      if (_dictionaries != null && level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
+        _dictionaries.trimMemory();
+    }
   }
 
   @Override
   public void onDestroy() {
     super.onDestroy();
 
+    if (_bgExecutor != null)
+    {
+      _bgExecutor.shutdownNow();
+      _bgExecutor = null;
+    }
     _foldStateTracker.close();
     try
     {
@@ -897,22 +929,30 @@ public class Keyboard2 extends InputMethodService
 
     if (_top_strip_container != null && _quick_toolbar != null && _candidates_view != null)
     {
-      _top_strip_container.setVisibility(
-          (toolbar_visible || candidates_visible) ? View.VISIBLE : View.GONE);
+      int stripVis = (toolbar_visible || candidates_visible) ? View.VISIBLE : View.GONE;
+      if (_top_strip_container.getVisibility() != stripVis)
+        _top_strip_container.setVisibility(stripVis);
       boolean sideBySide = toolbar_visible && candidates_visible && can_side_by_side;
       int barHeight = Math.round(48f * getResources().getDisplayMetrics().density);
-      _top_strip_container.setOrientation(
-          sideBySide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+      if (_lastTopBarSideBySide == null
+          || _lastTopBarSideBySide.booleanValue() != sideBySide
+          || _lastTopBarHeight != barHeight)
+      {
+        _lastTopBarSideBySide = sideBySide;
+        _lastTopBarHeight = barHeight;
+        _top_strip_container.setOrientation(
+            sideBySide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
 
-      LinearLayout.LayoutParams tbLp = new LinearLayout.LayoutParams(
-          sideBySide ? 0 : ViewGroup.LayoutParams.MATCH_PARENT, barHeight);
-      tbLp.weight = sideBySide ? 1f : 0f;
-      _quick_toolbar.setLayoutParams(tbLp);
+        LinearLayout.LayoutParams tbLp = new LinearLayout.LayoutParams(
+            sideBySide ? 0 : ViewGroup.LayoutParams.MATCH_PARENT, barHeight);
+        tbLp.weight = sideBySide ? 1f : 0f;
+        _quick_toolbar.setLayoutParams(tbLp);
 
-      LinearLayout.LayoutParams cvLp = new LinearLayout.LayoutParams(
-          sideBySide ? 0 : ViewGroup.LayoutParams.MATCH_PARENT, barHeight);
-      cvLp.weight = sideBySide ? 1f : 0f;
-      _candidates_view.setLayoutParams(cvLp);
+        LinearLayout.LayoutParams cvLp = new LinearLayout.LayoutParams(
+            sideBySide ? 0 : ViewGroup.LayoutParams.MATCH_PARENT, barHeight);
+        cvLp.weight = sideBySide ? 1f : 0f;
+        _candidates_view.setLayoutParams(cvLp);
+      }
     }
   }
 
@@ -1196,9 +1236,17 @@ public class Keyboard2 extends InputMethodService
       _suggestions.clear_dismissed_clipboard();
   }
 
+  static boolean isTransientPreferenceKey(String key)
+  {
+    return "floating_offset_x".equals(key)
+        || "floating_offset_y".equals(key);
+  }
+
   @Override
   public void onSharedPreferenceChanged(SharedPreferences _prefs, String _key)
   {
+    if (isTransientPreferenceKey(_key))
+      return;
     refresh_config_and_layout();
   }
 

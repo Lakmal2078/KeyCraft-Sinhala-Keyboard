@@ -77,7 +77,9 @@ public class Emoji
     return Collections.unmodifiableMap(m);
   }
 
-  public static void init(Resources res)
+  private static volatile String[] _searchIndex = null;
+
+  public static synchronized void init(Resources res)
   {
     if (!_all.isEmpty())
       return;
@@ -109,6 +111,7 @@ public class Emoji
         }
         _groups.add(_all.subList(last, _all.size()));
       }
+      _searchIndex = null;
     }
     catch (IOException e) { Logs.exn("Emoji.init() failed", e); }
   }
@@ -138,13 +141,75 @@ public class Emoji
   {
     if (query == null || query.trim().isEmpty())
       return getAllEmojis();
+    String normalized = query.trim().toLowerCase(Locale.ROOT);
+    String[] tokens = normalized.split("\\s+");
+    String[] index = ensureSearchIndex();
     List<Emoji> matches = new ArrayList<>();
-    for (Emoji e : _all)
+    int size = Math.min(_all.size(), index.length);
+    for (int i = 0; i < size; i++)
     {
-      if (matchesEmoji(e.kv().getString(), query))
+      Emoji e = _all.get(i);
+      String emojiStr = e.kv().getString();
+      if ((emojiStr != null && emojiStr.contains(normalized)) || matchesHaystack(index[i], tokens))
         matches.add(e);
     }
     return matches;
+  }
+
+  private static String[] ensureSearchIndex()
+  {
+    String[] idx = _searchIndex;
+    if (idx != null && idx.length == _all.size())
+      return idx;
+    synchronized (Emoji.class)
+    {
+      idx = _searchIndex;
+      if (idx != null && idx.length == _all.size())
+        return idx;
+      int n = _all.size();
+      idx = new String[n];
+      for (int i = 0; i < n; i++)
+        idx[i] = buildSearchHaystack(_all.get(i).kv().getString());
+      _searchIndex = idx;
+      return idx;
+    }
+  }
+
+  private static String buildSearchHaystack(String emojiStr)
+  {
+    if (emojiStr == null || emojiStr.isEmpty())
+      return "";
+    StringBuilder searchable = new StringBuilder(64);
+    String synonym = KEYWORD_SYNONYMS.get(emojiStr);
+    if (synonym != null)
+      searchable.append(synonym).append(' ');
+    if (emojiStr.indexOf('\uFE0F') >= 0)
+    {
+      String stripped = emojiStr.replace("\uFE0F", "");
+      String strippedSynonym = KEYWORD_SYNONYMS.get(stripped);
+      if (strippedSynonym != null)
+        searchable.append(strippedSynonym).append(' ');
+    }
+    int i = 0;
+    while (i < emojiStr.length())
+    {
+      int cp = emojiStr.codePointAt(i);
+      i += Character.charCount(cp);
+      String name = Character.getName(cp);
+      if (name != null)
+        searchable.append(name.toLowerCase(Locale.ROOT)).append(' ');
+    }
+    return searchable.toString();
+  }
+
+  private static boolean matchesHaystack(String haystack, String[] tokens)
+  {
+    for (String token : tokens)
+    {
+      if (!token.isEmpty() && !haystack.contains(token))
+        return false;
+    }
+    return true;
   }
 
   static boolean matchesEmoji(String emojiStr, String query)
@@ -156,37 +221,6 @@ public class Emoji
       return true;
     if (emojiStr.contains(normalized))
       return true;
-
-    StringBuilder searchable = new StringBuilder();
-    String synonym = KEYWORD_SYNONYMS.get(emojiStr);
-    if (synonym != null)
-      searchable.append(synonym).append(' ');
-    // Also check base codepoint without variation selector U+FE0F
-    if (emojiStr.indexOf('\uFE0F') >= 0)
-    {
-      String stripped = emojiStr.replace("\uFE0F", "");
-      String strippedSynonym = KEYWORD_SYNONYMS.get(stripped);
-      if (strippedSynonym != null)
-        searchable.append(strippedSynonym).append(' ');
-    }
-
-    int i = 0;
-    while (i < emojiStr.length())
-    {
-      int cp = emojiStr.codePointAt(i);
-      i += Character.charCount(cp);
-      String name = Character.getName(cp);
-      if (name != null)
-        searchable.append(name.toLowerCase(Locale.ROOT)).append(' ');
-    }
-
-    String haystack = searchable.toString();
-    String[] tokens = normalized.split("\\s+");
-    for (String token : tokens)
-    {
-      if (!token.isEmpty() && !haystack.contains(token))
-        return false;
-    }
-    return true;
+    return matchesHaystack(buildSearchHaystack(emojiStr), normalized.split("\\s+"));
   }
 }
