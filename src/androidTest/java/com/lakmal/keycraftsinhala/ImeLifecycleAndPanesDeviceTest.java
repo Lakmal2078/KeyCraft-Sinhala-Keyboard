@@ -12,6 +12,9 @@ import android.widget.HorizontalScrollView;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import java.lang.reflect.Field;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -24,6 +27,43 @@ import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 public class ImeLifecycleAndPanesDeviceTest
 {
+  private Config previousConfig;
+
+  @Before
+  public void setUp()
+  {
+    InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+      previousConfig = Config.globalConfig();
+      Config config = new Config();
+      config.theme = R.style.Dark;
+      config.keyOpacity = 255;
+      config.keyboardOpacity = 255;
+      config.keyActivatedOpacity = 255;
+      config.labelBrightness = 255;
+      setGlobalConfig(config);
+    });
+  }
+
+  @After
+  public void tearDown()
+  {
+    InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+        setGlobalConfig(previousConfig));
+  }
+
+  private static void setGlobalConfig(Config config)
+  {
+    try
+    {
+      Field field = Config.class.getDeclaredField("_globalConfig");
+      field.setAccessible(true);
+      field.set(null, config);
+    }
+    catch (ReflectiveOperationException e)
+    {
+      throw new AssertionError(e);
+    }
+  }
   @Test
   public void keyboardToolbarAndPaneControlsMeetMinimumTouchTargets()
   {

@@ -121,9 +121,9 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
-          for xml_path in sorted(Path("build/outputs/androidTest-results/connected/debug").glob("*.xml")):
+          for xml_path in sorted(Path("build/outputs/androidTest-results").rglob("*.xml")):
               root = ET.parse(xml_path).getroot()
-              for tc in root.findall("testcase"):
+              for tc in root.findall(".//testcase"):
                   failure = tc.find("failure")
                   if failure is not None:
                       print(f"FAILED: {tc.attrib.get('classname')}.{tc.attrib.get('name')}")

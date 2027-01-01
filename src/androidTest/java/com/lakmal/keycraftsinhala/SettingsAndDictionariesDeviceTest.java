@@ -97,20 +97,20 @@ public class SettingsAndDictionariesDeviceTest
     final AlertDialog[] holder = new AlertDialog[1];
     try (ActivityScenario<SettingsActivity> scenario = ActivityScenario.launch(SettingsActivity.class))
     {
-      scenario.onActivity(activity -> {
-        holder[0] = ThemePicker.create(
-            new AlertDialog.Builder(activity), activity.getResources(), prefs);
-        holder[0].show();
-        assertTrue("ThemePicker dialog must show", holder[0].isShowing());
-      });
-      InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-    }
-    finally
-    {
-      if (holder[0] != null)
+      try
       {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-          if (holder[0].isShowing())
+        scenario.onActivity(activity -> {
+          holder[0] = ThemePicker.create(
+              new AlertDialog.Builder(activity), activity.getResources(), prefs);
+          holder[0].show();
+          assertTrue("ThemePicker dialog must show", holder[0].isShowing());
+        });
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+      }
+      finally
+      {
+        scenario.onActivity(activity -> {
+          if (holder[0] != null && holder[0].isShowing())
             holder[0].dismiss();
         });
       }
