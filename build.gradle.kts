@@ -44,8 +44,8 @@ android {
     applicationId = "com.lakmal.keycraftsinhala"
     minSdk = 29
     targetSdk { version = release(36) }
-    versionCode = 14
-    versionName = "1.4.9"
+    versionCode = 15
+    versionName = "1.4.10"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
