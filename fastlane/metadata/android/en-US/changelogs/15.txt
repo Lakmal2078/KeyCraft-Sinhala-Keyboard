@@ -1,8 +1,1 @@
-New languages: German
-
-New keyboard layouts: QWERTZ
-
-Added themes: White, Dark and OLED Black
-
-Added the Action key near the Enter key, required for some app.
-Improved some options and fixed a few bugs.
+Automatically hide the empty suggestions bar in Termux:X11 and terminal apps when no active suggestions are present, removing the blank gap between extra keys and the keyboard while keeping dynamic suggestions and Sinhala transliteration intact.

@@ -817,6 +817,23 @@ public class Keyboard2 extends InputMethodService
       && _config.editor_config.should_show_candidates_view;
   }
 
+  static boolean shouldCollapseEmptyCandidatesBar(EditorInfo info)
+  {
+    return info != null && CandidatesView.is_terminal_package(info.packageName);
+  }
+
+  static boolean shouldShowCandidatesBar(boolean canShowCandidates, boolean showToolbar,
+      boolean hasActiveSuggestions, boolean showToolbarOverride, boolean canSideBySide,
+      boolean collapseEmptyCandidates)
+  {
+    boolean hasActiveCandidates = canShowCandidates && hasActiveSuggestions;
+    if (canSideBySide)
+      return canShowCandidates && ((!showToolbar && !collapseEmptyCandidates) || hasActiveSuggestions);
+    if (showToolbar)
+      return hasActiveCandidates && !showToolbarOverride;
+    return collapseEmptyCandidates ? hasActiveCandidates : canShowCandidates;
+  }
+
   private void update_top_bar_visibility()
   {
     boolean can_show_candidates = should_show_candidates();
@@ -824,25 +841,19 @@ public class Keyboard2 extends InputMethodService
     boolean has_active_candidates = can_show_candidates && _has_active_suggestions;
     boolean can_side_by_side =
         _config.split_layout || _config.wide_screen || _config.orientation_landscape;
+    boolean collapse_empty_candidates =
+        shouldCollapseEmptyCandidatesBar(_config.editor_config.info);
 
+    boolean candidates_visible = shouldShowCandidatesBar(
+        can_show_candidates, show_toolbar, _has_active_suggestions,
+        _show_quick_toolbar_override, can_side_by_side, collapse_empty_candidates);
     boolean toolbar_visible;
-    boolean candidates_visible;
     if (can_side_by_side)
-    {
       toolbar_visible = show_toolbar;
-      candidates_visible = can_show_candidates && (!toolbar_visible || _has_active_suggestions);
-    }
     else if (show_toolbar)
-    {
-      boolean showing_suggestions = has_active_candidates && !_show_quick_toolbar_override;
-      candidates_visible = showing_suggestions;
-      toolbar_visible = !showing_suggestions;
-    }
+      toolbar_visible = !candidates_visible;
     else
-    {
       toolbar_visible = false;
-      candidates_visible = can_show_candidates;
-    }
 
     if (_quick_toolbar != null)
     {
@@ -876,6 +887,8 @@ public class Keyboard2 extends InputMethodService
 
     if (_top_strip_container != null && _quick_toolbar != null && _candidates_view != null)
     {
+      _top_strip_container.setVisibility(
+          (toolbar_visible || candidates_visible) ? View.VISIBLE : View.GONE);
       boolean sideBySide = toolbar_visible && candidates_visible && can_side_by_side;
       int barHeight = Math.round(48f * getResources().getDisplayMetrics().density);
       _top_strip_container.setOrientation(

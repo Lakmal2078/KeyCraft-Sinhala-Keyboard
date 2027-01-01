@@ -274,7 +274,7 @@ public class CandidatesView extends LinearLayout
     }
   }
 
-  private static boolean is_terminal_package(String pkg)
+  public static boolean is_terminal_package(String pkg)
   {
     if (pkg == null)
       return false;
