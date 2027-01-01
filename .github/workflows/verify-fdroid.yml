@@ -1,8 +1,20 @@
 name: F-Droid source build and full lint
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'docs/fdroiddata/**'
+      - 'scripts/check_fdroid.sh'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -12,14 +24,14 @@ jobs:
       matrix:
         check: [fdroid, lint]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: platform-tools platforms;android-36 build-tools;36.0.0
       - name: Build pinned F-Droid source
@@ -33,7 +45,7 @@ jobs:
         run: |
           sed -i '/baseline = file("lint-baseline.xml")/d' build.gradle.kts
           ./gradlew lintDebug
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && matrix.check == 'lint'
         with:
           name: full-lint

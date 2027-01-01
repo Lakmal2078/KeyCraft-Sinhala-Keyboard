@@ -425,6 +425,24 @@ public class Keyboard2View extends View
     return Math.max(0.85f, Math.min(1.35f, fontScale));
   }
 
+  /** Memoized computation of {@link Theme.Computed} when theme, layout, or dimensions change. */
+  private void ensureComputedTheme(float maxRowHeight)
+  {
+    int styleHash = computeTcStyleHash();
+    if (_tc == null || _cachedTcTheme != _theme || _cachedTcKeyboard != _keyboard
+        || Float.compare(_cachedTcKeyWidth, _keyWidth) != 0
+        || Float.compare(_cachedTcMaxRowHeight, maxRowHeight) != 0
+        || _cachedTcStyleHash != styleHash)
+    {
+      _tc = new Theme.Computed(_theme, _config, _keyWidth, _keyboard, maxRowHeight);
+      _cachedTcTheme = _theme;
+      _cachedTcKeyboard = _keyboard;
+      _cachedTcKeyWidth = _keyWidth;
+      _cachedTcMaxRowHeight = maxRowHeight;
+      _cachedTcStyleHash = styleHash;
+    }
+  }
+
   /** Limit row height to the space actually offered by the IME window. */
   static float resolveMaxRowHeight(int availableHeight, float verticalMargins,
       float keysHeight)
@@ -449,19 +467,7 @@ public class Keyboard2View extends View
         ? Float.POSITIVE_INFINITY
         : resolveMaxRowHeight(availableHeight, _config.marginTop + _marginBottom,
             _keyboard.keysHeight);
-    int styleHash = computeTcStyleHash();
-    if (_tc == null || _cachedTcTheme != _theme || _cachedTcKeyboard != _keyboard
-        || Float.compare(_cachedTcKeyWidth, _keyWidth) != 0
-        || Float.compare(_cachedTcMaxRowHeight, maxRowHeight) != 0
-        || _cachedTcStyleHash != styleHash)
-    {
-      _tc = new Theme.Computed(_theme, _config, _keyWidth, _keyboard, maxRowHeight);
-      _cachedTcTheme = _theme;
-      _cachedTcKeyboard = _keyboard;
-      _cachedTcKeyWidth = _keyWidth;
-      _cachedTcMaxRowHeight = maxRowHeight;
-      _cachedTcStyleHash = styleHash;
-    }
+    ensureComputedTheme(maxRowHeight);
     // Compute the size of labels based on the width or the height of keys. The
     // margin around keys is taken into account. Keys normal aspect ratio is
     // assumed to be 3/2 for a 10 columns layout. It's generally more, the

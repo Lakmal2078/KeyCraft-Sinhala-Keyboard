@@ -22,7 +22,7 @@ final class ThumbnailLoader
 {
   private static final int MAX_CACHE_ENTRIES = 24;
   static final int MAX_IMAGE_DIMENSION = 8192;
-  private static final LruCache<String, Bitmap> CACHE = new LruCache<>(MAX_CACHE_ENTRIES);
+  static final LruCache<String, Bitmap> CACHE = new LruCache<>(MAX_CACHE_ENTRIES);
   private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2, r -> {
     Thread t = new Thread(r, "KeyCraft-ThumbLoader");
     t.setDaemon(true);

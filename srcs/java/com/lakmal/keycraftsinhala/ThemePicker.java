@@ -634,6 +634,7 @@ final class ThemePicker
   }
 
   /** Lightweight single-View canvas preview replacing ~34 TextViews per theme card. */
+  @android.annotation.SuppressLint("ViewConstructor")
   static final class MiniKeyboardPreviewView extends View
   {
     private static final String[][] ROWS = {
