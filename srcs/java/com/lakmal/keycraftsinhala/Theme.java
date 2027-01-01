@@ -80,14 +80,27 @@ public class Theme
     s.recycle();
   }
 
-  /** Calculate high contrast text color (dark or light) for a given background color. */
+  /** Calculate WCAG 2.1 high-contrast text color (dark or light) for a given background color. */
   public static int getContrastColor(int color)
   {
-    int r = (color >> 16) & 0xFF;
-    int g = (color >> 8) & 0xFF;
-    int b = color & 0xFF;
-    double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
-    return lum > 0.55 ? 0xFF121212 : 0xFFFFFFFF;
+    double lum = relativeLuminance(color);
+    double contrastWhite = (1.0 + 0.05) / (lum + 0.05);
+    double contrastDark = (lum + 0.05) / (relativeLuminance(0xFF121212) + 0.05);
+    return contrastDark > contrastWhite ? 0xFF121212 : 0xFFFFFFFF;
+  }
+
+  static double relativeLuminance(int color)
+  {
+    double r = linearizeChannel((color >> 16) & 0xFF);
+    double g = linearizeChannel((color >> 8) & 0xFF);
+    double b = linearizeChannel(color & 0xFF);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  private static double linearizeChannel(int c)
+  {
+    double v = c / 255.0;
+    return v <= 0.04045 ? (v / 12.92) : Math.pow((v + 0.055) / 1.055, 2.4);
   }
 
   /** Compute a harmonious keycap color relative to custom background. */

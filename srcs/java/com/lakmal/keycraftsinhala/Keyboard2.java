@@ -557,11 +557,19 @@ public class Keyboard2 extends InputMethodService
     android.widget.Button selectToggle = pane.findViewById(R.id.text_edit_select_toggle);
     if (selectToggle != null)
     {
+      final int normalText = resolveThemeAttrColor(pane.getContext(), R.attr.colorLabel, 0xFFFFFFFF);
+      final int activeBg = resolveThemeAttrColor(pane.getContext(), R.attr.colorKeyActivated, 0xFF333333);
+      final int activeText = resolveThemeAttrColor(pane.getContext(), R.attr.colorLabelActivated,
+          Theme.getContrastColor(activeBg));
+      selectToggle.setSelected(_text_edit_select_active);
+      selectToggle.setTextColor(_text_edit_select_active ? activeText : normalText);
       selectToggle.setOnClickListener(v -> {
         _text_edit_select_active = !_text_edit_select_active;
+        selectToggle.setSelected(_text_edit_select_active);
         selectToggle.setBackgroundResource(_text_edit_select_active
             ? R.drawable.suggestions_pill_background
             : R.drawable.suggestions_item_background);
+        selectToggle.setTextColor(_text_edit_select_active ? activeText : normalText);
       });
     }
     View backBtn = pane.findViewById(R.id.text_edit_back);
@@ -582,6 +590,14 @@ public class Keyboard2 extends InputMethodService
     bindEditKey(pane, R.id.text_edit_redo, "redo", false);
     bindEditKey(pane, R.id.text_edit_backspace, "backspace", false);
     bindEditKey(pane, R.id.text_edit_del_word, "delete_word", false);
+  }
+
+  private static int resolveThemeAttrColor(Context ctx, int attr, int fallback)
+  {
+    android.util.TypedValue tv = new android.util.TypedValue();
+    if (ctx != null && ctx.getTheme() != null && ctx.getTheme().resolveAttribute(attr, tv, true))
+      return tv.data;
+    return fallback;
   }
 
   private void bindEditKey(ViewGroup pane, int viewId, final String keyName,
@@ -1391,7 +1407,16 @@ public class Keyboard2 extends InputMethodService
       refresh_current_dictionary();
       refresh_candidates_view();
       if (_keyboard_layout_view != null)
+      {
         _keyboard_layout_view.setKeyboard(current_layout());
+        try
+        {
+          _keyboard_layout_view.announceForAccessibility(getString(
+              _config.sinhala_transliteration
+                  ? R.string.a11y_language_sinhala : R.string.a11y_language_english));
+        }
+        catch (Exception _ignored) {}
+      }
     }
 
     public void on_change_dictionary(String dict_name)

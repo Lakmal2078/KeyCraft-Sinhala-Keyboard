@@ -55,18 +55,25 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-      <!-- Quick Action Toolbar -->
-      <LinearLayout android:id="@+id/quick_toolbar" style="@style/quick_toolbar">
-        <ImageButton android:id="@+id/toolbar_btn_suggestions" style="@style/quick_toolbar_button" android:src="@drawable/ic_arrow_up" android:contentDescription="@string/quick_toolbar_suggestions_desc" android:visibility="gone"/>
-        <ImageButton android:id="@+id/toolbar_btn_apps" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_grid" android:contentDescription="@string/quick_toolbar_apps_desc"/>
-        <ImageButton android:id="@+id/toolbar_btn_edit" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_edit" android:contentDescription="@string/quick_toolbar_edit_desc"/>
-        <ImageButton android:id="@+id/toolbar_btn_one_hand" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_one_hand" android:contentDescription="@string/quick_toolbar_one_hand_desc"/>
-        <ImageButton android:id="@+id/toolbar_btn_translate" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_translate" android:contentDescription="@string/quick_toolbar_translate_desc"/>
-        <ImageButton android:id="@+id/toolbar_btn_clipboard" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_clipboard" android:contentDescription="@string/quick_toolbar_clipboard_desc"/>
-        <ImageButton android:id="@+id/toolbar_btn_theme" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_palette" android:contentDescription="@string/quick_toolbar_theme_desc"/>
-        <ImageButton android:id="@+id/toolbar_btn_keyboard" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_keyboard" android:contentDescription="@string/quick_toolbar_keyboard_desc"/>
-        <ImageButton android:id="@+id/toolbar_btn_settings" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_settings" android:contentDescription="@string/quick_toolbar_settings_desc"/>
-      </LinearLayout>
+      <!-- Quick Action Toolbar (scrollable on narrow portrait screens so all buttons stay >= 48dp) -->
+      <HorizontalScrollView
+          android:id="@+id/quick_toolbar"
+          android:layout_width="match_parent"
+          android:layout_height="48dp"
+          android:fillViewport="true"
+          android:scrollbars="none">
+        <LinearLayout style="@style/quick_toolbar" android:layout_width="wrap_content" android:layout_height="match_parent">
+          <ImageButton android:id="@+id/toolbar_btn_suggestions" style="@style/quick_toolbar_button" android:src="@drawable/ic_arrow_up" android:contentDescription="@string/quick_toolbar_suggestions_desc" android:visibility="gone"/>
+          <ImageButton android:id="@+id/toolbar_btn_apps" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_grid" android:contentDescription="@string/quick_toolbar_apps_desc"/>
+          <ImageButton android:id="@+id/toolbar_btn_edit" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_edit" android:contentDescription="@string/quick_toolbar_edit_desc"/>
+          <ImageButton android:id="@+id/toolbar_btn_one_hand" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_one_hand" android:contentDescription="@string/quick_toolbar_one_hand_desc"/>
+          <ImageButton android:id="@+id/toolbar_btn_translate" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_translate" android:contentDescription="@string/quick_toolbar_translate_desc"/>
+          <ImageButton android:id="@+id/toolbar_btn_clipboard" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_clipboard" android:contentDescription="@string/quick_toolbar_clipboard_desc"/>
+          <ImageButton android:id="@+id/toolbar_btn_theme" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_palette" android:contentDescription="@string/quick_toolbar_theme_desc"/>
+          <ImageButton android:id="@+id/toolbar_btn_keyboard" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_keyboard" android:contentDescription="@string/quick_toolbar_keyboard_desc"/>
+          <ImageButton android:id="@+id/toolbar_btn_settings" style="@style/quick_toolbar_button" android:src="@drawable/ic_toolbar_settings" android:contentDescription="@string/quick_toolbar_settings_desc"/>
+        </LinearLayout>
+      </HorizontalScrollView>
 
       <!-- Candidates Bar -->
       <com.lakmal.keycraftsinhala.suggestions.CandidatesView android:id="@+id/candidates_view" style="@style/candidates_view">
