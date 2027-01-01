@@ -167,8 +167,13 @@ public class LauncherActivity extends Activity implements Handler.Callback
     }
   }
 
+  /** Optional test override for {@link #shouldRunAnimations()} when CI disables emulator animations. */
+  static Boolean _animationsEnabledOverride = null;
+
   static boolean shouldRunAnimations()
   {
+    if (_animationsEnabledOverride != null)
+      return _animationsEnabledOverride;
     try
     {
       return android.animation.ValueAnimator.areAnimatorsEnabled();

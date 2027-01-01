@@ -372,6 +372,7 @@ public class AuditRegressionDeviceTest
   @Test
   public void stoppedLauncherCancelsAnimationLoop()
   {
+    LauncherActivity._animationsEnabledOverride = Boolean.TRUE;
     try (ActivityScenario<LauncherActivity> scenario = ActivityScenario.launch(LauncherActivity.class))
     {
       scenario.moveToState(Lifecycle.State.CREATED);
@@ -381,6 +382,25 @@ public class AuditRegressionDeviceTest
       });
       scenario.moveToState(Lifecycle.State.STARTED);
       scenario.onActivity(activity -> assertTrue(activity._handler.hasMessages(0)));
+    }
+    finally
+    {
+      LauncherActivity._animationsEnabledOverride = null;
+    }
+  }
+
+  @Test
+  public void reducedMotionDisablesLauncherAnimationLoop()
+  {
+    LauncherActivity._animationsEnabledOverride = Boolean.FALSE;
+    try (ActivityScenario<LauncherActivity> scenario = ActivityScenario.launch(LauncherActivity.class))
+    {
+      scenario.moveToState(Lifecycle.State.STARTED);
+      scenario.onActivity(activity -> assertFalse(activity._handler.hasMessages(0)));
+    }
+    finally
+    {
+      LauncherActivity._animationsEnabledOverride = null;
     }
   }
 }
