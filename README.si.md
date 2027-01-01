@@ -13,6 +13,10 @@ Android 10 (API 29) සහ ඉන්පසු අනුවාද සඳහා �
 3. **සිංහල පිරිසැලැස්මේදී**: මුලින් ව්‍යඤ්ජනාක්ෂරය ඔබා ඉන්පසු පිල්ලම යොදන්න. උදාහරණයක් ලෙස **ක** ඔබා ඉන්පසු **ෙ** පිල්ලම යෙදූ විට **කෙ** ලැබේ. බැඳි අකුරු සඳහා හල් කිරිම (`්`) සමඟ ඊළඟ අකුර හෝ joiner යතුරු භාවිත කරන්න.
 4. **Singlish ක්‍රමයේදී**: ඉංග්‍රීසි පිරිසැලැස්මේ **සි / EN** යතුරෙන් Singlish සක්‍රිය කරන්න. `aayuboovan` ලියා **ආයුබෝවන්** යෝජනාව තෝරන්න. පෙරනිමි සැකසුමේදී (**Keep literal Singlish** සක්‍රිය විට) Space එබුවොත් ලියූ ඉංග්‍රීසි අකුරු එලෙසම පවතී; සජීවී පරිවර්තනය සඳහා එම විකල්පය සැකසුම්වලින් අක්‍රිය කළ හැකිය.
 
+| සිංහල යතුරුපුවරුව | Singlish යෝජනා | තේමා තේරීම | ශබ්දකෝෂ |
+| --- | --- | --- | --- |
+| ![සෘජු සිංහල යතුරුපුවරුව](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | ![Singlish යෝජනා යතුරුපුවරුව](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png) | ![තේමා තේරීමේ පුවරුව](fastlane/metadata/android/en-US/images/phoneScreenshots/5.png) | ![ශබ්දකෝෂ කළමනාකරණය](fastlane/metadata/android/en-US/images/phoneScreenshots/6.png) |
+
 ## ප්‍රධාන විශේෂාංග
 
 - **සිංහල සහ Singlish ටයිප් කිරීම**: සෘජු සිංහල පිරිසැලැස්ම, offline Singlish පරිවර්තනය (`assets/dict/si.dict` + සමාලෝචිත Singlish වචන මාලාව), ඊළඟ වචන අනාවැකි, සහ උපාංගයේ සුරැකෙන පෞද්ගලික සිංහල ශබ්දකෝෂය (වචන 256 දක්වා).

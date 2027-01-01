@@ -26,9 +26,9 @@
 3. Type `aayuboovan` and tap **ආයුබෝවන්**. With the default setting (**Keep literal Singlish** enabled), pressing Space preserves the Latin spelling so English words and abbreviations stay intact. Turn **Keep literal Singlish** off in Settings for live Sinhala preview and space-to-commit behavior.
 4. For direct Sinhala input, select the Sinhala layout in Settings. Type a consonant before its vowel sign, including visually leading signs: **ක** followed by **ෙ** produces **කෙ**.
 
-| Keyboard | Settings | Themes |
-| --- | --- | --- |
-| ![Keyboard screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![Settings screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | ![Themes screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png) |
+| Sinhala Keyboard | Singlish Suggestions | Themes | Dictionaries |
+| --- | --- | --- | --- |
+| ![Direct Sinhala keyboard screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | ![Singlish suggestions keyboard screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png) | ![Theme picker screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/5.png) | ![Dictionaries manager screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/6.png) |
 
 ## Key features
 
