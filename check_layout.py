@@ -34,7 +34,14 @@ def missing_some_of(keys, symbols, class_name=None):
             class_name, key_list_str(missing)))
 
 def missing_required(keys, symbols, msg):
-    missing = set(symbols).difference(keys)
+    missing = set(
+        s for s in symbols
+        if s not in keys
+        and not (
+            s.startswith("loc ")
+            and s.removeprefix("loc ") in keys
+        )
+    )
     if len(missing) > 0:
         warn("%s, missing: %s" % (msg, key_list_str(missing)))
 

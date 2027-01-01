@@ -104,6 +104,43 @@ public class LayoutLandscapeModifierTest
     assertEquals(kw.keysHeight, split.keysHeight, EPS);
   }
 
+  @Test
+  public void five_row_termux_geometry_splits_utility_row_and_duplicates_centered_spacebar()
+  {
+    List<KeyboardData.Row> rows = new ArrayList<KeyboardData.Row>();
+    // Row 0: 10 x 1.0u utility row (height 0.75)
+    rows.add(new KeyboardData.Row(row_of_widths(1, 1, 1, 1, 1, 1, 1, 1, 1, 1).keys, 0.75f, 0f));
+    // Row 1: 10 x 1.0u QWERTY row
+    rows.add(row_of_widths(1, 1, 1, 1, 1, 1, 1, 1, 1, 1));
+    // Row 2: 9-key scaled home row
+    rows.add(row_of_widths(1, 1, 1, 1, 1, 1, 1, 1, 1).updateWidth(10f));
+    // Row 3: Shift + 7 letters + Backspace
+    rows.add(row_of_widths(1.5f, 1, 1, 1, 1, 1, 1, 1, 1.5f));
+    // Row 4: Centered Spacebar (3.2u left, 3.6u space, 3.2u right)
+    rows.add(new KeyboardData.Row(row_of_widths(1.2f, 1.0f, 1.0f, 3.6f, 1.4f, 1.8f).keys, 0.95f, 0f));
+
+    KeyboardData kw = new KeyboardData(rows, 10f, null, "latin", "latin", "Termux Coding",
+        false, false, true);
+    KeyboardData split = LayoutLandscapeModifier.transform_to_landscape(kw);
+
+    assertEquals(5, split.rows.size());
+    assertEquals(15f, split.keysWidth, EPS);
+    assertEquals(4.70f, split.keysHeight, EPS);
+
+    // Top utility row (row_index 4 from bottom) gets no middle suggestion key and splits 5/5.
+    KeyboardData.Row utility = split.rows.get(0);
+    assertEquals(10, utility.keys.size());
+    assertEquals(LayoutLandscapeModifier.ADDED_WIDTH, utility.keys.get(5).shift, EPS);
+
+    // Bottom row duplicates centered 3.6u spacebar into two identical 2.3u keys flanking emoji.
+    KeyboardData.Row bottom = split.rows.get(4);
+    assertEquals(8, bottom.keys.size());
+    assertEquals(2.3f, bottom.keys.get(3).width, EPS);
+    assertEquals(KeyboardData.Key.Role.Suggestion, bottom.keys.get(4).role);
+    assertEquals(2.3f, bottom.keys.get(5).width, EPS);
+    assertEquals(15f, bottom.keysWidth, EPS);
+  }
+
   static KeyboardData.Key key(String name, float width)
   {
     KeyValue[] ks = new KeyValue[9];
