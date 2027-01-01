@@ -3,21 +3,28 @@ import buildlogic.ValidateReleaseSigning
 import java.io.FileOutputStream
 import java.util.Date
 import java.util.Locale
+import org.gradle.testing.jacoco.tasks.JacocoReport
 
 plugins {
   id("com.android.application") version "9.5.3"
+  jacoco
+}
+
+jacoco {
+  toolVersion = "0.8.12"
 }
 
 dependencies {
   // Following versions of androidx.window require sdk version 23
-  implementation("androidx.window:window-java:1.4.0")
-  implementation("androidx.core:core:1.17.0")
+  implementation("androidx.window:window-java:1.5.1")
+  implementation("androidx.core:core:1.18.0")
   implementation("androidx.customview:customview:1.2.0") // Virtual accessibility nodes for the custom keyboard
   testImplementation("junit:junit:4.13.2")
   testImplementation("org.mockito:mockito-core:5.25.0")
-  androidTestImplementation("androidx.test:core:1.6.1")
-  androidTestImplementation("androidx.test.ext:junit:1.2.1")
-  androidTestImplementation("androidx.test:runner:1.6.2")
+  androidTestImplementation("androidx.test:core:1.7.0")
+  androidTestImplementation("androidx.test.ext:junit:1.3.0")
+  androidTestImplementation("androidx.test:runner:1.7.0")
+  androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
 }
 
 
@@ -100,6 +107,7 @@ android {
       isMinifyEnabled = false
       isShrinkResources = false
       isDebuggable = true
+      enableUnitTestCoverage = true
       applicationIdSuffix = ".debug"
       resValue("string", "app_name", "@string/app_name_debug")
       resValue("bool", "debug_logs", "true")
@@ -306,6 +314,43 @@ val generateReleaseApkReport by tasks.registering {
 
 tasks.matching { it.name == "assembleRelease" }.configureEach {
   finalizedBy(generateReleaseApkReport)
+}
+
+val jacocoTestReport by tasks.registering(JacocoReport::class) {
+  group = "verification"
+  description = "Generates XML and HTML JaCoCo coverage reports for JVM debug unit tests."
+  dependsOn("testDebugUnitTest")
+
+  reports {
+    xml.required.set(true)
+    html.required.set(true)
+    csv.required.set(false)
+  }
+
+  val excludes = listOf(
+    "**/R.class",
+    "**/R$*.class",
+    "**/BuildConfig.*",
+    "**/Manifest*.*",
+    "**/*Test*.*",
+    "**/ComposeKeyData.*",
+    "**/SinhalaDictionaryDigest.*"
+  )
+
+  sourceDirectories.setFrom(files("srcs/java"))
+  classDirectories.setFrom(
+    fileTree(layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes")) {
+      exclude(excludes)
+    }
+  )
+  executionData.setFrom(
+    fileTree(layout.buildDirectory) {
+      include(
+        "jacoco/testDebugUnitTest.exec",
+        "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"
+      )
+    }
+  )
 }
 
 

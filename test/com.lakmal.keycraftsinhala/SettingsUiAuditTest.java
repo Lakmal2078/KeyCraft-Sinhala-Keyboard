@@ -1,29 +1,55 @@
 package com.lakmal.keycraftsinhala;
 
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.util.DisplayMetrics;
+import com.lakmal.keycraftsinhala.config.ThemeCatalog;
+import java.lang.reflect.Field;
+import java.util.EnumMap;
+import java.util.Map;
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.Mockito;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
 /**
  * Automated UI & Settings Audit Test Suite.
- * Verifies key shape calculations, border rendering logic, settings persistence,
- * sound and haptic toggles, Sinhala glyph non-clipping, and touch area hit detection.
+ * Verifies key shape calculations, border rendering logic, real Config preference loading,
+ * theme catalog coverage across all 32 curated themes, Sinhala glyph non-clipping,
+ * touch area hit detection, and height/font-scale clamping.
  */
 public class SettingsUiAuditTest
 {
   private SharedPreferences mockPrefs;
-  private SharedPreferences.Editor mockEditor;
+  private Resources mockResources;
 
   @Before
   public void setUp()
   {
     mockPrefs = mock(SharedPreferences.class);
-    mockEditor = mock(SharedPreferences.Editor.class, RETURNS_SELF);
-    when(mockPrefs.edit()).thenReturn(mockEditor);
+    when(mockPrefs.getBoolean(anyString(), anyBoolean()))
+        .thenAnswer(inv -> inv.getArgument(1));
+    when(mockPrefs.getInt(anyString(), anyInt()))
+        .thenAnswer(inv -> inv.getArgument(1));
+    when(mockPrefs.getFloat(anyString(), anyFloat()))
+        .thenAnswer(inv -> inv.getArgument(1));
+    when(mockPrefs.getString(anyString(), any()))
+        .thenAnswer(inv -> inv.getArgument(1));
+
+    mockResources = mock(Resources.class);
+    DisplayMetrics dm = new DisplayMetrics();
+    dm.widthPixels = 1080;
+    dm.heightPixels = 2400;
+    dm.density = 3.0f;
+    dm.xdpi = 420f;
+    dm.ydpi = 420f;
+    Configuration conf = new Configuration();
+    conf.orientation = Configuration.ORIENTATION_PORTRAIT;
+    conf.uiMode = Configuration.UI_MODE_NIGHT_NO;
+    when(mockResources.getDisplayMetrics()).thenReturn(dm);
+    when(mockResources.getConfiguration()).thenReturn(conf);
   }
 
   @Test
@@ -45,97 +71,99 @@ public class SettingsUiAuditTest
   }
 
   @Test
-  public void testSoundOnKeypressPreference()
+  public void soundOnKeypressAndSinhalaFlagsReflectSharedPreferencesInConfig() throws Exception
   {
+    Config config = new Config();
+    Field prefsField = Config.class.getDeclaredField("_prefs");
+    prefsField.setAccessible(true);
+    prefsField.set(config, mockPrefs);
+
     when(mockPrefs.getBoolean("sound_on_keypress", false)).thenReturn(true);
-    assertTrue(mockPrefs.getBoolean("sound_on_keypress", false));
+    when(mockPrefs.getBoolean("literal_singlish", true)).thenReturn(false);
+    when(mockPrefs.getBoolean("vibrate_custom", false)).thenReturn(true);
+    when(mockPrefs.getInt("vibrate_duration", 20)).thenReturn(35);
+    config.refresh(mockResources, false, null);
+
+    assertTrue("Config must load enabled sound_on_keypress", config.sound_on_keypress);
+    assertFalse("Config must respect disabled literal_singlish", config.literal_singlish);
+    assertTrue("Config must load enabled vibrate_custom", config.vibrate_custom);
+    assertEquals(35, config.vibrate_duration);
 
     when(mockPrefs.getBoolean("sound_on_keypress", false)).thenReturn(false);
-    assertFalse(mockPrefs.getBoolean("sound_on_keypress", false));
+    when(mockPrefs.getBoolean("literal_singlish", true)).thenReturn(true);
+    config.refresh(mockResources, false, null);
+
+    assertFalse("Config must turn off sound_on_keypress when pref is false", config.sound_on_keypress);
+    assertTrue("Config must restore literal_singlish when pref is true", config.literal_singlish);
   }
 
   @Test
   public void testKeyBorderRadiusPreservesKeyShapeWhenCustomRadiusZero()
   {
-    // When custom radius is 0 (default), computeKeyBorderRadius must return the shape's original radius
-    // rather than collapsing to 0.
     float shapeRadius = 12.0f;
     float keyWidth = 100.0f;
-    float keyHeight = 80.0f;
 
-    // Case 1: customBorderEnabled = true, but customRadius = 0 -> must retain shape radius ("rounded" = 0.16 * keyWidth)
     float roundedRadius = Theme.computeKeyBorderRadius("rounded", keyWidth, shapeRadius, true, 0.0f);
-    assertEquals("When customRadius is 0, rounded shape radius must be preserved", keyWidth * 0.16f, roundedRadius, 0.001f);
+    assertEquals("When customRadius is 0, rounded shape radius must be preserved",
+        keyWidth * 0.16f, roundedRadius, 0.001f);
 
-    // Case 2: customBorderEnabled = false -> must retain shape radius ("squircle" = 0.28 * keyWidth)
     float squircleRadius = Theme.computeKeyBorderRadius("squircle", keyWidth, shapeRadius, false, 0.2f);
-    assertEquals("When customBorder is disabled, shape radius must be preserved", keyWidth * 0.28f, squircleRadius, 0.001f);
+    assertEquals("When customBorder is disabled, shape radius must be preserved",
+        keyWidth * 0.28f, squircleRadius, 0.001f);
 
-    // Case 3: customBorderEnabled = true and customRadius > 0 -> scale with key width
     float customRadius = 0.25f;
-    float expected = customRadius * keyWidth;
     float scaledRadius = Theme.computeKeyBorderRadius("rounded", keyWidth, shapeRadius, true, customRadius);
-    assertEquals("When customRadius > 0, radius is calculated from keyWidth", expected, scaledRadius, 0.001f);
+    assertEquals("When customRadius > 0, radius is calculated from keyWidth",
+        customRadius * keyWidth, scaledRadius, 0.001f);
   }
 
   @Test
-  public void testThemeCategorizationCoversAllEighteenThemes()
+  public void testThemeCategorizationAndStyleResolutionCoversAllThirtyTwoThemes()
   {
     String[] themes = {
       "system", "dark", "light", "black", "oled_black", "white", "monet",
       "graphite_pro", "gruvbox_dark", "solarized_dark", "dracula", "nord",
       "tokyo_night", "catppuccin_mocha", "catppuccin_latte", "sinhala_sand",
-      "lanka_maroon", "high_contrast"
+      "lanka_maroon", "high_contrast",
+      "cyberpunk_neon", "sunset_glow", "aurora_flow", "ocean_breeze",
+      "emerald_forest", "midnight_purple", "royal_gold", "rose_quartz", "citrus_pop",
+      "dumbara_weave", "honeycomb", "school_notebook", "denim_stitch", "planet_orbit"
     };
 
-    int systemCount = 0;
-    int lightCount = 0;
-    int darkCount = 0;
-    int highContrastCount = 0;
-    int sriLankaCount = 0;
-    int terminalCount = 0;
-
+    Map<ThemePicker.ThemeCategory, Integer> counts =
+        new EnumMap<>(ThemePicker.ThemeCategory.class);
     for (String t : themes)
     {
       ThemePicker.ThemeCategory cat = ThemePicker.categoryOf(t);
-      assertNotNull("Theme " + t + " must belong to a defined category", cat);
-      switch (cat)
-      {
-        case SYSTEM: systemCount++; break;
-        case LIGHT: lightCount++; break;
-        case DARK: darkCount++; break;
-        case HIGH_CONTRAST: highContrastCount++; break;
-        case SRI_LANKA: sriLankaCount++; break;
-        case TERMINAL: terminalCount++; break;
-        default: fail("Unexpected category: " + cat);
-      }
+      assertNotNull("Theme " + t + " must belong to a defined ThemePicker category", cat);
+      assertNotNull("Theme " + t + " must belong to a defined ThemeCatalog category",
+          ThemeCatalog.categoryOf(t));
+      assertTrue("Theme " + t + " must resolve to a non-zero style resource",
+          ThemeCatalog.resolveStyleId(mockResources, t, mockPrefs) != 0);
+      counts.put(cat, counts.getOrDefault(cat, 0) + 1);
     }
 
-    assertEquals("SYSTEM count must be 2", 2, systemCount);
-    assertEquals("LIGHT count must be 3", 3, lightCount);
-    assertEquals("DARK count must be 4", 4, darkCount);
-    assertEquals("HIGH_CONTRAST count must be 1", 1, highContrastCount);
-    assertEquals("SRI_LANKA count must be 2", 2, sriLankaCount);
-    assertEquals("TERMINAL count must be 6", 6, terminalCount);
-    assertEquals("Total curated themes must be 18", 18, themes.length);
+    assertEquals("Total curated themes must be 32", 32, themes.length);
+    assertEquals(Integer.valueOf(2), counts.get(ThemePicker.ThemeCategory.SYSTEM));
+    assertEquals(Integer.valueOf(3), counts.get(ThemePicker.ThemeCategory.LIGHT));
+    assertEquals(Integer.valueOf(4), counts.get(ThemePicker.ThemeCategory.DARK));
+    assertEquals(Integer.valueOf(1), counts.get(ThemePicker.ThemeCategory.HIGH_CONTRAST));
+    assertEquals(Integer.valueOf(2), counts.get(ThemePicker.ThemeCategory.SRI_LANKA));
+    assertEquals(Integer.valueOf(6), counts.get(ThemePicker.ThemeCategory.TERMINAL));
+    assertEquals(Integer.valueOf(9), counts.get(ThemePicker.ThemeCategory.VIBRANT));
+    assertEquals(Integer.valueOf(5), counts.get(ThemePicker.ThemeCategory.PATTERNS));
   }
 
   @Test
   public void testSinhalaSublabelPreservesComplexUnicodeLigatures()
   {
-    // Sinhala ligatures with virama and ZWJ must NOT be truncated to 3 characters.
-    // e.g. "ක්‍ර" (ka + virama + ZWJ + ra) = 4 chars
-    // e.g. "ක්ෂ" (ka + virama + ZWJ + ssa) = 4 chars
-    // e.g. "ර්‍ය" (ra + virama + ZWJ + ya) = 4 chars
-    String complexKra = "\u0D9API\u0DCA\u200D\u0DBB"; // ka + virama + ZWJ + ra
-    String complexKsha = "\u0D9A\u0DCA\u200D\u0DC2"; // ka + virama + ZWJ + sha
+    String complexKra = "\u0D9A\u0DCA\u200D\u0DBB"; // ක්‍ර
+    String complexKsha = "\u0D9A\u0DCA\u200D\u0DC2"; // ක්ෂ
 
     assertTrue("Complex Sinhala ligature with ZWJ must be detected as complex script",
         Keyboard2View.isComplexScript(complexKra));
     assertTrue("Complex Sinhala ligature must be detected as complex script",
         Keyboard2View.isComplexScript(complexKsha));
-
-    // Regular ASCII should not be flagged as complex script
     assertFalse("Plain ASCII text should not be flagged as complex script",
         Keyboard2View.isComplexScript("ABC"));
   }
@@ -143,19 +171,43 @@ public class SettingsUiAuditTest
   @Test
   public void testTouchHitMarginTolerance()
   {
-    // Verifies that Keyboard2View touch margin tolerance is active (positive margin)
     assertTrue("Touch margin tolerance should be at least 4 pixels",
         Keyboard2View.TOUCH_MARGIN_TOLERANCE_PX >= 4.0f);
   }
 
   @Test
-  public void testKeyboardHeightAndPaddingScaling()
+  public void keyboardHeightAndRowScalingClampSafelyAcrossExtremes() throws Exception
   {
-    // Verify valid keyboard height scale bounds (typically 0.5f to 1.5f)
-    float minScale = 0.5f;
-    float maxScale = 1.5f;
-    float defaultScale = 1.0f;
+    Config config = new Config();
+    Field prefsField = Config.class.getDeclaredField("_prefs");
+    prefsField.setAccessible(true);
+    prefsField.set(config, mockPrefs);
 
-    assertTrue(defaultScale >= minScale && defaultScale <= maxScale);
+    // Extreme low (1%) clamps to 10%
+    when(mockPrefs.getInt("keyboard_height", 30)).thenReturn(1);
+    config.refresh(mockResources, false, null);
+    int minHeight = config.keyboard_rows_height_pixels;
+
+    // Default (30%) sits strictly between min and max
+    when(mockPrefs.getInt("keyboard_height", 30)).thenReturn(30);
+    config.refresh(mockResources, false, null);
+    int defaultHeight = config.keyboard_rows_height_pixels;
+
+    // Extreme high (200%) clamps to 65%
+    when(mockPrefs.getInt("keyboard_height", 30)).thenReturn(200);
+    config.refresh(mockResources, false, null);
+    int maxHeight = config.keyboard_rows_height_pixels;
+
+    assertTrue("Row height must remain positive at minimum clamp", minHeight > 0);
+    assertTrue("Default height must exceed minimum clamp", defaultHeight > minHeight);
+    assertTrue("Maximum clamp must exceed default height", maxHeight > defaultHeight);
+
+    // resolveMaxRowHeight bounds rows when IME window offers limited vertical room
+    assertEquals(Float.POSITIVE_INFINITY,
+        Keyboard2View.resolveMaxRowHeight(0, 10f, 4f), 0f);
+    assertEquals(95f,
+        Keyboard2View.resolveMaxRowHeight(400, 20f, 4f), 0.001f);
+    assertEquals(1f,
+        Keyboard2View.resolveMaxRowHeight(10, 50f, 4f), 0.001f);
   }
 }

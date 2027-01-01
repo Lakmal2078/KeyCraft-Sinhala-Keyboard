@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="?attr/colorKeyboard">
+    android:background="?attr/colorKeyboard"
+    tools:ignore="Overdraw">
 
   <!-- Header: Privacy note + Clear All button -->
   <LinearLayout
@@ -148,6 +150,5 @@
       android:id="@+id/clipboard_bottom_row"
       layout="@xml/clipboard_bottom_row"
       android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:background="?attr/colorKeyboard"/>
+      android:layout_height="wrap_content"/>
 </LinearLayout>
