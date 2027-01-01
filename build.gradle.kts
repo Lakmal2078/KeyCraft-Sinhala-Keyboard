@@ -53,6 +53,7 @@ android {
     named("main") {
       manifest.srcFile("AndroidManifest.xml")
       java.srcDirs("srcs/java")
+      resources.srcDirs("srcs/resources")
       res.srcDirs("res", "build/generated-resources")
       assets.srcDirs("assets")
     }

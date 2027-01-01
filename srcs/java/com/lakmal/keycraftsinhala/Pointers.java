@@ -313,7 +313,7 @@ public final class Pointers implements Handler.Callback
       if (ptr.gesture == null)
       { // Gesture starts
 
-        ptr.gesture = new Gesture(direction);
+        ptr.gesture = new Gesture(direction, _config.circle_sensitivity);
         KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
         if (new_value != null)
         { // Pointer is swiping into a side key.

@@ -5,7 +5,6 @@ import android.os.Build.VERSION;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.inputmethod.EditorInfo;
-import com.lakmal.keycraftsinhala.suggestions.CandidatesView;
 import com.lakmal.keycraftsinhala.suggestions.SuggestionPolicy;
 
 public final class EditorConfig
@@ -77,6 +76,12 @@ public final class EditorConfig
   }
 
   public void refresh(EditorInfo info, Resources res)
+  {
+    Config global = Config.globalConfig();
+    refresh(info, res, global == null || global.suggestions_enabled);
+  }
+
+  public void refresh(EditorInfo info, Resources res, boolean suggestionsEnabled)
   {
     if (info == null)
     {
@@ -164,7 +169,7 @@ public final class EditorConfig
     initial_sel_start = info.initialSelStart;
     initial_sel_end = info.initialSelEnd;
     /* Suggestions */
-    should_show_candidates_view = CandidatesView.should_show(info);
+    should_show_candidates_view = SuggestionPolicy.should_show_candidates(info, suggestionsEnabled);
   }
 
   String actionLabel_of_imeAction(int action, Resources res)

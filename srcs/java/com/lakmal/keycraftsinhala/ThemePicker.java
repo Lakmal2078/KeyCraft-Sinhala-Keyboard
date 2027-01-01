@@ -56,66 +56,20 @@ final class ThemePicker
 
   public static ThemeCategory categoryOf(String key)
   {
-    if (key == null) return null;
-    switch (key)
+    com.lakmal.keycraftsinhala.config.ThemeCatalog.Category cat =
+        com.lakmal.keycraftsinhala.config.ThemeCatalog.categoryOf(key);
+    if (cat == null) return null;
+    switch (cat)
     {
-      case "dumbara_weave":
-      case "honeycomb":
-      case "school_notebook":
-      case "denim_stitch":
-      case "planet_orbit":
-        return ThemeCategory.PATTERNS;
-      case "system":
-      case "monet":
-        return ThemeCategory.SYSTEM;
-      case "light":
-      case "white":
-      case "gruvbox_light":
-      case "catppuccin_latte":
-        return ThemeCategory.LIGHT;
-      case "dark":
-      case "black":
-      case "oled_black":
-      case "graphite_pro":
-        return ThemeCategory.DARK;
-      case "high_contrast":
-      case "high_contrast_yellow":
-        return ThemeCategory.HIGH_CONTRAST;
-      case "sinhala_sand":
-      case "lanka_maroon":
-      case "lanka_blue":
-      case "sinhala_heritage":
-        return ThemeCategory.SRI_LANKA;
-      case "gruvbox_dark":
-      case "solarized_dark":
-      case "dracula":
-      case "nord":
-      case "tokyo_night":
-      case "catppuccin_mocha":
-        return ThemeCategory.TERMINAL;
-      case "cyberpunk_neon":
-      case "sunset_glow":
-      case "aurora_flow":
-      case "ocean_breeze":
-      case "emerald_forest":
-      case "midnight_purple":
-      case "royal_gold":
-      case "rose_quartz":
-      case "citrus_pop":
-      case "midnight_ocean":
-      case "quiet_teal":
-      case "arctic_blue":
-      case "soft_lavender":
-      case "berry_noir":
-      case "mint_matcha":
-      case "copper_night":
-      case "cobalt":
-      case "rosepine":
-      case "desert":
-      case "jungle":
-        return ThemeCategory.VIBRANT;
-      default:
-        return null;
+      case PATTERNS: return ThemeCategory.PATTERNS;
+      case SYSTEM: return ThemeCategory.SYSTEM;
+      case LIGHT: return ThemeCategory.LIGHT;
+      case DARK: return ThemeCategory.DARK;
+      case HIGH_CONTRAST: return ThemeCategory.HIGH_CONTRAST;
+      case SRI_LANKA: return ThemeCategory.SRI_LANKA;
+      case TERMINAL: return ThemeCategory.TERMINAL;
+      case VIBRANT: return ThemeCategory.VIBRANT;
+      default: return null;
     }
   }
 

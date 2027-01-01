@@ -9,33 +9,28 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.net.URLConnection;
-import javax.net.ssl.HttpsURLConnection;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.zip.GZIPInputStream;
-import juloo.cdict.Cdict;
 import com.lakmal.keycraftsinhala.DeviceLocales;
-import com.lakmal.keycraftsinhala.Logs;
 import com.lakmal.keycraftsinhala.R;
 
+/** Pure UI widget displaying downloadable/installed dictionaries. */
 public class DictionaryListView extends LinearLayout
 {
   List<DictView> _dict_views;
   Dictionaries _dictionaries;
   Set<String> _pending = new HashSet<String>();
 
-  // Bound decompressed dictionary data so a bad or compromised download cannot exhaust app memory.
-  static final int MAX_DICTIONARY_BYTES = 64 * 1024 * 1024;
+  static final int MAX_DICTIONARY_BYTES = DictionaryDownloader.MAX_DICTIONARY_BYTES;
+  static final int MAX_COMPRESSED_DICTIONARY_BYTES = DictionaryDownloader.MAX_COMPRESSED_DICTIONARY_BYTES;
 
   public DictionaryListView(Context ctx, AttributeSet attrs)
   {
@@ -108,8 +103,7 @@ public class DictionaryListView extends LinearLayout
     return visible;
   }
 
-  /** Update the "installed" status of item views. Meaning whether the
-      "download" or "delete" button is shown. */
+  /** Update the "installed" status of item views. */
   void refresh()
   {
     Set<String> installed = _dictionaries.get_installed();
@@ -124,56 +118,59 @@ public class DictionaryListView extends LinearLayout
     NETWORK_ERROR
   }
 
-  void toggle_installed(String dict_name)
+  interface DictionaryBytesSupplier extends DictionaryDownloader.DictionaryBytesSupplier {}
+
+  private static DownloadStatus mapStatus(DictionaryDownloader.DownloadStatus status)
   {
-    run_dictionary_action(dict_name, new Runnable()
-        {
-          public void run()
-          {
-            if (_dictionaries.get_installed().contains(dict_name))
-              _dictionaries.uninstall(dict_name);
-            else
-            {
-              DownloadStatus status = install_dictionary_with_status(dict_name);
-              if (status == DownloadStatus.SUCCESS)
-                post_toast(R.string.dictionaries_download_success);
-              else if (status == DownloadStatus.UNVERIFIED)
-                post_toast(R.string.dictionaries_download_unverified);
-              else
-                post_toast(R.string.dictionaries_download_failed);
-            }
-          }
-        });
+    switch (status)
+    {
+      case SUCCESS: return DownloadStatus.SUCCESS;
+      case UNVERIFIED: return DownloadStatus.UNVERIFIED;
+      default: return DownloadStatus.NETWORK_ERROR;
+    }
   }
 
-  /** Run action [r] for dictionary [name] if no action is already running for
-      that dictionary. Calls [refresh] after the action completed. */
+  void toggle_installed(String dict_name)
+  {
+    final Context appCtx = getContext() != null && getContext().getApplicationContext() != null
+        ? getContext().getApplicationContext() : getContext();
+    run_dictionary_action(dict_name, () -> {
+      if (_dictionaries.get_installed().contains(dict_name))
+        _dictionaries.uninstall(dict_name);
+      else
+      {
+        DictionaryDownloader.DownloadStatus status =
+            DictionaryDownloader.installWithStatus(appCtx, _dictionaries, dict_name);
+        if (status == DictionaryDownloader.DownloadStatus.SUCCESS)
+          post_toast(R.string.dictionaries_download_success);
+        else if (status == DictionaryDownloader.DownloadStatus.UNVERIFIED)
+          post_toast(R.string.dictionaries_download_unverified);
+        else
+          post_toast(R.string.dictionaries_download_failed);
+      }
+    });
+  }
+
+  /** Run action [r] for dictionary [name] on the bounded downloader executor. */
   void run_dictionary_action(String name, Runnable r)
   {
     if (_pending.contains(name))
       return;
     _pending.add(name);
-    (new Thread()
-     {
-       public void run()
-       {
-         try
-         {
-           r.run();
-         }
-         finally
-         {
-           post(new Runnable()
-               {
-                 public void run()
-                 {
-                   _pending.remove(name);
-                   refresh();
-                 }
-               });
-         }
-       }
-     }).start();
+    DictionaryDownloader.executeAsync(() -> {
+      try
+      {
+        r.run();
+      }
+      finally
+      {
+        post(() -> {
+          _pending.remove(name);
+          if (isAttachedToWindow())
+            refresh();
+        });
+      }
+    });
     refresh();
   }
 
@@ -229,41 +226,10 @@ public class DictionaryListView extends LinearLayout
     }
   }
 
-  static final String DICT_REPO_URL =
-    "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard-dictionaries/refs/heads/main";
-  static final int MAX_COMPRESSED_DICTIONARY_BYTES = 32 * 1024 * 1024;
-
-  interface DictionaryBytesSupplier
+  // Compatibility delegators to DictionaryDownloader for existing package tests.
+  static URL url_of_dictionary(String dict_name) throws MalformedURLException
   {
-    byte[] fetch(String dict_name) throws IOException;
-  }
-
-  static URL url_of_dictionary(String dict_name)
-      throws MalformedURLException
-  {
-    String safeName = Dictionaries.validate_dict_name(dict_name);
-    int format_version = 1;
-    try
-    {
-      format_version = Cdict.format_version();
-    }
-    catch (Throwable t) {}
-    return new URL(DICT_REPO_URL + "/v" + format_version + "/" + safeName
-        + ".dict");
-  }
-
-  /** Returns [true] on success. Fails closed unless the dictionary SHA-256 matches a pinned digest. */
-  boolean install_dictionary_from_internet(String dict_name)
-  {
-    return install_dictionary_with_status(dict_name) == DownloadStatus.SUCCESS;
-  }
-
-  DownloadStatus install_dictionary_with_status(String dict_name)
-  {
-    return install_dictionary_with_status(
-        dict_name,
-        this::fetch_remote_dictionary,
-        this::read_bundled_asset_dictionary);
+    return DictionaryDownloader.urlOfDictionary(dict_name);
   }
 
   DownloadStatus install_dictionary_with_status(
@@ -271,176 +237,30 @@ public class DictionaryListView extends LinearLayout
       DictionaryBytesSupplier remoteFetcher,
       DictionaryBytesSupplier assetFetcher)
   {
-    String safeName;
-    try
-    {
-      safeName = Dictionaries.validate_dict_name(dict_name);
-    }
-    catch (IllegalArgumentException e)
-    {
-      Logs.exn("", e);
-      return DownloadStatus.UNVERIFIED;
-    }
-    String expectedSha256 = SupportedDictionaries.getPinnedSha256(safeName);
-    if (expectedSha256 == null || expectedSha256.isEmpty())
-    {
-      Logs.exn("", new SecurityException("No pinned SHA-256 digest configured for dictionary: " + safeName));
-      return DownloadStatus.UNVERIFIED;
-    }
-    try
-    {
-      byte[] data = remoteFetcher.fetch(safeName);
-      installVerified(safeName, data, expectedSha256);
-      return DownloadStatus.SUCCESS;
-    }
-    catch (SecurityException e)
-    {
-      // Fail closed on digest tampering, non-HTTPS transport, or security violations; never hide behind assets.
-      Logs.exn("", e);
-      return DownloadStatus.UNVERIFIED;
-    }
-    catch (IOException e)
-    {
-      // If remote download is unavailable due to network/IO error, check bundled offline assets.
-      try
-      {
-        byte[] data = assetFetcher.fetch(safeName);
-        installVerified(safeName, data, expectedSha256);
-        return DownloadStatus.SUCCESS;
-      }
-      catch (SecurityException se)
-      {
-        Logs.exn("", se);
-        return DownloadStatus.UNVERIFIED;
-      }
-      catch (Exception ignored) {}
-      Logs.exn("", e);
-      return DownloadStatus.NETWORK_ERROR;
-    }
-    catch (Exception e)
-    {
-      Logs.exn("", e);
-      return DownloadStatus.NETWORK_ERROR;
-    }
-  }
-
-  private byte[] fetch_remote_dictionary(String dict_name) throws IOException
-  {
-    // Remote files are compressed with gzip at rest. Do not use server side
-    // compression and force decompression with both compressed and decompressed caps.
-    URLConnection con = url_of_dictionary(dict_name).openConnection();
-    if (!(con instanceof HttpsURLConnection))
-      throw new SecurityException("Dictionary download requires HTTPS");
-    HttpsURLConnection https = (HttpsURLConnection)con;
-    try
-    {
-      https.setInstanceFollowRedirects(false);
-      https.setConnectTimeout(15000);
-      https.setReadTimeout(30000);
-      https.setRequestProperty("Accept-Encoding", "identity");
-      requireCompleteResponse(https.getResponseCode());
-      try (InputStream response = https.getInputStream();
-           InputStream bounded = new BoundedInputStream(response, MAX_COMPRESSED_DICTIONARY_BYTES);
-           InputStream stream = new GZIPInputStream(bounded)) {
-        return read_bounded(stream, MAX_DICTIONARY_BYTES);
-      }
-    }
-    finally
-    {
-      https.disconnect();
-    }
-  }
-
-  private byte[] read_bundled_asset_dictionary(String dict_name) throws IOException
-  {
-    try (InputStream inp = getContext().getAssets().open("dict/" + dict_name + ".dict")) {
-      return read_bounded(inp, MAX_DICTIONARY_BYTES);
-    }
+    return mapStatus(DictionaryDownloader.installWithStatus(
+        _dictionaries, dict_name, remoteFetcher, assetFetcher));
   }
 
   static void requireCompleteResponse(int status) throws IOException
   {
-    if (status != HttpsURLConnection.HTTP_OK)
-      throw new IOException("Unexpected dictionary response: " + status);
+    DictionaryDownloader.requireCompleteResponse(status);
   }
 
-  private void installVerified(String name, byte[] data, String digest) throws Exception
-  {
-    verifyDictionaryIntegrity(name, data, digest);
-    Cdict.of_bytes(data); // Validate structure before persisting either source.
-    _dictionaries.install(name, data);
-  }
-
-  /**
-   * Verifies [data] against a pinned lowercase/uppercase 64-character SHA-256 hex digest using a
-   * constant-time comparison. Throws [SecurityException] if the digest is missing, malformed, or
-   * does not match.
-   */
   static void verifyDictionaryIntegrity(String dictName, byte[] data, String expectedSha256Hex)
   {
-    if (data == null)
-      throw new SecurityException("Dictionary payload is null for: " + dictName);
-    if (expectedSha256Hex == null || expectedSha256Hex.trim().isEmpty())
-      throw new SecurityException("No trusted SHA-256 digest pinned for dictionary: " + dictName);
-    byte[] expectedBytes = decodeHexSha256(expectedSha256Hex.trim());
-    if (expectedBytes == null)
-      throw new SecurityException("Malformed pinned SHA-256 digest for dictionary: " + dictName);
-    try
-    {
-      java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-      byte[] actualBytes = md.digest(data);
-      if (!java.security.MessageDigest.isEqual(actualBytes, expectedBytes))
-        throw new SecurityException("SHA-256 checksum mismatch for dictionary: " + dictName);
-    }
-    catch (java.security.NoSuchAlgorithmException e)
-    {
-      throw new SecurityException("SHA-256 unavailable for dictionary verification", e);
-    }
+    DictionaryDownloader.verifyDictionaryIntegrity(dictName, data, expectedSha256Hex);
   }
 
-  private static byte[] decodeHexSha256(String hex)
-  {
-    if (hex == null || hex.length() != 64)
-      return null;
-    byte[] out = new byte[32];
-    for (int i = 0; i < 32; i++)
-    {
-      int hi = Character.digit(hex.charAt(i * 2), 16);
-      int lo = Character.digit(hex.charAt(i * 2 + 1), 16);
-      if (hi < 0 || lo < 0)
-        return null;
-      out[i] = (byte) ((hi << 4) | lo);
-    }
-    return out;
-  }
-
-  /** Read a dictionary with a caller-supplied hard byte limit. Does not close [input]. */
   static byte[] read_bounded(InputStream input, int maxBytes) throws IOException
   {
-    if (maxBytes < 0)
-      throw new IllegalArgumentException("maxBytes must not be negative");
-    ByteArrayOutputStream output = new ByteArrayOutputStream(Math.min(maxBytes, 8192));
-    byte[] buffer = new byte[8192];
-    int total = 0;
-    int read;
-    while ((read = input.read(buffer)) != -1)
-    {
-      if (read > maxBytes - total)
-        throw new IOException("Dictionary exceeds maximum size of " + maxBytes + " bytes");
-      output.write(buffer, 0, read);
-      total += read;
-    }
-    return output.toByteArray();
+    return DictionaryDownloader.readBounded(input, maxBytes);
   }
 
   void post_toast(int msg_id)
   {
-    post(new Runnable()
-        {
-          public void run()
-          {
-            Toast.makeText(getContext(), msg_id, Toast.LENGTH_SHORT).show();
-          }
-        });
+    post(() -> {
+      if (isAttachedToWindow())
+        Toast.makeText(getContext(), msg_id, Toast.LENGTH_SHORT).show();
+    });
   }
 }

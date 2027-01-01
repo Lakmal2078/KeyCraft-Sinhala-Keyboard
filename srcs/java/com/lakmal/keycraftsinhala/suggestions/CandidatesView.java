@@ -41,10 +41,6 @@ public class CandidatesView extends LinearLayout
       set to [GONE] when there are less than [NUM_CANDIDATES] suggestions. */
   TextView[] _item_views = new TextView[NUM_CANDIDATES];
 
-  /** Message when no dictionary is installed. Visible when no candidates are
-      shown. Might be [null]. */
-  View _status_no_dict = null;
-
   public CandidatesView(Context context, AttributeSet attrs)
   {
     super(context, attrs);
@@ -78,9 +74,6 @@ public class CandidatesView extends LinearLayout
     _extra_candidates.clear();
     for (int i = Suggestions.VISIBLE_COUNT; i < s_count; i++)
       _extra_candidates.add(s.suggestions[i]);
-    // Hide the status message when showing candidates.
-    if (s_count != 0 && _status_no_dict != null)
-      _status_no_dict.setVisibility(View.GONE);
     for (int i = 0; i < _item_views.length; i++)
     {
       TextView v = _item_views[i];
@@ -188,8 +181,6 @@ public class CandidatesView extends LinearLayout
   public void refresh_config(Config config)
   {
     clear_candidates();
-    if (_status_no_dict != null)
-      _status_no_dict.setVisibility(View.GONE);
     set_sizes(config);
     if (config.custom_colors_enabled)
     {
@@ -253,34 +244,13 @@ public class CandidatesView extends LinearLayout
   /** Whether the candidates view should be shown for a given editor. */
   public static boolean should_show(EditorInfo info)
   {
-    if (info == null)
-      return false;
-    if (SuggestionPolicy.is_sensitive_input(info.inputType, info.imeOptions))
-      return false;
     Config config = Config.globalConfig();
-    if (config != null && !config.suggestions_enabled)
-      return false;
-    switch (info.inputType & InputType.TYPE_MASK_CLASS)
-    {
-      case InputType.TYPE_CLASS_TEXT:
-        return true;
-      case InputType.TYPE_NULL:
-        return !is_terminal_package(info.packageName);
-      case InputType.TYPE_CLASS_NUMBER:
-        // Beware of TYPE_NUMBER_VARIATION_PASSWORD
-        return false;
-      default:
-        return false;
-    }
+    boolean enabled = (config == null) || config.suggestions_enabled;
+    return SuggestionPolicy.should_show_candidates(info, enabled);
   }
 
   public static boolean is_terminal_package(String pkg)
   {
-    if (pkg == null)
-      return false;
-    return pkg.startsWith("com.termux")
-        || pkg.equals("jackpal.androidterm")
-        || pkg.equals("org.connectbot")
-        || pkg.equals("com.sonelli.juicessh");
+    return SuggestionPolicy.is_terminal_package(pkg);
   }
 }

@@ -36,28 +36,55 @@ public final class Dictionaries
     return _instance;
   }
 
-  /** Load the given dictionary and set it as the current dictionary in
-      [config]. If [name] is null, unset the current dictionary. */
-  public void set_current_dictionary(Config config, String name)
+  /** Immutable bundle returned by [loadDictionary(String)] without mutating Config. */
+  public static final class LoadedDictionary
   {
-    config.current_dictionary_name = null;
-    config.current_dictionary = null;
-    config.emoji_dictionary = null;
+    public final String name;
+    public final Cdict main;
+    public final Cdict emoji;
+
+    public LoadedDictionary(String name, Cdict main, Cdict emoji)
+    {
+      this.name = name;
+      this.main = main;
+      this.emoji = emoji;
+    }
+  }
+
+  /** Load a dictionary by name and return an immutable [LoadedDictionary], or [null] on failure. */
+  public LoadedDictionary loadDictionary(String name)
+  {
     if (name == null)
-      return;
+      return null;
     try
     {
       Cdict[] dicts = load(name);
       if (dicts == null)
-        return;
-      config.current_dictionary_name = name;
-      config.current_dictionary = find_by_name(dicts, "main");
-      config.emoji_dictionary = find_by_name(dicts, "emoji");
+        return null;
+      return new LoadedDictionary(name, find_by_name(dicts, "main"), find_by_name(dicts, "emoji"));
     }
     catch (Throwable t)
     {
       Logs.exn("Dictionaries: failed to load " + name, t);
+      return null;
     }
+  }
+
+  /** Load the given dictionary and set it as the current dictionary in
+      [config]. If [name] is null, unset the current dictionary. */
+  public void set_current_dictionary(Config config, String name)
+  {
+    LoadedDictionary loaded = loadDictionary(name);
+    if (loaded == null)
+    {
+      config.current_dictionary_name = null;
+      config.current_dictionary = null;
+      config.emoji_dictionary = null;
+      return;
+    }
+    config.current_dictionary_name = loaded.name;
+    config.current_dictionary = loaded.main;
+    config.emoji_dictionary = loaded.emoji;
   }
 
   /** Util for finding a dictionary by name. Returns [null] if not found. */
@@ -148,15 +175,7 @@ public final class Dictionaries
     _loaded_dictionaries.clear();
   }
 
-  /** Return the absolute path used to store the dictionary with the given
-      name. Return the same result whether the dictionary is installed or not. */
-  public File get_install_location(String dict_name)
-  {
-    return _context.getFileStreamPath(dict_file_name(dict_name));
-  }
-
-  /** Declare a dictionary as installed. A dictionary file must exist at the
-      path returned by [get_install_location(dict_name)]. */
+  /** Declare a dictionary as installed. */
   public synchronized void set_installed(String dict_name)
   {
     _installed_dictionaries.add(dict_name);
@@ -215,7 +234,7 @@ public final class Dictionaries
     {
       try (FileInputStream inp = _context.openFileInput(fileName))
       {
-        byte[] data = DictionaryListView.read_bounded(inp, MAX_DICTIONARY_BYTES);
+        byte[] data = DictionaryDownloader.readBounded(inp, MAX_DICTIONARY_BYTES);
         return Cdict.of_bytes(data);
       }
       catch (Throwable t)
@@ -225,7 +244,7 @@ public final class Dictionaries
     }
     try (InputStream inp = _context.getAssets().open("dict/" + fileName))
     {
-      byte[] data = DictionaryListView.read_bounded(inp, MAX_DICTIONARY_BYTES);
+      byte[] data = DictionaryDownloader.readBounded(inp, MAX_DICTIONARY_BYTES);
       return Cdict.of_bytes(data);
     }
     catch (Throwable t)

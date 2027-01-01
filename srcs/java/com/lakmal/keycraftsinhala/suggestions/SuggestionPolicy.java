@@ -55,4 +55,35 @@ public final class SuggestionPolicy
     return inputClass == InputType.TYPE_CLASS_NUMBER
       && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD;
   }
+
+  /** Whether the candidates bar should be shown for a given editor and preference state. */
+  public static boolean should_show_candidates(EditorInfo info, boolean suggestionsEnabled)
+  {
+    if (info == null || !suggestionsEnabled)
+      return false;
+    if (is_sensitive_input(info.inputType, info.imeOptions))
+      return false;
+    switch (info.inputType & InputType.TYPE_MASK_CLASS)
+    {
+      case InputType.TYPE_CLASS_TEXT:
+        return true;
+      case InputType.TYPE_NULL:
+        return !is_terminal_package(info.packageName);
+      case InputType.TYPE_CLASS_NUMBER:
+        // Beware of TYPE_NUMBER_VARIATION_PASSWORD
+        return false;
+      default:
+        return false;
+    }
+  }
+
+  public static boolean is_terminal_package(String pkg)
+  {
+    if (pkg == null)
+      return false;
+    return pkg.startsWith("com.termux")
+        || pkg.equals("jackpal.androidterm")
+        || pkg.equals("org.connectbot")
+        || pkg.equals("com.sonelli.juicessh");
+  }
 }
