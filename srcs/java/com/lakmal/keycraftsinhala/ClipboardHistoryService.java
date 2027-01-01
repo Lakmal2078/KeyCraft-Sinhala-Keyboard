@@ -96,6 +96,8 @@ public final class ClipboardHistoryService
       gives a sense to the user that the history is not persisted and can be
       forgotten as soon as the app stops. */
   public static final int MAX_HISTORY_SIZE = 6;
+  /** Cap even "until app stops" (-1) retention so resident IME RAM never holds clips forever. */
+  static final int MAX_VOLATILE_TTL_MINUTES = 24 * 60;
 
   static ClipboardHistoryService _service = null;
   static ClipboardPasteCallback _paste_callback = null;
@@ -139,7 +141,11 @@ public final class ClipboardHistoryService
     {
       HistoryEntry ent = it.next();
       if (ent.expiry_timestamp <= now_ms)
+      {
+        if (ent.uri != null)
+          ThumbnailLoader.evictUri(ent.uri);
         it.remove();
+      }
       else
         dst.add(ent.content);
     }
@@ -170,7 +176,10 @@ public final class ClipboardHistoryService
     if (clip == null || clip.getItemCount() == 0)
       return null;
     CharSequence text = clip.getItemAt(0).getText();
-    return text == null ? null : text.toString();
+    if (text == null)
+      return null;
+    String value = text.toString();
+    return isLikelyOtp(value) ? null : value;
   }
 
   /** This will call [on_clipboard_history_change]. */
@@ -180,11 +189,14 @@ public final class ClipboardHistoryService
     boolean first_pos_changed = false;
     for (int pos = last_pos; pos >= 0; pos--)
     {
-      if (!_history.get(pos).content.equals(clip))
+      HistoryEntry ent = _history.get(pos);
+      if (!ent.content.equals(clip))
         continue;
       // Removing the current clipboard (index 0), clear the system clipboard.
       if (pos == 0)
         first_pos_changed = true;
+      if (ent.uri != null)
+        ThumbnailLoader.evictUri(ent.uri);
       _history.remove(pos);
     }
     // History can differ from the current clipboard (for example after a
@@ -210,11 +222,13 @@ public final class ClipboardHistoryService
     if (clip == null || isLikelyOtp(clip) || clip.equals("") || (size > 0 && _history.get(0).content.equals(clip)))
       return;
     if (size >= MAX_HISTORY_SIZE)
-      _history.remove(size - 1);
-    int ttl = get_history_ttl_minutes();
+    {
+      HistoryEntry evicted = _history.remove(size - 1);
+      if (evicted.uri != null)
+        ThumbnailLoader.evictUri(evicted.uri);
+    }
     long now_ms = System.currentTimeMillis();
-    _history.add(0, new HistoryEntry(clip, ttl < 0 ? Long.MAX_VALUE :
-        now_ms + TimeUnit.MINUTES.toMillis(ttl)));
+    _history.add(0, new HistoryEntry(clip, computeExpiryTimestamp(now_ms, get_history_ttl_minutes())));
     schedule_expiry(now_ms);
     if (_listener != null)
       _listener.on_clipboard_history_change();
@@ -234,12 +248,15 @@ public final class ClipboardHistoryService
     if (!_history.isEmpty() && uri.equals(_history.get(0).uri))
       return;
     if (_history.size() >= MAX_HISTORY_SIZE)
-      _history.remove(_history.size() - 1);
+    {
+      HistoryEntry evicted = _history.remove(_history.size() - 1);
+      if (evicted.uri != null)
+        ThumbnailLoader.evictUri(evicted.uri);
+    }
     String label = "[" + ("image/gif".equals(mime) ? "GIF" : "Image") + "]";
-    int ttl = get_history_ttl_minutes();
     long now_ms = System.currentTimeMillis();
     _history.add(0, new HistoryEntry(label, uri, mime,
-        ttl < 0 ? Long.MAX_VALUE : now_ms + TimeUnit.MINUTES.toMillis(ttl)));
+        computeExpiryTimestamp(now_ms, get_history_ttl_minutes())));
     schedule_expiry(now_ms);
     if (_listener != null)
       _listener.on_clipboard_history_change();
@@ -257,6 +274,8 @@ public final class ClipboardHistoryService
   {
     if (!_history.remove(entry))
       return;
+    if (entry != null && entry.uri != null)
+      ThumbnailLoader.evictUri(entry.uri);
     schedule_expiry(System.currentTimeMillis());
     if (_listener != null)
       _listener.on_clipboard_history_change();
@@ -266,6 +285,7 @@ public final class ClipboardHistoryService
   {
     _handler.removeCallbacks(_expire_history);
     _history.clear();
+    ThumbnailLoader.clear();
     if (_listener != null)
       _listener.on_clipboard_history_change();
   }
@@ -302,8 +322,7 @@ public final class ClipboardHistoryService
       else if (item.getUri() != null)
       {
         // Read the MIME type only for image items, never for text clips.
-        String mime = clip.getDescription() == null ? null
-            : clip.getDescription().getMimeType(0);
+        String mime = findSupportedImageMime(clip.getDescription());
         add_image_clip(item.getUri(), mime);
       }
     }
@@ -323,6 +342,27 @@ public final class ClipboardHistoryService
         && shouldRejectSensitiveClip(VERSION.SDK_INT, isMarkedSensitive(clip.getDescription())))
       return null;
     return clip;
+  }
+
+  static String findSupportedImageMime(ClipDescription description)
+  {
+    if (description == null)
+      return null;
+    int mimeCount = description.getMimeTypeCount();
+    for (int i = 0; i < mimeCount; i++)
+    {
+      String candidate = description.getMimeType(i);
+      if (ContentCommitter.is_supported_mime(candidate))
+        return candidate;
+    }
+    return null;
+  }
+
+  static long computeExpiryTimestamp(long nowMs, int ttlMinutes)
+  {
+    int boundedMinutes = (ttlMinutes <= 0 || ttlMinutes > MAX_VOLATILE_TTL_MINUTES)
+        ? MAX_VOLATILE_TTL_MINUTES : ttlMinutes;
+    return nowMs + TimeUnit.MINUTES.toMillis(boundedMinutes);
   }
 
   /** Conservative heuristic: standalone 4–8 decimal digits, optionally separated. */

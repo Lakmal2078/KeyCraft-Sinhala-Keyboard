@@ -106,6 +106,7 @@ public class SettingsActivity extends PreferenceActivity
               try
               {
                 PersonalWords.open(this).clear();
+                EmojiGridView.clearLastUsed(this);
                 int message = SinhalaLearner.clearAllLearnedData(this)
                     ? R.string.pref_clear_sinhala_learned_data_done
                     : R.string.pref_clear_sinhala_learned_data_failed;

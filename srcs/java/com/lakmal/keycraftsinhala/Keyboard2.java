@@ -687,6 +687,8 @@ public class Keyboard2 extends InputMethodService
     }
   }
 
+  static final int MAX_TRANSLATE_CHARS = 2000;
+
   private void launch_translate()
   {
     // Check before reading the selection or constructing an external intent.
@@ -698,6 +700,14 @@ public class Keyboard2 extends InputMethodService
       InputConnection ic = getCurrentInputConnection();
       if (ic != null)
         selected = ic.getSelectedText(0);
+      if (selected != null && selected.length() > MAX_TRANSLATE_CHARS)
+      {
+        android.widget.Toast toast = android.widget.Toast.makeText(
+            this, R.string.translate_selection_too_long, android.widget.Toast.LENGTH_SHORT);
+        if (toast != null)
+          toast.show();
+        return;
+      }
       Intent intent = getPackageManager().getLaunchIntentForPackage("com.google.android.apps.translate");
       if (intent != null && (selected == null || selected.length() == 0))
       {
@@ -1182,6 +1192,8 @@ public class Keyboard2 extends InputMethodService
     super.onFinishInput();
     if (_keyeventhandler != null)
       _keyeventhandler.finish_composing();
+    if (_suggestions != null)
+      _suggestions.clear_dismissed_clipboard();
   }
 
   @Override

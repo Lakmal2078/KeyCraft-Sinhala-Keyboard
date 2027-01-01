@@ -104,16 +104,19 @@ public class Cdict {
     return (data[off] << 16) | ((data[off + 1] & 0xFF) << 8) | (data[off + 2] & 0xFF);
   }
 
+  private static final int MAX_TRIE_DEPTH = 256;
+
   private static void validateTrie(byte[] data, int root, int trieStart, int trieEnd, int maxWords) throws ConstructionError {
     // Iterative traversal avoids attacker-controlled recursion depth and detects cycles.
     // The generated trie is a DAG: the builder deduplicates equivalent DFA
     // states, so multiple transitions may legitimately target the same node.
     // Use iterative DFS colors to reject back-edges (cycles) while accepting
-    // already-validated shared nodes.
+    // already-validated shared nodes, and bound max DFS depth to guard recursive queries.
     java.util.ArrayDeque<Integer> pending = new java.util.ArrayDeque<>();
     int trieSpan = trieEnd - trieStart;
     byte[] state = new byte[trieSpan]; // 0 = unvisited, 1 = visiting, 2 = finished
     int visitedCount = 0;
+    int depth = 0;
     pending.push(root);
     while (!pending.isEmpty()) {
       int entry = pending.pop();
@@ -123,6 +126,7 @@ public class Cdict {
         if (stateIdx >= 0 && stateIdx < trieSpan) {
           state[stateIdx] = 2; // finished
         }
+        depth--;
         continue;
       }
       if (entry < trieStart || entry >= trieEnd) {
@@ -138,6 +142,10 @@ public class Cdict {
       }
       int node = entry;
       state[stateIdx] = 1; // visiting
+      depth++;
+      if (depth > MAX_TRIE_DEPTH) {
+        throw new ConstructionError("Trie depth exceeds maximum limit");
+      }
       visitedCount++;
       pending.push(~node); // exit marker; children are processed first
       if (visitedCount > data.length / 2 + 1) {
@@ -148,6 +156,9 @@ public class Cdict {
       int header = data[node] & 0xFF;
       if ((header & 1) != 0) {
         int prefixLength = header >>> 1;
+        if (prefixLength == 0) {
+          throw new ConstructionError("Empty trie prefix node");
+        }
         requireRange(data, node, 4 + prefixLength, "trie prefix node");
         if ((long) node + 4 + prefixLength > trieEnd) {
           throw new ConstructionError("Truncated trie prefix node");
@@ -155,10 +166,7 @@ public class Cdict {
         int next = readInt24Checked(data, node + 1);
         int relative = next & ~1;
         if (relative == 0) {
-          if ((next & 1) == 0) {
-            throw new ConstructionError("Invalid zero trie pointer");
-          }
-          continue; // A final-word marker can point to the current node.
+          throw new ConstructionError("Invalid zero trie pointer");
         }
         long target = (long) node + relative;
         if (target < trieStart || target >= trieEnd) {
@@ -191,7 +199,6 @@ public class Cdict {
           int rawPointer = readSignedPacked(data, branchFormat, i, branches);
           int relative = rawPointer & ~1;
           if (relative == 0) {
-            if ((rawPointer & 1) != 0) continue;
             throw new ConstructionError("Invalid zero trie branch pointer");
           }
           long target = (long) node + relative;
@@ -410,9 +417,11 @@ public class Cdict {
   }
 
   private void collect_suffixes(int parent_node, int ptr, int index, Map<Integer, WordFreq> dst) {
-    int node = parent_node + (ptr & ~1);
+    int rel = ptr & ~1;
+    int node = parent_node + rel;
     if ((ptr & 1) != 0) {
       add_resolved_word(dst, index);
+      if (rel == 0) return;
       index++;
     }
     int kind = _data[node] & 1;
@@ -436,8 +445,10 @@ public class Cdict {
       }
       return;
     }
-    int node = parent_node + (ptr & ~1);
+    int rel = ptr & ~1;
+    int node = parent_node + rel;
     if ((ptr & 1) != 0) {
+      if (rel == 0) return;
       index++;
     }
     if (word_idx == word_end) {
@@ -506,12 +517,16 @@ public class Cdict {
 
   private Result find_node(int parent_node, int ptr, byte[] word, int word_idx, int word_end, int index) {
     boolean is_final = (ptr & 1) != 0;
-    int node = parent_node + (ptr & ~1);
+    int rel = ptr & ~1;
+    int node = parent_node + rel;
     if (word_idx == word_end) {
       long packedPtr = (((long) parent_node) << 32) | (ptr & 0xFFFFFFFFL);
       return new Result(is_final, index, packedPtr, index);
     }
     if (is_final) {
+      if (rel == 0) {
+        return new Result(false, -1, 0, -1);
+      }
       index++;
     }
     int kind = _data[node] & 1;
@@ -549,9 +564,10 @@ public class Cdict {
 
   private int word_node(int parent_node, int ptr, int index, byte[] dst, int dsti, int max_len) {
     if (dsti >= max_len) return dsti;
-    int node = parent_node + (ptr & ~1);
+    int rel = ptr & ~1;
+    int node = parent_node + rel;
     if ((ptr & 1) != 0) {
-      if (index == 0) return dsti;
+      if (index == 0 || rel == 0) return dsti;
       index--;
     }
     int kind = _data[node] & 1;

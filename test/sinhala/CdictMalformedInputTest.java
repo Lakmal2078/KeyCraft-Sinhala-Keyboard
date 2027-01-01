@@ -198,4 +198,94 @@ public class CdictMalformedInputTest {
       }
     }
   }
+
+  @Test public void rejectsSelfLoopBranchPointerWithFinalBit() {
+    byte[] data = new byte[45];
+    data[0] = 'D'; data[1] = 'i'; data[2] = 'c'; data[3] = 1; data[4] = 1;
+    putInt(data, 5, 43); // name
+    putInt(data, 9, 32); // root branch node
+    putInt(data, 13, 42); // freq
+    data[32] = (byte)(6 << 4 | 6 << 1); // 24-bit branch ptrs and numbers
+    data[33] = 1;
+    data[34] = 'a';
+    // rawPointer = 1 -> relative = 0 with final bit set (self-loop DoS)
+    data[35] = 0; data[36] = 0; data[37] = 1;
+    data[38] = 0; data[39] = 0; data[40] = 0;
+    data[42] = 1;
+    data[43] = 'm'; data[44] = 0;
+
+    assertRejected(data);
+  }
+
+  @Test public void rejectsSelfLoopPrefixPointerWithFinalBit() {
+    byte[] data = new byte[45];
+    data[0] = 'D'; data[1] = 'i'; data[2] = 'c'; data[3] = 1; data[4] = 1;
+    putInt(data, 5, 43);
+    putInt(data, 9, 32);
+    putInt(data, 13, 42);
+    // Prefix node of length 1 ('a'), next pointer = 1 (relative 0, final bit set)
+    data[32] = (byte)((1 << 1) | 1);
+    data[33] = 0; data[34] = 0; data[35] = 1;
+    data[36] = 'a';
+    data[42] = 1;
+    data[43] = 'm'; data[44] = 0;
+
+    assertRejected(data);
+  }
+
+  @Test public void rejectsEmptyPrefixNode() {
+    byte[] data = new byte[45];
+    data[0] = 'D'; data[1] = 'i'; data[2] = 'c'; data[3] = 1; data[4] = 1;
+    putInt(data, 5, 43);
+    putInt(data, 9, 32);
+    putInt(data, 13, 42);
+    data[30] = 0; data[31] = 0; // leaf
+    // Prefix node with prefixLength == 0 (header == 0x01)
+    data[32] = 0x01;
+    data[33] = (byte)0xFF; data[34] = (byte)0xFF; data[35] = (byte)0xFF; // relative -2, final
+    data[42] = 1;
+    data[43] = 'm'; data[44] = 0;
+
+    assertRejected(data);
+  }
+
+  @Test public void rejectsTrieExceedingMaxDepth() {
+    int chainNodes = 260;
+    int root = 32;
+    int nodeSize = 6; // 4-byte header + 1-byte prefix + 1 pad for even alignment
+    int leaf = root + chainNodes * nodeSize;
+    int freq = leaf + 2;
+    int name = freq + 1;
+    byte[] data = new byte[name + 2];
+    data[0] = 'D'; data[1] = 'i'; data[2] = 'c'; data[3] = 1; data[4] = 1;
+    putInt(data, 5, name);
+    putInt(data, 9, root);
+    putInt(data, 13, freq);
+    data[leaf] = 0; data[leaf + 1] = 0;
+    data[freq] = 1;
+    data[name] = 'm'; data[name + 1] = 0;
+    for (int i = 0; i < chainNodes; i++) {
+      int pos = root + i * nodeSize;
+      int next = (i + 1 < chainNodes) ? (pos + nodeSize) : leaf;
+      int rel = next - pos;
+      int ptr = rel | ((i + 1 == chainNodes) ? 1 : 0);
+      data[pos] = (byte)((1 << 1) | 1);
+      data[pos + 1] = (byte)(ptr >>> 16);
+      data[pos + 2] = (byte)(ptr >>> 8);
+      data[pos + 3] = (byte)ptr;
+      data[pos + 4] = 'a';
+    }
+
+    assertRejected(data);
+  }
+
+  @Test public void acceptsBundledEnUsAndSiDictionariesWithHardenedValidator() throws Exception {
+    for (String path : new String[] { "assets/dict/en_US.dict", "assets/dict/si.dict" }) {
+      File dictFile = new File(path);
+      assertTrue("Missing bundled dictionary: " + path, dictFile.exists());
+      Cdict[] parsed = Cdict.of_bytes(Files.readAllBytes(dictFile.toPath()));
+      assertNotNull(parsed);
+      assertTrue(parsed.length > 0);
+    }
+  }
 }

@@ -222,11 +222,20 @@ public final class KeyboardData
     }
   }
 
+  static final int MAX_CUSTOM_LAYOUT_XML_CHARS = 256 * 1024;
+
   /** Like [load_string] but throws an exception on error and do not return
       [null]. */
   public static KeyboardData load_string_exn(String src) throws Exception
   {
+    if (src == null || src.length() > MAX_CUSTOM_LAYOUT_XML_CHARS)
+      throw new IllegalArgumentException("Custom layout XML exceeds maximum allowed length");
     XmlPullParser parser = Xml.newPullParser();
+    try
+    {
+      parser.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false);
+    }
+    catch (Exception _ignored) {}
     parser.setInput(new StringReader(src));
     return parse_keyboard(parser);
   }

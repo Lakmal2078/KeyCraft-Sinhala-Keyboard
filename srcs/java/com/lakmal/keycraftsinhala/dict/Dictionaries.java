@@ -9,15 +9,16 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 import juloo.cdict.Cdict;
 import com.lakmal.keycraftsinhala.Config;
 import com.lakmal.keycraftsinhala.DirectBootAwarePreferences;
 import com.lakmal.keycraftsinhala.Logs;
-import com.lakmal.keycraftsinhala.Utils;
 
 /** Manage and load installed dictionaries. */
 public final class Dictionaries
@@ -112,11 +113,39 @@ public final class Dictionaries
 
   public synchronized void install(String dict_name, byte[] data) throws IOException
   {
-    FileOutputStream outp = _context.openFileOutput(dict_file_name(dict_name),
-        Context.MODE_PRIVATE);
-    outp.write(data);
-    outp.close();
+    String fileName = dict_file_name(dict_name);
+    File filesDir = _context.getFilesDir();
+    if (filesDir == null)
+      throw new IOException("Internal storage directory unavailable");
+    File target = new File(filesDir, fileName);
+    File tmp = new File(filesDir, fileName + ".tmp");
+    boolean renamed = false;
+    try
+    {
+      try (FileOutputStream outp = new FileOutputStream(tmp))
+      {
+        outp.write(data);
+        outp.getFD().sync();
+      }
+      if (!tmp.renameTo(target))
+      {
+        if (!target.delete() || !tmp.renameTo(target))
+          throw new IOException("Failed to atomically replace dictionary file: " + fileName);
+      }
+      renamed = true;
+    }
+    finally
+    {
+      if (!renamed && tmp.exists())
+        tmp.delete();
+    }
     set_installed(dict_name);
+  }
+
+  /** Evict cached parsed dictionaries under OS memory pressure. */
+  public synchronized void trimMemory()
+  {
+    _loaded_dictionaries.clear();
   }
 
   /** Return the absolute path used to store the dictionary with the given
@@ -155,6 +184,8 @@ public final class Dictionaries
   static Dictionaries _instance = null;
 
   static final String PREF_INSTALLED_DICTS = "installed";
+  static final int MAX_DICTIONARY_BYTES = 64 * 1024 * 1024;
+  private static final Pattern VALID_DICT_NAME = Pattern.compile("^[a-zA-Z]{2,3}(_[a-zA-Z]{2,4})?$");
 
   Dictionaries(Context ctx, SharedPreferences prefs)
   {
@@ -170,13 +201,21 @@ public final class Dictionaries
 
   Cdict[] load_uncached(String dict_name)
   {
+    String fileName;
+    try
+    {
+      fileName = dict_file_name(dict_name);
+    }
+    catch (IllegalArgumentException e)
+    {
+      Logs.exn("Dictionaries: rejected invalid dictionary name", e);
+      return null;
+    }
     if (_installed_dictionaries.contains(dict_name))
     {
-      try
+      try (FileInputStream inp = _context.openFileInput(fileName))
       {
-        FileInputStream inp = _context.openFileInput(dict_file_name(dict_name));
-        byte[] data = Utils.read_all_bytes(inp);
-        inp.close();
+        byte[] data = DictionaryListView.read_bounded(inp, MAX_DICTIONARY_BYTES);
         return Cdict.of_bytes(data);
       }
       catch (Throwable t)
@@ -184,11 +223,9 @@ public final class Dictionaries
         Logs.exn("Dictionaries: load_uncached from internal storage failed for " + dict_name, t);
       }
     }
-    try
+    try (InputStream inp = _context.getAssets().open("dict/" + fileName))
     {
-      java.io.InputStream inp = _context.getAssets().open("dict/" + dict_file_name(dict_name));
-      byte[] data = Utils.read_all_bytes(inp);
-      inp.close();
+      byte[] data = DictionaryListView.read_bounded(inp, MAX_DICTIONARY_BYTES);
       return Cdict.of_bytes(data);
     }
     catch (Throwable t)
@@ -205,9 +242,16 @@ public final class Dictionaries
       .apply();
   }
 
+  static String validate_dict_name(String dict_name)
+  {
+    if (dict_name == null || !VALID_DICT_NAME.matcher(dict_name).matches())
+      throw new IllegalArgumentException("Invalid dictionary name: " + dict_name);
+    return dict_name;
+  }
+
   static String dict_file_name(String dict_name)
   {
-    return dict_name + ".dict";
+    return validate_dict_name(dict_name) + ".dict";
   }
 
   static String dict_selection_pref_name(Config config)

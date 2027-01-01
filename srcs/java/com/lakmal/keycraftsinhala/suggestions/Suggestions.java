@@ -411,6 +411,13 @@ public final class Suggestions
         ? clipboard_full_text : ClipboardHistoryService.get_current_clip();
   }
 
+  /** Clear cached dismissed-clipboard text when leaving an input session. */
+  public void clear_dismissed_clipboard()
+  {
+    dismissed_clipboard_text = null;
+    clipboard_full_text = null;
+  }
+
   /** Returns false for empty clips and for the clip whose preview was dismissed. */
   boolean should_show_clipboard_suggestion(String clip)
   {

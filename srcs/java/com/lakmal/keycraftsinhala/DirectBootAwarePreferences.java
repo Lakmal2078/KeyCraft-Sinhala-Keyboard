@@ -64,7 +64,15 @@ public final class DirectBootAwarePreferences
         if (value instanceof Integer) editor.putInt(key, (Integer)value);
         else if (value instanceof String) editor.putString(key, (String)value);
         else if (value instanceof Boolean) editor.putBoolean(key, (Boolean)value);
-        else return null;
+        else if (value instanceof Long) editor.putLong(key, (Long)value);
+        else if (value instanceof Float) editor.putFloat(key, (Float)value);
+        else if (value instanceof Set)
+        {
+          @SuppressWarnings("unchecked")
+          Set<String> set = (Set<String>) value;
+          editor.putStringSet(key, set);
+        }
+        // Skip any unknown legacy value type instead of aborting migration and leaving device-protected data behind.
       }
       if (!editor.commit() || !legacy.edit().clear().commit()) return null;
     }

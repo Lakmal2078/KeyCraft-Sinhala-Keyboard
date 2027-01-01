@@ -51,8 +51,12 @@ public final class Logs
     return _debug_logs != null;
   }
 
+  static java.util.function.Consumer<String> _warn_sink = null;
+
   public static void warn(String msg)
   {
+    if (_warn_sink != null)
+      _warn_sink.accept(msg);
     if (_debug_logs != null)
       Log.w(TAG, msg);
   }

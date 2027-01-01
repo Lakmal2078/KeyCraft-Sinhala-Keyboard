@@ -72,16 +72,52 @@ public final class ClipboardPinView extends NonScrollListView
         throw new IOException("Pinned clipboard changed");
       _store.save(updated);
     }
-    catch (GeneralSecurityException | IOException | JSONException | RuntimeException e)
+    catch (GeneralSecurityException | JSONException e)
+    {
+      offerCorruptedStoreReset(updated);
+      return false;
+    }
+    catch (IOException | RuntimeException e)
     {
       Toast.makeText(getContext(), R.string.clipboard_pin_storage_error, Toast.LENGTH_SHORT).show();
       return false;
     }
-    _entries = updated;
+    _entries = PinnedClipboardStore.sanitizeEntries(updated);
     _adapter.notifyDataSetChanged();
     notifySiblingEmptyStates();
     invalidate();
     return true;
+  }
+
+  private void offerCorruptedStoreReset(final List<String> updated)
+  {
+    android.os.IBinder token = getWindowToken();
+    if (token == null)
+    {
+      Toast.makeText(getContext(), R.string.clipboard_pin_storage_error, Toast.LENGTH_SHORT).show();
+      return;
+    }
+    AlertDialog dialog = new AlertDialog.Builder(getContext())
+        .setTitle(R.string.clipboard_pin_reset_title)
+        .setMessage(R.string.clipboard_pin_reset_message)
+        .setNegativeButton(android.R.string.cancel, null)
+        .setPositiveButton(R.string.clipboard_pin_reset_action, (d, w) -> {
+          try
+          {
+            _store.resetCorruptedStore();
+            _store.save(updated);
+            _entries = PinnedClipboardStore.sanitizeEntries(updated);
+            _adapter.notifyDataSetChanged();
+            notifySiblingEmptyStates();
+            invalidate();
+          }
+          catch (GeneralSecurityException | IOException | RuntimeException ex)
+          {
+            Toast.makeText(getContext(), R.string.clipboard_pin_storage_error, Toast.LENGTH_SHORT).show();
+          }
+        })
+        .create();
+    Utils.show_dialog_on_ime(dialog, token);
   }
 
   private void notifySiblingEmptyStates()

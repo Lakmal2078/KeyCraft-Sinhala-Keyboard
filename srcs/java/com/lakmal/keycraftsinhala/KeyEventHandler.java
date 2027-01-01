@@ -1365,7 +1365,7 @@ public final class KeyEventHandler
   void handle_delete_word()
   {
     InputConnection conn = _recv.getCurrentInputConnection();
-    if (conn != null)
+    if (conn != null && !_config.editor_config.is_sensitive_input)
     {
       CharSequence before = conn.getTextBeforeCursor(50, 0);
       if (before != null && before.length() > 0)
@@ -1393,7 +1393,7 @@ public final class KeyEventHandler
   void handle_forward_delete_word()
   {
     InputConnection conn = _recv.getCurrentInputConnection();
-    if (conn != null)
+    if (conn != null && !_config.editor_config.is_sensitive_input)
     {
       CharSequence after = conn.getTextAfterCursor(50, 0);
       if (after != null && after.length() > 0)

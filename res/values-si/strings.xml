@@ -479,6 +479,7 @@
   <string name="translate_confirm_title">Google Translate විවෘත කරන්නද?</string>
   <string name="translate_confirm_message">තෝරාගත් පෙළ බ්‍රවුසරයේ ලිපිනය හරහා translate.google.com වෙත යැවේ. එම ලිපිනය බ්‍රවුසර ඉතිහාසයේ රැඳිය හැකියි.</string>
   <string name="translate_confirm_action">ඉදිරියට යන්න</string>
+  <string name="translate_selection_too_long">URL මඟින් යැවීමට තෝරාගත් පෙළ දිගු වැඩියි (උපරිම අක්ෂර 2,000).</string>
     <string name="personal_words">පෞද්ගලික සිංහල ශබ්දකෝෂය</string>
     <string name="literal_singlish">යෝජනාවක් තෝරන තුරු Singlish තබා ගන්න</string>
     <string name="double_space_period">හිස්තැන් දෙකකින් තිතක් යොදන්න</string>
@@ -488,6 +489,9 @@
     <string name="add_word">වචනය එක් කරන්න</string>
     <string name="sinhala_word">සිංහල වචනයක් ඇතුළත් කරන්න</string>
     <string name="clipboard_pin_storage_error">අමුණා ඇති ක්ලිප්බෝඩ් අයිතමවල වෙනස්කම් සුරැකීමට නොහැකි විය.</string>
+    <string name="clipboard_pin_reset_title">අමුණා ඇති ක්ලිප්බෝඩ් ගබඩාව යළි පිහිටුවන්නද?</string>
+    <string name="clipboard_pin_reset_message">සංකේතනය කළ අමුණා ඇති අයිතම කියවීමට නොහැකි විය. යළි පිහිටුවීමෙන් දෝෂ සහිත දත්ත මැකී නව අයිතම සුරැකීමට හැකි වේ.</string>
+    <string name="clipboard_pin_reset_action">යළි පිහිටුවා සුරකින්න</string>
     <string name="pref_theme_category_patterns">රටා</string>
     <string name="pref_theme_e_dumbara_weave">දුම්බර වියමන් (Dumbara Weave)</string>
     <string name="pref_theme_e_honeycomb">මී වදය (Honeycomb)</string>

@@ -496,6 +496,7 @@
   <string name="translate_confirm_title">Open Google Translate?</string>
   <string name="translate_confirm_message">Your browser will send the selected text to translate.google.com in the URL. It may remain in browser history.</string>
   <string name="translate_confirm_action">Continue</string>
+  <string name="translate_selection_too_long">Selected text is too long to send via URL (maximum 2,000 characters).</string>
   <string name="text_edit_arrow_left_symbol" translatable="false">◀</string>
   <string name="text_edit_arrow_right_symbol" translatable="false">▶</string>
   <string name="text_edit_backspace_symbol" translatable="false">⌫</string>
@@ -508,6 +509,9 @@
     <string name="add_word">Add word</string>
     <string name="sinhala_word">Enter a Sinhala word</string>
     <string name="clipboard_pin_storage_error">Could not save pinned clipboard changes.</string>
+    <string name="clipboard_pin_reset_title">Reset pinned clipboard storage?</string>
+    <string name="clipboard_pin_reset_message">Encrypted pinned clips could not be read. Resetting will clear corrupted pinned data so you can save new clips.</string>
+    <string name="clipboard_pin_reset_action">Reset &amp; save</string>
     <string name="pref_theme_category_patterns">Patterns</string>
     <string name="pref_theme_e_dumbara_weave">Dumbara Weave</string>
     <string name="pref_theme_e_honeycomb">Honeycomb</string>
