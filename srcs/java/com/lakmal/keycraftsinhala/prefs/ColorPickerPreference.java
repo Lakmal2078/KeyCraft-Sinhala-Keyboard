@@ -313,17 +313,17 @@ public class ColorPickerPreference extends DialogPreference
     root.addView(divider);
 
     _textR = new TextView(ctx);
-    _seekR = createColorSeekBar(ctx, Color.red(_selectedColor));
+    _seekR = createColorSeekBar(ctx, Color.red(_selectedColor), R.string.color_picker_red_slider);
     root.addView(_textR);
     root.addView(_seekR);
 
     _textG = new TextView(ctx);
-    _seekG = createColorSeekBar(ctx, Color.green(_selectedColor));
+    _seekG = createColorSeekBar(ctx, Color.green(_selectedColor), R.string.color_picker_green_slider);
     root.addView(_textG);
     root.addView(_seekG);
 
     _textB = new TextView(ctx);
-    _seekB = createColorSeekBar(ctx, Color.blue(_selectedColor));
+    _seekB = createColorSeekBar(ctx, Color.blue(_selectedColor), R.string.color_picker_blue_slider);
     root.addView(_textB);
     root.addView(_seekB);
 
@@ -333,13 +333,14 @@ public class ColorPickerPreference extends DialogPreference
     return scrollView;
   }
 
-  private SeekBar createColorSeekBar(Context ctx, int initialValue)
+  private SeekBar createColorSeekBar(Context ctx, int initialValue, int contentDescRes)
   {
     SeekBar bar = new SeekBar(ctx);
     bar.setMax(255);
     bar.setProgress(initialValue);
     bar.setOnSeekBarChangeListener(this);
     bar.setPadding(0, dpToPx(ctx, 6), 0, dpToPx(ctx, 12));
+    bar.setContentDescription(ctx.getString(contentDescRes));
     return bar;
   }
 

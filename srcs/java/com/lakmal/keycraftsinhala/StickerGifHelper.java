@@ -107,6 +107,9 @@ final class StickerGifHelper
       emojiGrid.setEmptyStateViews(emptyView, R.string.emoji_recents_empty, R.string.emoji_search_empty);
 
     int textColor = resolveAttrColor(emojiPane.getContext(), R.attr.colorLabel, Color.WHITE);
+    int activatedBgColor = resolveAttrColor(emojiPane.getContext(), R.attr.colorKeyActivated, Color.DKGRAY);
+    int activatedTextColor = resolveAttrColor(emojiPane.getContext(), R.attr.colorLabelActivated,
+        Theme.getContrastColor(activatedBgColor));
     int subColor = resolveAttrColor(emojiPane.getContext(), R.attr.colorSubLabel, Color.LTGRAY);
     float density = emojiPane.getResources().getDisplayMetrics().density;
 
@@ -122,7 +125,11 @@ final class StickerGifHelper
       {
         activeChipQuery[0] = null;
         for (Button b : tagButtons)
+        {
           b.setBackgroundResource(R.drawable.bg_toolbar_button);
+          b.setTextColor(textColor);
+          b.setSelected(false);
+        }
       }
       applyEmojiSearch(emojiGrid, groupBar, q);
     };
@@ -169,6 +176,8 @@ final class StickerGifHelper
             b.setBackgroundResource(selected
                 ? R.drawable.suggestions_pill_background
                 : R.drawable.bg_toolbar_button);
+            b.setTextColor(selected ? activatedTextColor : textColor);
+            b.setSelected(selected);
           }
           applyEmojiSearch(emojiGrid, groupBar, clearing ? "" : query);
         });
@@ -269,7 +278,7 @@ final class StickerGifHelper
 
     final android.view.View.OnClickListener switchTabEmoji = v -> {
       currentTab[0] = TAB_EMOJI;
-      updateTabAppearance(tabEmoji, tabStickers, tabGifs, TAB_EMOJI);
+      updateTabAppearance(tabEmoji, tabStickers, tabGifs, TAB_EMOJI, textColor, activatedTextColor);
       if (searchStrip != null) searchStrip.setVisibility(View.VISIBLE);
       boolean searchBarOpen = searchInputRow != null && searchInputRow.getVisibility() == View.VISIBLE;
       if (groupBar != null) groupBar.setVisibility(searchBarOpen ? View.GONE : View.VISIBLE);
@@ -287,7 +296,7 @@ final class StickerGifHelper
     {
       tabStickers.setOnClickListener(v -> {
         currentTab[0] = TAB_STICKERS;
-        updateTabAppearance(tabEmoji, tabStickers, tabGifs, TAB_STICKERS);
+        updateTabAppearance(tabEmoji, tabStickers, tabGifs, TAB_STICKERS, textColor, activatedTextColor);
         if (searchStrip != null) searchStrip.setVisibility(View.GONE);
         if (searchInputRow != null) searchInputRow.setVisibility(View.GONE);
         if (groupBar != null) groupBar.setVisibility(View.GONE);
@@ -303,7 +312,7 @@ final class StickerGifHelper
     {
       tabGifs.setOnClickListener(v -> {
         currentTab[0] = TAB_GIFS;
-        updateTabAppearance(tabEmoji, tabStickers, tabGifs, TAB_GIFS);
+        updateTabAppearance(tabEmoji, tabStickers, tabGifs, TAB_GIFS, textColor, activatedTextColor);
         if (searchStrip != null) searchStrip.setVisibility(View.GONE);
         if (searchInputRow != null) searchInputRow.setVisibility(View.GONE);
         if (groupBar != null) groupBar.setVisibility(View.GONE);
@@ -314,6 +323,7 @@ final class StickerGifHelper
       });
     }
 
+    updateTabAppearance(tabEmoji, tabStickers, tabGifs, TAB_EMOJI, textColor, activatedTextColor);
     emojiPane.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener()
     {
       @Override
@@ -342,17 +352,22 @@ final class StickerGifHelper
     }
   }
 
-  private static void updateTabAppearance(Button emoji, Button stickers, Button gifs, int activeTab)
+  private static void updateTabAppearance(
+      Button emoji, Button stickers, Button gifs, int activeTab, int normalText, int activatedText)
   {
-    if (emoji != null)
-      emoji.setBackgroundResource(activeTab == TAB_EMOJI
-          ? R.drawable.suggestions_pill_background : R.drawable.bg_toolbar_button);
-    if (stickers != null)
-      stickers.setBackgroundResource(activeTab == TAB_STICKERS
-          ? R.drawable.suggestions_pill_background : R.drawable.bg_toolbar_button);
-    if (gifs != null)
-      gifs.setBackgroundResource(activeTab == TAB_GIFS
-          ? R.drawable.suggestions_pill_background : R.drawable.bg_toolbar_button);
+    styleTab(emoji, activeTab == TAB_EMOJI, normalText, activatedText);
+    styleTab(stickers, activeTab == TAB_STICKERS, normalText, activatedText);
+    styleTab(gifs, activeTab == TAB_GIFS, normalText, activatedText);
+  }
+
+  private static void styleTab(Button tab, boolean selected, int normalText, int activatedText)
+  {
+    if (tab == null)
+      return;
+    tab.setBackgroundResource(selected
+        ? R.drawable.suggestions_pill_background : R.drawable.bg_toolbar_button);
+    tab.setTextColor(selected ? activatedText : normalText);
+    tab.setSelected(selected);
   }
 
   private static Button createChip(Context ctx, String label, int textColor, float density)

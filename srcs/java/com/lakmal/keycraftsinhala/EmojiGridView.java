@@ -261,12 +261,21 @@ public class EmojiGridView extends GridView
     row.setBackgroundResource(R.drawable.bg_card_surface);
     row.setPadding(pad, pad, pad, pad);
 
-    String desc = ctx.getString(R.string.emoji_skin_tone_desc);
-    for (String variant : variants)
+    int[] toneDescIds = {
+      R.string.emoji_skin_tone_default,
+      R.string.emoji_skin_tone_light,
+      R.string.emoji_skin_tone_medium_light,
+      R.string.emoji_skin_tone_medium,
+      R.string.emoji_skin_tone_medium_dark,
+      R.string.emoji_skin_tone_dark
+    };
+    for (int idx = 0; idx < variants.size(); idx++)
     {
+      String variant = variants.get(idx);
       TextView item = new TextView(new ContextThemeWrapper(ctx, R.style.emojiGridButton));
       item.setText(variant);
-      item.setContentDescription(desc);
+      int descId = idx < toneDescIds.length ? toneDescIds[idx] : R.string.emoji_skin_tone_desc;
+      item.setContentDescription(ctx.getString(descId));
       item.setGravity(Gravity.CENTER);
       item.setBackgroundResource(R.drawable.bg_toolbar_button);
       item.setClickable(true);

@@ -56,7 +56,8 @@
           android:text="@string/clipboard_history_heading"
           style="@style/clipboardHeading"
           android:layout_width="match_parent"
-          android:layout_height="wrap_content"/>
+          android:layout_height="wrap_content"
+          android:minHeight="48dp"/>
 
       <!-- Disabled history state -->
       <LinearLayout

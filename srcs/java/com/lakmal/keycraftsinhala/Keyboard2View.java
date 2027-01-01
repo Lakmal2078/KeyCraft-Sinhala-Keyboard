@@ -418,6 +418,13 @@ public class Keyboard2View extends View
     return widthSpecSize > 0 ? widthSpecSize : displayWidth;
   }
 
+  static float clampFontScale(float fontScale)
+  {
+    if (fontScale <= 0f || Float.isNaN(fontScale))
+      return 1.0f;
+    return Math.max(0.85f, Math.min(1.35f, fontScale));
+  }
+
   /** Limit row height to the space actually offered by the IME window. */
   static float resolveMaxRowHeight(int availableHeight, float verticalMargins,
       float keysHeight)
@@ -459,10 +466,11 @@ public class Keyboard2View extends View
     // margin around keys is taken into account. Keys normal aspect ratio is
     // assumed to be 3/2 for a 10 columns layout. It's generally more, the
     // width computation is useful when the keyboard is unusually high.
+    float fontScale = clampFontScale(getContext().getResources().getConfiguration().fontScale);
     float labelBaseSize = Math.min(
         _tc.row_height - _tc.vertical_margin,
         (width / 10 - _tc.horizontal_margin) * 3/2
-        ) * _config.characterSize;
+        ) * _config.characterSize * fontScale;
     _mainLabelSize = labelBaseSize * _config.labelTextSize;
     _subLabelSize = labelBaseSize * _config.sublabelTextSize;
     int height =
@@ -1182,12 +1190,28 @@ public class Keyboard2View extends View
     @Override
     protected int getVirtualViewAt(float x, float y)
     {
-      int count = _host.accessibilityKeyCount();
-      for (int i = 0; i < count; i++)
+      if (_host._keyboard == null || _host._tc == null)
+        return INVALID_ID;
+      KeyboardData.Row row = _host.getRowAtPosition(y);
+      if (row == null)
+        return INVALID_ID;
+      KeyboardData.Key hit = _host.getKeyAtPosition(x, y);
+      if (hit == null)
+        return INVALID_ID;
+      int id = 0;
+      for (KeyboardData.Row r : _host._keyboard.rows)
       {
-        _host.accessibilityBounds(i, _bounds);
-        if (_bounds.contains((int)x, (int)y))
-          return i;
+        if (r == row)
+        {
+          for (KeyboardData.Key k : r.keys)
+          {
+            if (k == hit)
+              return id;
+            id++;
+          }
+          return INVALID_ID;
+        }
+        id += r.keys.size();
       }
       return INVALID_ID;
     }
@@ -1218,6 +1242,21 @@ public class Keyboard2View extends View
       node.setEnabled(enabled);
       if (enabled)
       {
+        KeyValue primary = key.keys[0];
+        if (primary != null && (primary.getKind() == KeyValue.Kind.Modifier
+            || (primary.getKind() == KeyValue.Kind.Event
+                && primary.getEvent() == KeyValue.Event.CAPS_LOCK)))
+        {
+          int flags = _host._pointers.getKeyFlags(primary);
+          boolean active = flags != -1 && (flags & (Pointers.FLAG_P_LATCHED | Pointers.FLAG_P_LOCKED)) != 0;
+          boolean locked = flags != -1 && (flags & Pointers.FLAG_P_LOCKED) != 0;
+          node.setCheckable(true);
+          node.setChecked(active);
+          if (locked)
+            node.setStateDescription(Keyboard2View.a11yString(ctx, R.string.a11y_state_locked, "Locked"));
+          else if (active)
+            node.setStateDescription(Keyboard2View.a11yString(ctx, R.string.a11y_state_latched, "Active"));
+        }
         node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK);
         if (supportsAccessibilityLongClick(key))
         {

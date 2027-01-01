@@ -108,6 +108,25 @@ public final class KeyAccessibilityLabels
         }
       case Compose_pending:
         return a11yString(ctx, R.string.a11y_key_compose_pending, "Compose pending");
+      case Stateful:
+        if (value.getStateful() == KeyValue.Stateful.Toggle_language)
+        {
+          String cur = value.getString();
+          String mode = ("සි".equals(cur))
+              ? a11yString(ctx, R.string.a11y_language_sinhala, "Sinhala")
+              : a11yString(ctx, R.string.a11y_language_english, "English");
+          if (ctx != null)
+          {
+            try
+            {
+              return ctx.getString(R.string.a11y_key_toggle_language_fmt, mode);
+            }
+            catch (Exception _ignored) {}
+          }
+          return "Switch language, " + mode;
+        }
+        return value.getString() != null && !value.getString().isEmpty()
+            ? value.getString() : humanize(ctx, value.getStateful().name());
       case Placeholder:
         switch (value.getPlaceholder())
         {

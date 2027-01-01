@@ -37,8 +37,8 @@
     <string name="pref_category_suggestions">Suggestions</string>
     <string name="pref_suggestions_title">Suggestions</string>
     <string name="pref_suggestions_summary">Enable word completion and spell checking</string>
-    <string name="pref_sinhala_transliteration_title">Sinhala Auto-Transliteration</string>
-    <string name="pref_sinhala_transliteration_summary">Automatically convert Singlish words (e.g. amma → අම්මා) on space</string>
+    <string name="pref_sinhala_transliteration_title">Sinhala Singlish Transliteration</string>
+    <string name="pref_sinhala_transliteration_summary">Suggest Sinhala script as you type Singlish (e.g. amma → අම්මා). Tap a suggestion, or turn off literal Singlish below to convert on Space.</string>
     <string name="pref_space_bar_auto_complete_title">Autocomplete with the space bar</string>
     <string name="pref_space_bar_auto_complete_summary">Enter the best suggestion by pressing space</string>
     <string name="pref_suggestions_add_space_title">Automatically add a space</string>
@@ -502,6 +502,7 @@
   <string name="text_edit_backspace_symbol" translatable="false">⌫</string>
     <string name="personal_words">Personal Sinhala dictionary</string>
     <string name="literal_singlish">Keep Singlish until a suggestion is selected</string>
+    <string name="literal_singlish_summary">Keeps English/Singlish letters untouched on Space; turn off to auto-convert to Sinhala on Space.</string>
     <string name="double_space_period">Double-space inserts a period</string>
     <string name="swipes_hint">When off, hold a Sinhala key to choose another character.</string>
     <string name="enable_swipes">Enable key swipes</string>
@@ -518,6 +519,21 @@
     <string name="pref_theme_e_school_notebook">School Notebook</string>
     <string name="pref_theme_e_denim_stitch">Denim Stitch</string>
     <string name="pref_theme_e_planet_orbit">Planet Orbit</string>
+    <string name="settings_unlock_required">Unlock your device to open KeyCraft settings.</string>
+    <string name="a11y_language_sinhala">Sinhala</string>
+    <string name="a11y_language_english">English</string>
+    <string name="a11y_key_toggle_language_fmt">Switch language, currently %1$s</string>
+    <string name="a11y_state_latched">Active</string>
+    <string name="a11y_state_locked">Locked</string>
+    <string name="emoji_skin_tone_default">Default skin tone</string>
+    <string name="emoji_skin_tone_light">Light skin tone</string>
+    <string name="emoji_skin_tone_medium_light">Medium-light skin tone</string>
+    <string name="emoji_skin_tone_medium">Medium skin tone</string>
+    <string name="emoji_skin_tone_medium_dark">Medium-dark skin tone</string>
+    <string name="emoji_skin_tone_dark">Dark skin tone</string>
+    <string name="color_picker_red_slider">Red channel</string>
+    <string name="color_picker_green_slider">Green channel</string>
+    <string name="color_picker_blue_slider">Blue channel</string>
 </resources>
 
 

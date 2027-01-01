@@ -18,7 +18,7 @@
     <item name="android:paddingEnd">4dp</item>
   </style>
   <style name="quick_toolbar_button">
-    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_width">48dp</item>
     <item name="android:layout_height">match_parent</item>
     <item name="android:layout_weight">1</item>
     <item name="android:padding">8dp</item>
@@ -188,7 +188,7 @@
     <item name="android:scaleType">fitCenter</item>
   </style>
   <style name="appTheme" parent="@android:style/Theme.DeviceDefault.Light">
-    <item name="android:colorAccent">#8AB4F8</item>
+    <item name="android:colorAccent">#1A73E8</item>
   </style>
   <style name="settingsTheme" parent="appTheme">
     <!-- Setting this in the activity theme so it propagate to nested

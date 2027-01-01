@@ -37,8 +37,8 @@
     <string name="pref_category_suggestions">යෝජනා සහ පුරෝකථන</string>
     <string name="pref_suggestions_title">වචන යෝජනා</string>
     <string name="pref_suggestions_summary">වචන සම්පූර්ණ කිරීම සහ අක්ෂර වින්‍යාස පරීක්ෂාව සක්‍රීය කරන්න</string>
-    <string name="pref_sinhala_transliteration_title">සිංහල ස්වයංක්‍රීය පරිවර්තනය (Singlish)</string>
-    <string name="pref_sinhala_transliteration_summary">Space එබූ විට Singlish වචන (උදා: amma → අම්මා) ස්වයංක්‍රීයව සිංහලට හරවන්න</string>
+    <string name="pref_sinhala_transliteration_title">සිංහල Singlish පරිවර්තනය</string>
+    <string name="pref_sinhala_transliteration_summary">Singlish ටයිප් කරන විට සිංහල යෝජනා පෙන්වයි (උදා: amma → අම්මා). යෝජනාවක් තට්ටු කරන්න, නැතහොත් Space වලින් ස්වයංක්‍රීයව හැරවීමට පහත විකල්පය අක්‍රීය කරන්න.</string>
     <string name="pref_space_bar_auto_complete_title">ඉඩ යතුරෙන් ස්වයංක්‍රීය සම්පූර්ණ කිරීම</string>
     <string name="pref_space_bar_auto_complete_summary">Space එබූ විට හොඳම යෝජනාව ඇතුළත් කරන්න</string>
     <string name="pref_suggestions_add_space_title">ස්වයංක්‍රීයව හිස්තැනක් එක් කරන්න</string>
@@ -482,6 +482,7 @@
   <string name="translate_selection_too_long">URL මඟින් යැවීමට තෝරාගත් පෙළ දිගු වැඩියි (උපරිම අක්ෂර 2,000).</string>
     <string name="personal_words">පෞද්ගලික සිංහල ශබ්දකෝෂය</string>
     <string name="literal_singlish">යෝජනාවක් තෝරන තුරු Singlish තබා ගන්න</string>
+    <string name="literal_singlish_summary">Space එබූ විට ඉංග්‍රීසි/Singlish අකුරු එලෙසම තබයි; Space වලින් ස්වයංක්‍රීයව සිංහලට හැරවීමට අක්‍රීය කරන්න.</string>
     <string name="double_space_period">හිස්තැන් දෙකකින් තිතක් යොදන්න</string>
     <string name="swipes_hint">ස්වයිප් අක්‍රිය විට වෙනත් අකුරක් තෝරා ගැනීමට සිංහල යතුරක් ඔබාගෙන සිටින්න.</string>
     <string name="enable_swipes">යතුරු මත ස්වයිප් කිරීම සක්‍රිය කරන්න</string>
@@ -498,4 +499,19 @@
     <string name="pref_theme_e_school_notebook">රූල් පොත (School Notebook)</string>
     <string name="pref_theme_e_denim_stitch">ඩෙනිම් මැහුම් (Denim Stitch)</string>
     <string name="pref_theme_e_planet_orbit">ග්‍රහලෝක කක්ෂ (Planet Orbit)</string>
+    <string name="settings_unlock_required">KeyCraft සැකසුම් විවෘත කිරීමට ඔබගේ උපාංගය අගුළු හරින්න.</string>
+    <string name="a11y_language_sinhala">සිංහල</string>
+    <string name="a11y_language_english">ඉංග්‍රීසි</string>
+    <string name="a11y_key_toggle_language_fmt">භාෂාව මාරු කරන්න, දැනට %1$s</string>
+    <string name="a11y_state_latched">සක්‍රීයයි</string>
+    <string name="a11y_state_locked">අගුළු දමා ඇත</string>
+    <string name="emoji_skin_tone_default">පෙරනිමි සමේ පැහැය</string>
+    <string name="emoji_skin_tone_light">ලා සමේ පැහැය</string>
+    <string name="emoji_skin_tone_medium_light">මධ්‍යම-ලා සමේ පැහැය</string>
+    <string name="emoji_skin_tone_medium">මධ්‍යම සමේ පැහැය</string>
+    <string name="emoji_skin_tone_medium_dark">මධ්‍යම-තද සමේ පැහැය</string>
+    <string name="emoji_skin_tone_dark">තද සමේ පැහැය</string>
+    <string name="color_picker_red_slider">රතු පැහැ තීරුව</string>
+    <string name="color_picker_green_slider">කොළ පැහැ තීරුව</string>
+    <string name="color_picker_blue_slider">නිල් පැහැ තීරුව</string>
 </resources>

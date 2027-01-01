@@ -14,6 +14,8 @@ public final class VibratorCompat
 {
   public static void vibrate(View v, Config config)
   {
+    if (v == null || config == null)
+      return;
     if (config.vibrate_custom)
     {
       if (config.vibrate_duration > 0)
@@ -21,32 +23,14 @@ public final class VibratorCompat
     }
     else
     {
-      boolean done = false;
+      // Respect Android's system touch-feedback setting (no FLAG_IGNORE_VIEW_SETTING,
+      // and no forced hardware fallback when the user disabled system haptics).
       try
       {
-        done = v.performHapticFeedback(
-            HapticFeedbackConstants.KEYBOARD_TAP,
-            HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+        if (!v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP))
+          v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
       }
-      catch (Throwable t) {}
-
-      if (!done)
-      {
-        try
-        {
-          done = v.performHapticFeedback(
-              HapticFeedbackConstants.VIRTUAL_KEY,
-              HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-        }
-        catch (Throwable t) {}
-      }
-
-      // If system haptics failed (e.g. system touch feedback disabled on device, or OEM suppressed it)
-      // fallback to gentle hardware vibration (30ms)
-      if (!done)
-      {
-        vibrator_vibrate(v, 30, false);
-      }
+      catch (Throwable _t) {}
     }
   }
 

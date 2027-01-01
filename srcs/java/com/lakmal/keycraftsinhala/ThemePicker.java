@@ -175,6 +175,7 @@ final class ThemePicker
     final EditText searchInput = new EditText(context);
     searchInput.setHint(getStringSafe(context, R.string.pref_theme_search_hint, "Search themes…"));
     searchInput.setSingleLine(true);
+    searchInput.setMinHeight(dp(context, 48));
     searchInput.setTextSize(14);
     searchInput.setBackground(rounded(palette.inputBackground, dp(context, 8)));
     searchInput.setTextColor(palette.primaryText);
@@ -409,7 +410,8 @@ final class ThemePicker
           hasGradient, gradStart, gradEnd, art, borders);
       holder.previewView = preview;
       card.addView(preview, new LinearLayout.LayoutParams(-1, -2));
-      card.setContentDescription(entryName + (chosen ? ", selected" : ""));
+      card.setContentDescription(entryName);
+      card.setSelected(chosen);
 
       card.setOnClickListener(v -> {
         String prev = selected[0];
@@ -423,7 +425,7 @@ final class ThemePicker
             h.cardBg.setStroke(dp(context, 1), palette.cardBorder);
             h.checkView.setText("");
             h.titleView.setTypeface(null, Typeface.NORMAL);
-            h.cardView.setContentDescription(h.entryName);
+            h.cardView.setSelected(false);
           }
           else if (h.value.equals(value))
           {
@@ -431,7 +433,7 @@ final class ThemePicker
             h.cardBg.setStroke(dp(context, 2), palette.accent);
             h.checkView.setText("✓");
             h.titleView.setTypeface(null, Typeface.BOLD);
-            h.cardView.setContentDescription(h.entryName + ", selected");
+            h.cardView.setSelected(true);
           }
         }
       });
@@ -484,6 +486,7 @@ final class ThemePicker
       chip.setBackground(rounded(isSelected ? palette.accent : palette.chipBackground, dp(context, 16)));
       chip.setTextColor(isSelected ? palette.accentText : palette.primaryText);
       chip.setTypeface(null, isSelected ? Typeface.BOLD : Typeface.NORMAL);
+      chip.setSelected(isSelected);
     }
   }
 

@@ -183,7 +183,7 @@ public class SettingsActivity extends PreferenceActivity
 
   void fallbackEncrypted()
   {
-    // Can't communicate with the user here.
+    Toast.makeText(this, R.string.settings_unlock_required, Toast.LENGTH_LONG).show();
     finish();
   }
 

@@ -128,6 +128,8 @@ def main():
         checks = [
             ("primary key labels", "colorLabel", "colorKey", TEXT_MINIMUM),
             ("secondary key labels", "colorSubLabel", "colorKey", TEXT_MINIMUM),
+            ("action key labels", "colorLabel", "colorKeyAction", TEXT_MINIMUM),
+            ("spacebar labels", "colorLabel", "colorKeySpaceBar", TEXT_MINIMUM),
             ("activated key labels", "colorLabelActivated", "colorKeyActivated", TEXT_MINIMUM),
             ("clipboard action icons", "colorLabel", "colorKeyboard", GRAPHIC_MINIMUM),
         ]

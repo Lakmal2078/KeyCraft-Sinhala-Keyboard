@@ -160,10 +160,22 @@ public class LauncherActivity extends Activity implements Handler.Callback
     addAnimationIfPresent(R.id.launcher_anim_swipe);
     addAnimationIfPresent(R.id.launcher_anim_round_trip);
     addAnimationIfPresent(R.id.launcher_anim_circle);
-    if (_handler != null)
+    if (_handler != null && shouldRunAnimations())
     {
       _handler.removeMessages(0);
       _handler.sendEmptyMessageDelayed(0, 500);
+    }
+  }
+
+  static boolean shouldRunAnimations()
+  {
+    try
+    {
+      return android.animation.ValueAnimator.areAnimatorsEnabled();
+    }
+    catch (Throwable _t)
+    {
+      return true;
     }
   }
 

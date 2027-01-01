@@ -29,7 +29,7 @@
         android:text="@string/emoji_tab_emoji"
         android:textAllCaps="false"
         android:textSize="13sp"
-        android:textColor="?attr/colorLabel"/>
+        android:textColor="?attr/colorLabelActivated"/>
 
     <Button
         android:id="@+id/emoji_tab_stickers"
@@ -96,7 +96,8 @@
       <TextView
           android:id="@+id/emoji_search_input"
           android:layout_width="0dp"
-          android:layout_height="40dp"
+          android:layout_height="48dp"
+          android:minHeight="48dp"
           android:layout_weight="1"
           android:gravity="center_vertical"
           android:hint="@string/emoji_search_keys_hint"
