@@ -1,13 +1,1 @@
-New languages: Latvian (thanks @eandersons), Bulgarian (thanks Zdravko Iskrenov)
-New layouts: Bulgarian traditional, Latvian
-
-The application can now be translated.
-Translations: French, Latvian (thanks @eandersons)
-
-Improve the behavior of the Action key.
-The globe key now opens the keyboard switching dialog.
-The literal tab character can be typed with Fn+Tab.
-Add options to control the spacing between the keys.
-Better integration with the system theme.
-
-Thanks to all the contributors: @Moini, @sdrapha, @eandersons, @Poussinou, Zdravko Iskrenov
+Added 5-row Termux coding layout; hardened dictionary downloads (32 MB cap, fail-closed SHA-256, atomic install), Cdict parser, OTP filtering, incognito emoji suppression, and thumbnail eviction; moved startup I/O and heavy suggestions off the UI thread with canvas ThemePicker previews; verified 447 WCAG contrast pairs across 32 themes; upgraded TalkBack states, 48dp touch targets, system haptics, fontScale, reduced motion, and SwitchPreference settings.
