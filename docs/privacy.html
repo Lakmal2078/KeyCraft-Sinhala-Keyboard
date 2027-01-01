@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KeyCraft Privacy &amp; Open Source</title>
-  <meta name="description" content="Learn how KeyCraft handles keyboard input, optional dictionary downloads and clipboard features. Free, ad-free and open source under GPL-3.0.">
+  <title>KeyCraft Privacy &amp; Open Source · පෞද්ගලිකත්වය</title>
+  <meta name="description" content="Learn how KeyCraft handles keyboard input, encrypted pinned clipboard, optional verified dictionary downloads, and sensitive fields. Free, ad-free and open source under GPL-3.0.">
   <meta name="theme-color" content="#101827">
   <link rel="canonical" href="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/privacy.html">
   <link rel="icon" type="image/png" href="assets/logo-120.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="KeyCraft Privacy &amp; Open Source">
-  <meta property="og:description" content="Understand KeyCraft's on-device Sinhala typing, optional network access, clipboard controls and GPL-3.0 source code.">
+  <meta property="og:description" content="On-device Sinhala typing, AES-256-GCM pinned clipboard, verified optional dictionary downloads, and GPL-3.0 source code.">
   <meta property="og:url" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/privacy.html">
   <meta property="og:image" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg">
   <meta property="og:image:url" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg">
@@ -21,41 +21,162 @@
   <meta property="og:image:alt" content="KeyCraft Sinhala Keyboard showing ආයුබෝවන් as a suggestion for ayubowan">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="KeyCraft Privacy &amp; Open Source">
-  <meta name="twitter:description" content="Understand KeyCraft's on-device Sinhala typing, optional network access, clipboard controls and GPL-3.0 source code.">
+  <meta name="twitter:description" content="On-device Sinhala typing, AES-256-GCM pinned clipboard, verified optional dictionary downloads, and GPL-3.0 source code.">
   <meta name="twitter:image" content="https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/og-keycraft.jpg">
   <meta name="twitter:image:alt" content="KeyCraft Sinhala Keyboard showing ආයුබෝවන් as a suggestion for ayubowan">
   <style>
     :root { color-scheme:dark; --bg:#101827; --panel:#182438; --text:#edf3fb; --muted:#aab8ca; --accent:#69e0c0; --line:#2a3a51; }
-    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--text); font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif; overflow-x:clip; }
-    a { color:var(--accent); text-underline-offset:4px; } a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:6px; } main { width:min(800px,calc(100% - 40px)); margin:0 auto; padding:56px 0 80px; }
-    .back { display:inline-flex; align-items:center; min-height:44px; color:var(--muted); text-decoration:none; } .back:hover { color:var(--accent); } h1 { font-size:clamp(2.2rem,6vw,3.5rem); line-height:1.1; margin:30px 0 12px; letter-spacing:-.04em; }
-    .intro { color:var(--muted); font-size:1.12rem; } h2 { margin:34px 0 8px; font-size:1.35rem; } .panel { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; margin:24px 0; }
-    li { margin:8px 0; } footer { border-top:1px solid var(--line); margin-top:44px; padding-top:20px; color:var(--muted); font-size:.9rem; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.75 system-ui,-apple-system,"Segoe UI","Noto Sans Sinhala",sans-serif; overflow-x:clip; }
+    body[data-lang="en"] .si, body[data-lang="en"] .si-block { display:none !important; }
+    body[data-lang="si"] .en, body[data-lang="si"] .en-block { display:none !important; }
+    a { color:var(--accent); text-underline-offset:4px; }
+    a:focus-visible, button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:8px; }
+    main { width:min(820px,calc(100% - 40px)); margin:0 auto; padding:44px 0 80px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .back { display:inline-flex; align-items:center; min-height:48px; color:var(--muted); text-decoration:none; }
+    .back:hover { color:var(--accent); }
+    .lang-switch { display:inline-flex; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:4px; gap:4px; }
+    .lang-switch button { min-height:40px; min-width:64px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--muted); font:600 14px/1 inherit; cursor:pointer; }
+    .lang-switch button[aria-pressed="true"] { background:var(--accent); color:#0b1721; }
+    h1 { font-size:clamp(2rem,5.5vw,3.2rem); line-height:1.15; margin:28px 0 12px; letter-spacing:-.03em; }
+    .intro { color:var(--muted); font-size:1.1rem; }
+    h2 { margin:34px 0 8px; font-size:1.3rem; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; margin:24px 0; }
+    li { margin:8px 0; }
+    code { background:#0c1422; padding:2px 6px; border-radius:6px; font-size:.92em; }
+    footer { border-top:1px solid var(--line); margin-top:44px; padding-top:20px; color:var(--muted); font-size:.9rem; }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; } }
   </style>
 </head>
-<body>
+<body data-lang="en">
   <main>
-    <a class="back" href="./">← Back to KeyCraft</a>
-    <h1>Privacy &amp; Open Source</h1>
-    <p class="intro">KeyCraft is built to make Sinhala typing useful without ads. This page describes the app behaviour documented in the project and its source code.</p>
-    <div class="panel"><strong>At a glance</strong><ul><li>Free and open source under GNU GPL-3.0.</li><li>No advertisements are included in the app.</li><li>Sinhala transliteration is performed on your device.</li><li>Internet access is used to download optional verified dictionaries when you request them.</li><li>Optional translation opens Google Translate only when you tap Translate.</li></ul></div>
-    <h2>Keyboard input and transliteration</h2>
-    <p>Singlish-to-Sinhala transliteration is processed locally on your Android device. KeyCraft does not send your typing to a remote transliteration service.</p>
-    <h2>Network access and dictionaries</h2>
-    <p>KeyCraft requests internet access so you can download optional verified dictionaries. A dictionary download contacts the configured dictionary source and verifies its SHA-256 digest before installation.</p>
-    <h2>Optional translation shortcut</h2>
-    <p>Tapping the Quick-Action Toolbar Translate button is entirely optional. When no text is selected, it opens the Google Translate app or website without sending typed text. When non-sensitive text is selected, KeyCraft asks for confirmation and then opens <code>https://translate.google.com/</code> in your browser with the selected text. Translation is automatically disabled in password and private/incognito input fields.</p>
-    <h2>Clipboard features</h2>
-    <p>Clipboard History and clipboard previews are optional features controlled through the app's settings. Review those settings and Android clipboard permissions before enabling clipboard-related features. Do not paste sensitive information into apps unless you intend to share it.</p>
-    <h2>Ads, analytics and tracking</h2>
-    <p>KeyCraft contains no ads. This page makes no broader claim about third-party Android services or the behaviour of other apps installed on your device; review the source and your device settings for details relevant to your setup.</p>
-    <h2>Backups</h2>
-    <p>KeyCraft disables Android cloud backup and configures Android to exclude its app data from cloud backup and device-to-device transfer. This includes keyboard settings, learned words, downloaded dictionaries, and pinned clipboard entries. In-memory clipboard history is not persisted.</p>
-    <h2>Open-source code and license</h2>
-    <p>You can inspect, build, modify and contribute to KeyCraft using the public repository. KeyCraft is distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License version 3.0 (GPL-3.0)</a>.</p>
-    <ul><li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard">Source code on GitHub</a></li><li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/blob/main/LICENSE">Full license text</a></li><li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues">Report an issue or ask a question</a></li></ul>
-    <footer>KeyCraft Sinhala Keyboard · <a href="./">Home</a></footer>
+    <div class="topbar">
+      <a class="back" href="./">
+        <span class="en">← Back to KeyCraft</span>
+        <span class="si">← KeyCraft මුල් පිටුවට</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Language / භාෂාව">
+        <button type="button" data-lang-choice="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-choice="si" aria-pressed="false">සිංහල</button>
+      </div>
+    </div>
+
+    <article class="en-block" lang="en">
+      <h1>Privacy &amp; Open Source</h1>
+      <p class="intro">KeyCraft Sinhala Keyboard is built for offline Sinhala typing with zero ads and zero telemetry. Every statement below reflects the current Android implementation.</p>
+
+      <div class="panel">
+        <strong>At a glance</strong>
+        <ul>
+          <li>Free and open source under GNU GPL-3.0, with zero ads and zero analytics SDKs.</li>
+          <li>Sinhala transliteration, next-word prediction, and personal words run locally on your device.</li>
+          <li>Learned words and predictions are stored in Credential-Encrypted storage, outside Android cloud backup.</li>
+          <li>Password and incognito fields disable suggestions, learning, Translate, and recent-emoji persistence.</li>
+          <li>Internet access is used only when you explicitly download optional SHA-256-verified dictionaries.</li>
+        </ul>
+      </div>
+
+      <h2>Keyboard input and on-device learning</h2>
+      <p>Direct Sinhala typing, Singlish transliteration, and next-word predictions run completely offline using the bundled dictionary (<code>assets/dict/si.dict</code>) and local lexicon. KeyCraft never transmits your keystrokes to a remote server.</p>
+      <p>Personal Sinhala words (up to 256 entries) and learned word transitions are stored locally in Android Credential-Encrypted storage after device unlock. You can delete all learned words, transitions, and recent emojis at any time in <strong>Settings -&gt; Clear learned Sinhala data</strong>.</p>
+
+      <h2>Password and incognito field protection</h2>
+      <p>When an app marks an input field as a password or requests private learning (<code>IME_FLAG_NO_PERSONALIZED_LEARNING</code>), KeyCraft automatically hides word suggestions, disables local learning, skips surrounding-text reads during word deletion, disables the Translate shortcut, and stops saving recent emojis to <code>emoji_last_use</code>.</p>
+
+      <h2>Clipboard history and encrypted pins</h2>
+      <p>Volatile clipboard history is optional, stays strictly in memory (never written to disk), expires after your selected duration (capped at 24 hours maximum), and filters likely 4-8 digit OTP codes from both history and suggestion-bar quick paste. Decoded clipboard image thumbnails are evicted from memory whenever history is cleared, disabled, expired, or removed.</p>
+      <p>Pinned clipboard items are stored locally and encrypted with AndroidKeyStore AES-256-GCM (bounded to 50 items and 4,096 characters per entry).</p>
+
+      <h2>Network access and optional dictionary downloads</h2>
+      <p>KeyCraft declares <code>android.permission.INTERNET</code> solely so you can download optional extra language dictionaries from the Dictionaries screen. Downloads require HTTPS, validate the locale identifier against a strict allowlist, enforce a 32 MB compressed stream cap prior to gzip decompression, verify the pinned SHA-256 digest (failing closed as unverified if tampered), validate the binary trie structure, and install atomically.</p>
+
+      <h2>Optional Translate shortcut</h2>
+      <p>Tapping <strong>Translate</strong> on the quick-action toolbar is optional and automatically disabled in sensitive fields. When no text is selected, it opens Google Translate without sending text. When non-sensitive text is selected (up to 2,000 characters), KeyCraft asks for explicit confirmation before opening <code>https://translate.google.com/</code> in your browser, where the URL may appear in browser history.</p>
+
+      <h2>Backups and device transfers</h2>
+      <p>KeyCraft disables Android cloud backup (<code>android:allowBackup="false"</code>) and configures Android to exclude its app data from cloud backup and device-to-device transfer. This includes keyboard settings, learned words, downloaded dictionaries, and pinned clipboard entries.</p>
+
+      <h2>Open-source code and license</h2>
+      <p>You can audit, build, and verify KeyCraft from its public repository under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License version 3.0 (GPL-3.0)</a>.</p>
+      <ul>
+        <li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard">Source code on GitHub</a></li>
+        <li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/blob/main/SECURITY.md">Security policy &amp; APK verification</a></li>
+        <li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/blob/main/LICENSE">Full GPL-3.0 license text</a></li>
+        <li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues">Report an issue or ask a question</a></li>
+      </ul>
+    </article>
+
+    <article class="si-block" lang="si">
+      <h1>පෞද්ගලිකත්වය සහ විවෘත මූලාශ්‍ර</h1>
+      <p class="intro">KeyCraft සිංහල යතුරුපුවරුව දැන්වීම් සහ tracking වලින් තොරව offline සිංහල ටයිප් කිරීම සඳහා නිර්මාණය කර ඇත. පහත සඳහන් සෑම කරුණක්ම වත්මන් Android කේතයට අනුකූල වේ.</p>
+
+      <div class="panel">
+        <strong>කෙටියෙන්</strong>
+        <ul>
+          <li>GNU GPL-3.0 යටතේ නොමිලේ සහ විවෘත මූලාශ්‍ර වේ; දැන්වීම් හෝ analytics නොමැත.</li>
+          <li>සිංහල පරිවර්තනය, ඊළඟ වචන යෝජනා සහ පෞද්ගලික ශබ්දකෝෂය ඔබේ උපාංගය තුළම ක්‍රියා කරයි.</li>
+          <li>ඉගෙනගත් වචන Credential-Encrypted ගබඩාවේ සුරැකෙන අතර Android cloud backup වලින් බැහැර කර ඇත.</li>
+          <li>මුරපද සහ incognito ක්ෂේත්‍රවල යෝජනා, ඉගෙනීම, Translate සහ මෑත emoji සුරැකීම ස්වයංක්‍රීයව නවතී.</li>
+          <li>අන්තර්ජාල අවසරය භාවිත වන්නේ ඔබ ඉල්ලන SHA-256 සත්‍යාපිත අමතර ශබ්දකෝෂ බාගැනීමට පමණි.</li>
+        </ul>
+      </div>
+
+      <h2>යතුරුපුවරු ආදානය සහ උපාංගය තුළ ඉගෙනීම</h2>
+      <p>සෘජු සිංහල ටයිප් කිරීම, Singlish පරිවර්තනය සහ ඊළඟ වචන අනාවැකි යෙදුම සමඟ එන ශබ්දකෝෂය (<code>assets/dict/si.dict</code>) භාවිතයෙන් සම්පූර්ණයෙන්ම offline ක්‍රියා කරයි. ඔබ ටයිප් කරන කිසිවක් දුරස්ථ සේවාදායකයකට නොයවයි.</p>
+      <p>පෞද්ගලික සිංහල වචන (උපරිම 256) සහ ඉගෙනගත් වචන සම්බන්ධතා උපාංගය unlock කළ පසු Android Credential-Encrypted ගබඩාවේ පමණක් තබා ගනී. <strong>සැකසුම් -&gt; ඉගෙනගත් සිංහල දත්ත මකන්න</strong> මගින් ඕනෑම වේලාවක ඒවා සහ මෑත emojis මකා දැමිය හැකිය.</p>
+
+      <h2>මුරපද සහ Incognito ක්ෂේත්‍ර ආරක්ෂාව</h2>
+      <p>යෙදුමක් ආදාන ක්ෂේත්‍රයක් මුරපදයක් ලෙස හෝ පෞද්ගලික ඉගෙනීම අක්‍රිය කළ ක්ෂේත්‍රයක් (<code>IME_FLAG_NO_PERSONALIZED_LEARNING</code>) ලෙස සලකුණු කළ විට, KeyCraft ස්වයංක්‍රීයව වචන යෝජනා සඟවයි, ඉගෙනීම නවතයි, වචන මැකීමේදී අවට පෙළ කියවීම මඟ හරී, Translate අක්‍රිය කරයි, සහ <code>emoji_last_use</code> වෙත මෑත emojis සුරැකීම නවතයි.</p>
+
+      <h2>Clipboard ඉතිහාසය සහ සංකේතනය කළ Pins</h2>
+      <p>තාවකාලික clipboard ඉතිහාසය විකල්ප විශේෂාංගයක් වන අතර memory හි පමණක් රැඳේ (disk වෙත නොලියයි). තෝරාගත් කාලයෙන් (උපරිම පැය 24) පසු කල් ඉකුත් වන අතර, අංක 4-8 OTP කේත ඉතිහාසයෙන් සහ යෝජනා තීරුවෙන් පෙරා හරී. ඉතිහාසය මැකූ විට හෝ අක්‍රිය කළ විට රූප thumbnails cache එකෙන් ඉවත් වේ.</p>
+      <p>Pin කළ clipboard අයිතම AndroidKeyStore AES-256-GCM මගින් සංකේතනය කර උපාංගයේ සුරකී (උපරිම අයිතම 50, අයිතමයකට අකුරු 4,096).</p>
+
+      <h2>අන්තර්ජාල ප්‍රවේශය සහ අමතර ශබ්දකෝෂ</h2>
+      <p><code>android.permission.INTERNET</code> අවසරය භාවිත වන්නේ Dictionaries තිරයෙන් අමතර භාෂා ශබ්දකෝෂ බාගැනීමට පමණි. බාගැනීම් HTTPS මගින් සිදු වන අතර, locale නාමය පරීක්ෂා කිරීම, 32 MB සම්පීඩිත සීමාව, SHA-256 සත්‍යාපනය (වෙනස් කළ ගොනු <code>UNVERIFIED</code> ලෙස ප්‍රතික්ෂේප කිරීම), binary trie වලංගුකරණය සහ atomic ස්ථාපනය ක්‍රියාත්මක වේ.</p>
+
+      <h2>විකල්ප Translate කෙටිමඟ</h2>
+      <p>ක්ෂණික ක්‍රියා තීරුවේ <strong>Translate</strong> බොත්තම විකල්ප වන අතර රහස්‍ය ක්ෂේත්‍රවල අක්‍රිය වේ. පෙළක් තෝරා නොමැති විට Google Translate පමණක් විවෘත කරයි. රහස්‍ය නොවන පෙළක් තෝරා ඇති විට (උපරිම අකුරු 2,000), බ්‍රවුසරයේ <code>https://translate.google.com/</code> විවෘත කිරීමට පෙර අවසර ඉල්ලයි.</p>
+
+      <h2>උපස්ථ (Backups) සහ උපාංග මාරුවීම්</h2>
+      <p>KeyCraft <code>android:allowBackup="false"</code> සකසා ඇති අතර, සැකසුම්, ඉගෙනගත් වචන, බාගත් ශබ්දකෝෂ සහ pin කළ clipboard අයිතම cloud backup සහ උපාංග-අතර මාරුවීම් වලින් බැහැර කර ඇත.</p>
+
+      <h2>විවෘත මූලාශ්‍ර කේතය සහ බලපත්‍රය</h2>
+      <p><a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License v3.0 (GPL-3.0)</a> යටතේ පොදු ගබඩාවෙන් සම්පූර්ණ කේතය පරීක්ෂා කර ගොඩනගා ගත හැකිය.</p>
+      <ul>
+        <li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard">GitHub මූලාශ්‍ර කේතය</a></li>
+        <li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/blob/main/SECURITY.md">ආරක්ෂක ප්‍රතිපත්තිය සහ APK සත්‍යාපනය</a></li>
+        <li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/blob/main/LICENSE">සම්පූර්ණ GPL-3.0 බලපත්‍රය</a></li>
+        <li><a href="https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues">ගැටලුවක් වාර්තා කරන්න හෝ ප්‍රශ්නයක් අසන්න</a></li>
+      </ul>
+    </article>
+
+    <footer>
+      <span class="en">KeyCraft Sinhala Keyboard · <a href="./">Home</a></span>
+      <span class="si">KeyCraft සිංහල යතුරුපුවරුව · <a href="./">මුල් පිටුව</a></span>
+    </footer>
   </main>
+  <script>
+    (() => {
+      const buttons = [...document.querySelectorAll("[data-lang-choice]")];
+      function setLanguage(lang) {
+        const next = lang === "si" ? "si" : "en";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        for (const btn of buttons) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.langChoice === next));
+        }
+        try { localStorage.setItem("keycraft_lang", next); } catch (_) {}
+      }
+      for (const btn of buttons) {
+        btn.addEventListener("click", () => setLanguage(btn.dataset.langChoice));
+      }
+      const params = new URLSearchParams(window.location.search);
+      const saved = (() => { try { return localStorage.getItem("keycraft_lang"); } catch (_) { return null; } })();
+      const initial = params.get("lang") || saved || (navigator.language && navigator.language.startsWith("si") ? "si" : "en");
+      setLanguage(initial);
+    })();
+  </script>
 </body>
 </html>
