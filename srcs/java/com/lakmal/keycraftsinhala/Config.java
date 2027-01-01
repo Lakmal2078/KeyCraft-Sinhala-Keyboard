@@ -20,7 +20,8 @@ import com.lakmal.keycraftsinhala.prefs.LayoutsPreference;
 public class Config
 {
   // Keep in sync with the theme preference's default in res/xml/settings.xml.
-  static final String DEFAULT_THEME = "graphite_pro";
+  public static final String DEFAULT_THEME =
+      com.lakmal.keycraftsinhala.config.ThemeCatalog.DEFAULT_THEME;
 
   /**
    * Width of the Android phones is around 300-600dp in portrait, 600-1400dp in landscape,
@@ -115,8 +116,6 @@ public class Config
   public Cdict current_dictionary = null; // Might be 'null'.
   public Cdict emoji_dictionary = null; // Might be 'null'.
   public String current_dictionary_name = null; // Internal name for the current dictionary
-  /** Whether to show the dictionary switching button in the candidates view. */
-  public boolean should_show_dictionary_switch = false;
   public IKeyEventHandler handler;
   public boolean orientation_landscape = false;
   public boolean foldable_unfolded = false;
@@ -325,110 +324,12 @@ public class Config
 
   static int getThemeId(Resources res, String theme_name)
   {
-    return getThemeId(res, theme_name, null);
+    return com.lakmal.keycraftsinhala.config.ThemeCatalog.resolveStyleId(res, theme_name, null);
   }
 
   static int getThemeId(Resources res, String theme_name, SharedPreferences prefs)
   {
-    int uiMode = (res == null || res.getConfiguration() == null) ? 0 :
-        res.getConfiguration().uiMode;
-    boolean night = isNightMode(uiMode);
-    switch (theme_name)
-    {
-      case "system":
-        if (prefs != null)
-        {
-          String pairTheme = night
-              ? prefs.getString("night_theme", "dark")
-              : prefs.getString("day_theme", "light");
-          if (pairTheme != null && !"system".equals(pairTheme))
-          {
-            return getThemeId(res, pairTheme, null);
-          }
-        }
-        return night ? R.style.Dark : R.style.Light;
-      case "monet":
-        return night ? R.style.MonetDark : R.style.MonetLight;
-      case "light": return R.style.Light;
-      case "black": return R.style.Black;
-      case "oled_black": return R.style.OledBlack;
-      case "dark": return R.style.Dark;
-      case "white": return R.style.White;
-      case "desert": return R.style.Desert;
-      case "jungle": return R.style.Jungle;
-      case "monetlight": return R.style.MonetLight;
-      case "monetdark": return R.style.MonetDark;
-      case "rosepine": return R.style.RosePine;
-      case "everforestlight": return R.style.EverforestLight;
-      case "cobalt": return R.style.Cobalt;
-      case "dracula": return R.style.Dracula;
-      case "catppuccin_mocha": return R.style.CatppuccinMocha;
-      case "catppuccin_latte": return R.style.CatppuccinLatte;
-      case "tokyo_night": return R.style.TokyoNight;
-      case "nord": return R.style.Nord;
-      case "cyberpunk_neon": return R.style.CyberpunkNeon;
-      case "sunset_glow": return R.style.SunsetGlow;
-      case "lanka_maroon": return R.style.LankaMaroon;
-      case "emerald_forest": return R.style.EmeraldForest;
-      case "midnight_purple": return R.style.MidnightPurple;
-      case "midnight_ocean": return R.style.MidnightOcean;
-      case "graphite_pro": return R.style.GraphitePro;
-      case "quiet_teal": return R.style.QuietTeal;
-      case "matrix_green": return R.style.MatrixGreen;
-      case "arctic_blue": return R.style.ArcticBlue;
-      case "royal_gold": return R.style.RoyalGold;
-      case "sinhala_sand": return R.style.SinhalaSand;
-      case "soft_lavender": return R.style.SoftLavender;
-      case "gruvbox_dark": return R.style.GruvboxDark;
-      case "gruvbox_light": return R.style.GruvboxLight;
-      case "solarized_dark": return R.style.SolarizedDark;
-      case "sepia_warm": return R.style.SepiaWarm;
-      case "high_contrast": return R.style.HighContrast;
-      case "high_contrast_yellow": return R.style.HighContrastYellow;
-      case "lanka_blue": return R.style.LankaBlue;
-      case "unexpected_keyboard": return R.style.UnexpectedKeyboard;
-      case "rose_quartz": return R.style.RoseQuartz;
-      case "ocean_breeze": return R.style.OceanBreeze;
-      case "citrus_pop": return R.style.CitrusPop;
-      case "dumbara_weave": return R.style.DumbaraWeave;
-      case "honeycomb": return R.style.Honeycomb;
-      case "school_notebook": return R.style.SchoolNotebook;
-      case "denim_stitch": return R.style.DenimStitch;
-      case "planet_orbit": return R.style.PlanetOrbit;
-      case "copper_night": return R.style.CopperNight;
-      case "berry_noir": return R.style.BerryNoir;
-      case "mint_matcha": return R.style.MintMatcha;
-      case "glass": return R.style.Glass;
-      case "aurora_flow": return R.style.AuroraFlow;
-      case "zen_minimal": return R.style.ZenMinimal;
-      case "soft_3d": return R.style.Soft3D;
-      case "pixel_retro": return R.style.PixelRetro;
-      // Deprecated aliases for backwards compatibility
-      case "epaperblack":
-      case "altblack":
-        return R.style.Black;
-      case "epaper":
-        return R.style.White;
-      case "pine":
-      case "forest_mist":
-        return R.style.EmeraldForest;
-      case "quantum_neon":
-      case "sinhala_tech":
-      case "amoled_cyan":
-        return R.style.CyberpunkNeon;
-      case "cyber_purple":
-        return R.style.MidnightPurple;
-      case "neon_rose":
-      case "gradientpurplepink":
-        return R.style.SunsetGlow;
-      case "sinhala_heritage":
-        return R.style.LankaMaroon;
-      case "aurora":
-      case "ocean_teal":
-        return R.style.MidnightOcean;
-      default:
-        return night ? R.style.Dark : R.style.Light;
-    }
+    return com.lakmal.keycraftsinhala.config.ThemeCatalog.resolveStyleId(res, theme_name, prefs);
   }
 
   private static Typeface get_custom_font(String font_name)
@@ -496,127 +397,20 @@ public class Config
     public void finish_composing();
   }
 
-  /** Config migrations. */
-
-  private static int CONFIG_VERSION = 6;
-
-  /** Map legacy theme preferences to the supported curated theme catalog. */
+  /** Config migrations (delegated to ConfigMigrations & ThemeCatalog). */
   static String migrateThemePreference(String theme)
   {
-    if (theme == null) return DEFAULT_THEME;
-    switch (theme)
-    {
-      case "system": case "dark": case "light": case "black": case "oled_black":
-      case "white": case "monet": case "graphite_pro": case "gruvbox_dark":
-      case "solarized_dark": case "dracula": case "nord": case "tokyo_night":
-      case "catppuccin_mocha": case "catppuccin_latte": case "sinhala_sand":
-      case "lanka_maroon": case "high_contrast":
-      case "dumbara_weave": case "honeycomb": case "school_notebook":
-      case "denim_stitch": case "planet_orbit":
-        return theme;
-      case "monetlight": case "monetdark":
-        return "monet";
-      case "gruvbox_light": case "everforestlight": case "sepia_warm":
-      case "desert": case "soft_lavender": case "rose_quartz": case "ocean_breeze": case "citrus_pop":
-      case "mint_matcha": case "glass": case "soft_3d": case "zen_minimal":
-        return "light";
-      case "epaper": return "white";
-      case "epaperblack": case "altblack": return "black";
-      case "rosepine": case "midnight_purple": case "midnight_ocean":
-      case "arctic_blue": case "cobalt": case "quiet_teal": case "copper_night":
-      case "berry_noir": case "aurora_flow": case "pixel_retro":
-      case "unexpected_keyboard": case "lanka_blue":
-        return "graphite_pro";
-      case "jungle": case "emerald_forest": case "pine": case "forest_mist":
-        return "sinhala_sand";
-      case "cyberpunk_neon": case "matrix_green": case "sunset_glow":
-      case "royal_gold": case "quantum_neon": case "sinhala_tech":
-      case "amoled_cyan": case "cyber_purple": case "neon_rose":
-      case "gradientpurplepink": case "sinhala_heritage": case "aurora":
-      case "ocean_teal":
-        return "lanka_maroon";
-      case "high_contrast_yellow":
-        return "high_contrast";
-      default:
-        return DEFAULT_THEME;
-    }
+    return com.lakmal.keycraftsinhala.config.ThemeCatalog.migrateThemePreference(theme);
   }
 
-  /** Normalize stale values that no longer exist in the numpad preference list. */
   static String migrateShowNumpadPreference(String value)
   {
-    if ("never".equals(value) || "landscape".equals(value) || "always".equals(value))
-      return value;
-    return "never";
+    return com.lakmal.keycraftsinhala.config.ConfigMigrations.migrateShowNumpadPreference(value);
   }
 
   public static void migrate(SharedPreferences prefs)
   {
-    int saved_version = prefs.getInt("version", 0);
-    Logs.debug_config_migration(saved_version, CONFIG_VERSION);
-    if (saved_version == CONFIG_VERSION)
-      return;
-    SharedPreferences.Editor e = prefs.edit();
-    e.putInt("version", CONFIG_VERSION);
-    // Migrations might run on an empty [prefs] for new installs, in this case
-    // they set the default values of complex options.
-    switch (saved_version)
-    {
-      case 0:
-        // Primary, secondary and custom layout options are merged into the new
-        // Layouts option. This also sets the default value.
-        List<LayoutsPreference.Layout> l = new ArrayList<LayoutsPreference.Layout>();
-        l.add(migrate_layout(prefs.getString("layout", "system")));
-        String snd_layout = prefs.getString("second_layout", "none");
-        if (snd_layout != null && !snd_layout.equals("none"))
-          l.add(migrate_layout(snd_layout));
-        String custom_layout = prefs.getString("custom_layout", "");
-        if (custom_layout != null && !custom_layout.equals(""))
-          l.add(LayoutsPreference.CustomLayout.parse(custom_layout));
-        LayoutsPreference.save_to_preferences(e, l);
-        // Fallthrough
-      case 1:
-        boolean add_number_row = prefs.getBoolean("number_row", false);
-        e.putString("number_row", add_number_row ? "no_symbols" : "no_number_row");
-        // Fallthrough
-      case 2:
-        if (!prefs.contains("number_entry_layout")) {
-          e.putString("number_entry_layout", prefs.getBoolean("pin_entry_enabled", true) ? "pin" : "number");
-        }
-        // Fallthrough
-      case 3:
-        // Only migrate this option when the legacy preference exists. On a fresh
-        // install, keep the XML default ("prev") instead of writing "picker".
-        if (prefs.contains("switch_input_immediate"))
-          e.putString("change_method_key_replacement",
-              prefs.getBoolean("switch_input_immediate", false) ? "prev" : "picker");
-        // Fallthrough
-      case 4:
-        // Curate the theme catalog without discarding existing user choices.
-        if (prefs.contains("theme"))
-          e.putString("theme", migrateThemePreference(prefs.getString("theme", DEFAULT_THEME)));
-        if (prefs.contains("day_theme"))
-          e.putString("day_theme", migrateThemePreference(prefs.getString("day_theme", "light")));
-        if (prefs.contains("night_theme"))
-          e.putString("night_theme", migrateThemePreference(prefs.getString("night_theme", "dark")));
-        Set<String> oldFavorites = prefs.getStringSet("favorite_themes", null);
-        if (oldFavorites != null)
-        {
-          Set<String> migratedFavorites = new HashSet<>();
-          for (String favorite : oldFavorites)
-            migratedFavorites.add(migrateThemePreference(favorite));
-          e.putStringSet("favorite_themes", migratedFavorites);
-        }
-        // Fallthrough
-      case 5:
-        // Remove the invalid legacy XML default ("1") from the ListPreference.
-        if (prefs.contains("show_numpad"))
-          e.putString("show_numpad",
-              migrateShowNumpadPreference(prefs.getString("show_numpad", "never")));
-        // Fallthrough
-      default: break;
-    }
-    e.apply();
+    com.lakmal.keycraftsinhala.config.ConfigMigrations.migrate(prefs);
   }
 
   static float parseFloatPref(SharedPreferences prefs, String key, float fallback)
@@ -654,12 +448,5 @@ public class Config
     {
       return fallback;
     }
-  }
-
-  private static LayoutsPreference.Layout migrate_layout(String name)
-  {
-    if (name == null || name.equals("system"))
-      return new LayoutsPreference.SystemLayout();
-    return new LayoutsPreference.NamedLayout(name);
   }
 }

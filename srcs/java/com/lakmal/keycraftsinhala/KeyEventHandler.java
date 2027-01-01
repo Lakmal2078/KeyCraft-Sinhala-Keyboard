@@ -143,16 +143,7 @@ public final class KeyEventHandler
 
   private static boolean is_ascii_letters(String s)
   {
-    if (s == null || s.isEmpty())
-      return false;
-    int len = s.length();
-    for (int i = 0; i < len; i++)
-    {
-      char c = s.charAt(i);
-      if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')))
-        return false;
-    }
-    return true;
+    return Utils.isAsciiLetters(s);
   }
 
   /** Editing just started. */
@@ -1176,67 +1167,16 @@ public final class KeyEventHandler
 
   void evaluate_macro(KeyValue[] keys)
   {
-    if (keys.length == 0)
-      return;
-    // Ignore modifiers that are activated at the time the macro is evaluated
-    mods_changed(Pointers.Modifiers.EMPTY);
-    evaluate_macro_loop(keys, 0, Pointers.Modifiers.EMPTY, _autocap.pause());
-  }
-
-  /** Evaluate the macro iteratively to prevent stack recursion overhead during long sequences. */
-  void evaluate_macro_loop(final KeyValue[] keys, int i, Pointers.Modifiers mods, final boolean autocap_paused)
-  {
-    while (i < keys.length)
-    {
-      boolean should_delay = false;
-      KeyValue kv = KeyModifier.modify_no_modmap(keys[i], mods);
-      if (kv != null)
-      {
-        if (kv.hasFlagsAny(KeyValue.FLAG_LATCH))
+    new com.lakmal.keycraftsinhala.input.MacroEvaluator(
+        new com.lakmal.keycraftsinhala.input.MacroEvaluator.Host()
         {
-          // Non-special latchable keys clear latched modifiers
-          if (!kv.hasFlagsAny(KeyValue.FLAG_SPECIAL))
-            mods = Pointers.Modifiers.EMPTY;
-          mods = mods.with_extra_mod(kv);
-        }
-        else
-        {
-          key_down(kv, false);
-          key_up(kv, mods);
-          mods = Pointers.Modifiers.EMPTY;
-        }
-        should_delay = wait_after_macro_key(kv);
-      }
-      i++;
-      if (should_delay)
-      {
-        final int nextI = i;
-        final Pointers.Modifiers nextMods = mods;
-        _recv.getHandler().postDelayed(new Runnable() {
-          public void run()
-          {
-            evaluate_macro_loop(keys, nextI, nextMods, autocap_paused);
-          }
-        }, 1000/30);
-        return;
-      }
-    }
-    _autocap.unpause(autocap_paused);
-  }
-
-  boolean wait_after_macro_key(KeyValue kv)
-  {
-    switch (kv.getKind())
-    {
-      case Keyevent:
-      case Editing:
-      case Event:
-        return true;
-      case Slider:
-        return _move_cursor_force_fallback;
-      default:
-        return false;
-    }
+          @Override public void modsChanged(Pointers.Modifiers mods) { mods_changed(mods); }
+          @Override public void keyDown(KeyValue kv, boolean isSwipe) { key_down(kv, isSwipe); }
+          @Override public void keyUp(KeyValue kv, Pointers.Modifiers mods) { key_up(kv, mods); }
+          @Override public Handler getHandler() { return _recv.getHandler(); }
+          @Override public boolean isMoveCursorForceFallback() { return _move_cursor_force_fallback; }
+        },
+        _autocap).evaluate(keys);
   }
 
   /** Repeat calls to [send_key_down_up]. */

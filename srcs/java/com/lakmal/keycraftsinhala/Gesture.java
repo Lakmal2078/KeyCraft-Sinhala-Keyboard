@@ -7,11 +7,24 @@ public final class Gesture
   int current_dir;
 
   State state;
+  private final int _circle_sensitivity;
 
   public Gesture(int starting_direction)
   {
+    this(starting_direction, defaultCircleSensitivity());
+  }
+
+  public Gesture(int starting_direction, int circle_sensitivity)
+  {
     current_dir = starting_direction;
     state = State.Swiped;
+    _circle_sensitivity = Math.max(1, circle_sensitivity);
+  }
+
+  private static int defaultCircleSensitivity()
+  {
+    Config cfg = Config.globalConfig();
+    return cfg != null ? cfg.circle_sensitivity : ROTATION_THRESHOLD;
   }
 
   enum State
@@ -86,7 +99,7 @@ public final class Gesture
     switch (state)
     {
       case Swiped:
-        if (Math.abs(d) < Config.globalConfig().circle_sensitivity)
+        if (Math.abs(d) < _circle_sensitivity)
           return false;
         // Start a rotation
         state = (clockwise) ?

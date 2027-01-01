@@ -15,6 +15,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 import juloo.cdict.Cdict;
 import com.lakmal.keycraftsinhala.dict.Dictionaries;
 import com.lakmal.keycraftsinhala.Config;
@@ -27,6 +28,7 @@ import com.lakmal.keycraftsinhala.SinhalaLearner;
 import com.lakmal.keycraftsinhala.SinhalaText;
 import com.lakmal.keycraftsinhala.SmartSnippets;
 import com.lakmal.keycraftsinhala.SinhalaTransliterator;
+import com.lakmal.keycraftsinhala.Utils;
 
 /** Keep track of the word being typed and provide suggestions for
     [CandidatesView]. */
@@ -42,6 +44,12 @@ public final class Suggestions
   private Executor _asyncExecutor;
   private Handler _mainHandler;
   private final AtomicLong _querySeq = new AtomicLong(0);
+  private Supplier<String> _clipboardSupplier = ClipboardHistoryService::get_current_clip;
+
+  public void setClipboardSupplier(Supplier<String> supplier)
+  {
+    _clipboardSupplier = (supplier != null) ? supplier : ClipboardHistoryService::get_current_clip;
+  }
 
   public void setAsyncExecutor(Executor executor, Handler mainHandler)
   {
@@ -155,7 +163,7 @@ public final class Suggestions
     if (_enabled && _config.clipboard_suggestion_enabled
         && !_config.editor_config.is_no_suggestions && VERSION.SDK_INT >= 24)
     {
-      String clip = ClipboardHistoryService.get_current_clip();
+      String clip = _clipboardSupplier.get();
       if (should_show_clipboard_suggestion(clip))
       {
         clipboard_full_text = clip;
@@ -238,7 +246,7 @@ public final class Suggestions
         return;
       }
     }
-    if (_config.sinhala_transliteration && _config.editor_config.isProseField() && is_ascii_letters(word))
+    if (_config.sinhala_transliteration && _config.editor_config.isProseField() && Utils.isAsciiLetters(word))
     {
       SinhalaLearner learner = (_config.editor_config != null
           && _config.editor_config.is_sensitive_input) ? null : _sinhala_learner;
@@ -589,24 +597,11 @@ public final class Suggestions
     return false;
   }
 
-  private static boolean is_ascii_letters(String s)
-  {
-    if (s == null || s.isEmpty())
-      return false;
-    for (int i = 0; i < s.length(); i++)
-    {
-      char c = s.charAt(i);
-      if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')))
-        return false;
-    }
-    return true;
-  }
-
   /** Suppress the current clipboard preview after the user pastes it. */
   public void dismiss_clipboard_suggestion()
   {
     dismissed_clipboard_text = clipboard_full_text != null
-        ? clipboard_full_text : ClipboardHistoryService.get_current_clip();
+        ? clipboard_full_text : _clipboardSupplier.get();
   }
 
   /** Clear cached dismissed-clipboard text when leaving an input session. */
@@ -617,7 +612,7 @@ public final class Suggestions
   }
 
   /** Returns false for empty clips and for the clip whose preview was dismissed. */
-  boolean should_show_clipboard_suggestion(String clip)
+  public boolean should_show_clipboard_suggestion(String clip)
   {
     if (clip == null || clip.trim().isEmpty())
       return false;

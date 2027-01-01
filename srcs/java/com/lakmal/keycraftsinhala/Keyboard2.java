@@ -826,8 +826,6 @@ public class Keyboard2 extends InputMethodService
 
   private void refresh_current_dictionary()
   {
-    _config.should_show_dictionary_switch =
-      (_config.device_locales.installed.size() > 0);
     String dict_name = _dictionaries.get_selected(_config);
     if (dict_name == null)
       dict_name = (_config.device_locales.default_ != null) ?
@@ -861,7 +859,7 @@ public class Keyboard2 extends InputMethodService
 
   static boolean shouldCollapseEmptyCandidatesBar(EditorInfo info)
   {
-    return info != null && CandidatesView.is_terminal_package(info.packageName);
+    return info != null && com.lakmal.keycraftsinhala.suggestions.SuggestionPolicy.is_terminal_package(info.packageName);
   }
 
   static boolean shouldShowCandidatesBar(boolean canShowCandidates, boolean showToolbar,
@@ -1095,7 +1093,7 @@ public class Keyboard2 extends InputMethodService
   @Override
   public void onStartInputView(EditorInfo info, boolean restarting)
   {
-    _config.editor_config.refresh(info, getResources());
+    _config.editor_config.refresh(info, getResources(), _config.suggestions_enabled);
     refresh_config_and_layout();
     setInputView(_keyboard_container_view);
     Logs.debug_startup_input_view(info, _config);
@@ -1123,80 +1121,9 @@ public class Keyboard2 extends InputMethodService
     updateSoftInputWindowLayoutParams();
   }
 
-  private void updateSoftInputWindowLayoutParams() {
-    final android.app.Dialog dialog = getWindow();
-    final Window window = (dialog != null) ? dialog.getWindow() : null;
-    if (window == null)
-      return;
-    // On API >= 35, Keyboard2View behaves as edge-to-edge
-    // APIs 30 to 34 have visual artifact when edge-to-edge is enabled
-    if (VERSION.SDK_INT >= 35)
-    {
-      WindowManager.LayoutParams wattrs = window.getAttributes();
-      if (wattrs != null)
-      {
-        wattrs.layoutInDisplayCutoutMode =
-          WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        // Allow to draw behind system bars
-        wattrs.setFitInsetsTypes(0);
-        window.setAttributes(wattrs);
-      }
-      window.setDecorFitsSystemWindows(false);
-    }
-    updateLayoutHeightOf(window, ViewGroup.LayoutParams.MATCH_PARENT);
-    final View inputArea = window.findViewById(android.R.id.inputArea);
-    if (inputArea == null)
-      return;
-    final ViewParent parent = inputArea.getParent();
-    if (!(parent instanceof View))
-      return;
-    final View inputAreaParent = (View) parent;
-
-    updateLayoutHeightOf(
-            inputAreaParent,
-            isFullscreenMode()
-                    ? ViewGroup.LayoutParams.MATCH_PARENT
-                    : ViewGroup.LayoutParams.WRAP_CONTENT);
-    updateLayoutGravityOf(inputAreaParent, Gravity.BOTTOM);
-  }
-
-  private static void updateLayoutHeightOf(final Window window, final int layoutHeight) {
-    if (window == null)
-      return;
-    final WindowManager.LayoutParams params = window.getAttributes();
-    if (params != null && params.height != layoutHeight) {
-      params.height = layoutHeight;
-      window.setAttributes(params);
-    }
-  }
-
-  private static void updateLayoutHeightOf(final View view, final int layoutHeight) {
-    if (view == null)
-      return;
-    final ViewGroup.LayoutParams params = view.getLayoutParams();
-    if (params != null && params.height != layoutHeight) {
-      params.height = layoutHeight;
-      view.setLayoutParams(params);
-    }
-  }
-
-  private static void updateLayoutGravityOf(final View view, final int layoutGravity) {
-    if (view == null)
-      return;
-    final ViewGroup.LayoutParams lp = view.getLayoutParams();
-    if (lp instanceof LinearLayout.LayoutParams) {
-      final LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) lp;
-      if (params.gravity != layoutGravity) {
-        params.gravity = layoutGravity;
-        view.setLayoutParams(params);
-      }
-    } else if (lp instanceof FrameLayout.LayoutParams) {
-      final FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) lp;
-      if (params.gravity != layoutGravity) {
-        params.gravity = layoutGravity;
-        view.setLayoutParams(params);
-      }
-    }
+  private void updateSoftInputWindowLayoutParams()
+  {
+    com.lakmal.keycraftsinhala.ime.SoftInputWindowHelper.apply(getWindow(), isFullscreenMode());
   }
 
   @Override

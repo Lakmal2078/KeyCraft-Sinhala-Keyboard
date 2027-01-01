@@ -28,6 +28,20 @@ public final class Utils
     return s.substring(0, i).toUpperCase(Locale.getDefault()) + s.substring(i);
   }
 
+  /** True when [s] is non-empty and consists strictly of ASCII letters A–Z / a–z. */
+  public static boolean isAsciiLetters(String s)
+  {
+    if (s == null || s.isEmpty())
+      return false;
+    for (int i = 0; i < s.length(); i++)
+    {
+      char c = s.charAt(i);
+      if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')))
+        return false;
+    }
+    return true;
+  }
+
   /** Like [dialog.show()] but properly configure layout params when called
       from an IME. [token] is the input view's [getWindowToken()]. */
   public static void show_dialog_on_ime(AlertDialog dialog,
