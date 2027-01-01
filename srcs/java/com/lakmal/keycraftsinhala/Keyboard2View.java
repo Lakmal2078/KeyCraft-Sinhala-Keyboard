@@ -79,10 +79,16 @@ public class Keyboard2View extends View
 
   private PopupWindow _previewPopup;
   private TextView _previewText;
+  private GradientDrawable _previewBg;
   private final int[] _windowLocation = new int[2];
   private final RectF _previewKeyRect = new RectF();
 
-  private static RectF _tmpRect = new RectF();
+  private final RectF _tmpRect = new RectF();
+  private Theme _cachedTcTheme;
+  private KeyboardData _cachedTcKeyboard;
+  private float _cachedTcKeyWidth = Float.NaN;
+  private float _cachedTcMaxRowHeight = Float.NaN;
+  private int _cachedTcStyleHash = 0;
 
   enum Vertical
   {
@@ -436,7 +442,19 @@ public class Keyboard2View extends View
         ? Float.POSITIVE_INFINITY
         : resolveMaxRowHeight(availableHeight, _config.marginTop + _marginBottom,
             _keyboard.keysHeight);
-    _tc = new Theme.Computed(_theme, _config, _keyWidth, _keyboard, maxRowHeight);
+    int styleHash = computeTcStyleHash();
+    if (_tc == null || _cachedTcTheme != _theme || _cachedTcKeyboard != _keyboard
+        || Float.compare(_cachedTcKeyWidth, _keyWidth) != 0
+        || Float.compare(_cachedTcMaxRowHeight, maxRowHeight) != 0
+        || _cachedTcStyleHash != styleHash)
+    {
+      _tc = new Theme.Computed(_theme, _config, _keyWidth, _keyboard, maxRowHeight);
+      _cachedTcTheme = _theme;
+      _cachedTcKeyboard = _keyboard;
+      _cachedTcKeyWidth = _keyWidth;
+      _cachedTcMaxRowHeight = maxRowHeight;
+      _cachedTcStyleHash = styleHash;
+    }
     // Compute the size of labels based on the width or the height of keys. The
     // margin around keys is taken into account. Keys normal aspect ratio is
     // assumed to be 3/2 for a 10 columns layout. It's generally more, the
@@ -1029,11 +1047,14 @@ public class Keyboard2View extends View
         : (_theme.activatedColor != 0 ? _theme.activatedColor : Theme.getContrastColor(bgColor));
     int borderColor = Theme.blend(bgColor, fgColor, 0.25f);
 
-    GradientDrawable bg = new GradientDrawable();
-    bg.setColor(bgColor);
-    bg.setCornerRadius(Math.max(10f * dm.density, _tc.key.border_radius * 1.2f));
-    bg.setStroke(Math.max(1, (int) (1.5f * dm.density)), borderColor);
-    _previewText.setBackground(bg);
+    if (_previewBg == null)
+    {
+      _previewBg = new GradientDrawable();
+      _previewText.setBackground(_previewBg);
+    }
+    _previewBg.setColor(bgColor);
+    _previewBg.setCornerRadius(Math.max(10f * dm.density, _tc.key.border_radius * 1.2f));
+    _previewBg.setStroke(Math.max(1, (int) (1.5f * dm.density)), borderColor);
     _previewText.setElevation(6f * dm.density);
     _previewText.setTextColor(fgColor);
     _previewText.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(_mainLabelSize * 1.35f, 22f * dm.density));
@@ -1065,6 +1086,31 @@ public class Keyboard2View extends View
     } catch (Exception ignored) {
       hidePreviewPopup();
     }
+  }
+
+  private int computeTcStyleHash()
+  {
+    int h = 17;
+    h = 31 * h + Float.floatToIntBits(_config.marginTop);
+    h = 31 * h + Float.floatToIntBits(_config.margin_bottom);
+    h = 31 * h + Float.floatToIntBits(_config.keyboard_rows_height_pixels);
+    h = 31 * h + Float.floatToIntBits(_config.key_vertical_margin);
+    h = 31 * h + Float.floatToIntBits(_config.key_horizontal_margin);
+    h = 31 * h + _config.screenHeightPixels;
+    h = 31 * h + (_config.custom_colors_enabled ? 1 : 0);
+    h = 31 * h + _config.custom_bg_color;
+    h = 31 * h + _config.custom_accent_color;
+    h = 31 * h + _config.keyboardOpacity;
+    h = 31 * h + _config.keyOpacity;
+    h = 31 * h + _config.keyActivatedOpacity;
+    h = 31 * h + _config.labelBrightness;
+    h = 31 * h + (_config.borderConfig ? 1 : 0);
+    h = 31 * h + Float.floatToIntBits(_config.customBorderRadius);
+    h = 31 * h + Float.floatToIntBits(_config.customBorderLineWidth);
+    h = 31 * h + (_config.high_contrast_labels ? 1 : 0);
+    h = 31 * h + (_config.keyShape != null ? _config.keyShape.hashCode() : 0);
+    h = 31 * h + (_config.custom_font != null ? System.identityHashCode(_config.custom_font) : 0);
+    return h;
   }
 
   /** Draw borders and background of the key. */
@@ -1122,17 +1168,15 @@ public class Keyboard2View extends View
     {
       if (tc == _tc.key_action || tc == _tc.key_activated || isKeyDown)
       {
-        int text = Theme.getContrastColor(_config.custom_accent_color);
-        return sublabel ? Theme.adjustLight(text, 0.35f) : text;
+        return sublabel ? _tc.customAccentSubText : _tc.customAccentText;
       }
       else
       {
-        int text = Theme.getContrastColor(_config.custom_bg_color);
         if (sublabel)
-          return Theme.adjustLight(text, 0.35f);
+          return _tc.customBgSubText;
         if (k.hasFlagsAny(KeyValue.FLAG_SECONDARY | KeyValue.FLAG_GREYED))
-          return Theme.adjustLight(text, 0.5f);
-        return text;
+          return _tc.customBgSecondaryText;
+        return _tc.customBgText;
       }
     }
     if (isKeyDown)

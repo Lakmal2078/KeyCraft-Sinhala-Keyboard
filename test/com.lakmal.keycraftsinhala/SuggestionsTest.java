@@ -1,9 +1,17 @@
 package com.lakmal.keycraftsinhala;
 
+import android.os.Handler;
 import com.lakmal.keycraftsinhala.suggestions.Suggestions;
+import com.lakmal.keycraftsinhala.transliteration.PhoneticRule;
+import com.lakmal.keycraftsinhala.transliteration.PhoneticRuleSet;
+import java.io.File;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import juloo.cdict.Cdict;
 import org.junit.Before;
 import org.junit.Test;
-import java.util.Arrays;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
@@ -136,5 +144,88 @@ public class SuggestionsTest
 
     assertEquals(0, suggestions.count);
     assertFalse(Arrays.asList(suggestions.suggestions).contains("සිංහලවචනය"));
+  }
+
+  @Test
+  public void staleAsyncSuggestionResultNeverOverwritesNewerQuery() throws Exception
+  {
+    File dictFile = new File("assets/dict/si.dict");
+    assertTrue(dictFile.exists());
+    Cdict[] dicts = Cdict.of_bytes(Files.readAllBytes(dictFile.toPath()));
+    config.current_dictionary_name = "si";
+    config.current_dictionary = dicts[0];
+
+    List<Runnable> queuedBg = new ArrayList<>();
+    Handler immediateMain = mock(Handler.class);
+    when(immediateMain.post(any(Runnable.class))).thenAnswer(inv -> {
+      ((Runnable) inv.getArgument(0)).run();
+      return true;
+    });
+    suggestions.setAsyncExecutor(queuedBg::add, immediateMain);
+    suggestions.started();
+    clearInvocations(callback);
+
+    // Fire an earlier query ("ක") followed immediately by a newer query ("කර").
+    suggestions.currently_typed_word("ක");
+    suggestions.currently_typed_word("කර");
+    assertEquals(2, queuedBg.size());
+
+    // Newer task finishes first and publishes "කර" candidates.
+    queuedBg.get(1).run();
+    assertTrue(suggestions.count > 0);
+    String[] newerSnapshot = Arrays.copyOf(suggestions.suggestions, suggestions.count);
+    for (String s : newerSnapshot)
+      assertTrue("Expected newer prefix match for කර, got: " + s, s.startsWith("කර"));
+
+    // Stale task runs late: must be completely discarded without invoking callback or clobbering suggestions.
+    clearInvocations(callback);
+    queuedBg.get(0).run();
+    verifyNoInteractions(callback);
+    assertEquals(newerSnapshot.length, suggestions.count);
+    assertArrayEquals(newerSnapshot, Arrays.copyOf(suggestions.suggestions, suggestions.count));
+  }
+
+  @Test
+  public void phoneticRuleSetBucketLookupPreservesNdhRuleAndReusesInstances()
+  {
+    String[][] rules = {
+      { "nd", "ඳ" },
+      { "ndh", "ඳ" },
+      { "n", "න" },
+      { "th", "ත" },
+      { "t", "ට" }
+    };
+    PhoneticRule first = PhoneticRuleSet.findLongestMatch("ndha", 0, rules);
+    PhoneticRule second = PhoneticRuleSet.findLongestMatch("ndha", 0, rules);
+    assertNotNull(first);
+    assertEquals("ndh", first.input);
+    assertSame("Expected cached PhoneticRule instance (zero allocation)", first, second);
+
+    PhoneticRule ndOnly = PhoneticRuleSet.findLongestMatch("nda", 0, rules);
+    assertNotNull(ndOnly);
+    assertEquals("nd", ndOnly.input);
+
+    // Ensure "nd" does not match when input starts with "ndh" even if "ndh" isn't in the rule table.
+    String[][] withoutNdh = { { "nd", "ඳ" }, { "n", "න" } };
+    PhoneticRule guarded = PhoneticRuleSet.findLongestMatch("ndha", 0, withoutNdh);
+    assertNotNull(guarded);
+    assertEquals("n", guarded.input);
+  }
+
+  @Test
+  public void emptyPointersReturnsSingletonEmptyModifiers()
+  {
+    Pointers pointers = new Pointers(mock(Pointers.IPointerEventHandler.class), config);
+    assertSame(Pointers.Modifiers.EMPTY, pointers.getModifiers());
+  }
+
+  @Test
+  public void transientPreferenceKeysSkipFullLayoutRebuild()
+  {
+    assertTrue(Keyboard2.isTransientPreferenceKey("floating_offset_x"));
+    assertTrue(Keyboard2.isTransientPreferenceKey("floating_offset_y"));
+    assertFalse(Keyboard2.isTransientPreferenceKey("theme"));
+    assertFalse(Keyboard2.isTransientPreferenceKey("floating_keyboard"));
+    assertFalse(Keyboard2.isTransientPreferenceKey(null));
   }
 }

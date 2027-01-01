@@ -46,6 +46,8 @@ public final class Pointers implements Handler.Callback
   private Modifiers getModifiers(boolean skip_latched)
   {
     int n_ptrs = _ptrs.size();
+    if (n_ptrs == 0)
+      return Modifiers.EMPTY;
     KeyValue[] mods = new KeyValue[n_ptrs];
     int n_mods = 0;
     for (int i = 0; i < n_ptrs; i++)
@@ -56,7 +58,7 @@ public final class Pointers implements Handler.Callback
             && (p.flags & FLAG_P_LOCKED) == 0))
         mods[n_mods++] = p.value;
     }
-    return Modifiers.ofArray(mods, n_mods);
+    return n_mods == 0 ? Modifiers.EMPTY : Modifiers.ofArray(mods, n_mods);
   }
 
   public void clear()

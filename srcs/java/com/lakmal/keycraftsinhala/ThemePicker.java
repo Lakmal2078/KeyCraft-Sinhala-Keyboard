@@ -6,7 +6,12 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
@@ -161,7 +166,7 @@ final class ThemePicker
     final TextView titleView;
     final TextView starView;
     final TextView checkView;
-    final List<GradientDrawable> keyBackgrounds = new ArrayList<>();
+    MiniKeyboardPreviewView previewView;
 
     CardHolder(String value, String entryName, ThemeCategory category,
         LinearLayout cardView, GradientDrawable cardBg,
@@ -325,14 +330,10 @@ final class ThemePicker
     borderSwitch.setPadding(dp(context, 4), dp(context, 8), dp(context, 4), dp(context, 8));
     borderSwitch.setOnCheckedChangeListener((button, checked) -> {
       borders[0] = checked;
-      int borderStroke = dp(context, 1);
-      int borderColor = checked ? 0x66808080 : 0x00000000;
       for (CardHolder holder : cardHolders)
       {
-        for (GradientDrawable keyBg : holder.keyBackgrounds)
-        {
-          keyBg.setStroke(borderStroke, borderColor);
-        }
+        if (holder.previewView != null)
+          holder.previewView.setShowBorders(checked);
       }
     });
     root.addView(borderSwitch, new LinearLayout.LayoutParams(-1, -2));
@@ -448,69 +449,12 @@ final class ThemePicker
       titleRow.addView(check, new LinearLayout.LayoutParams(dp(context, 30), -2));
       card.addView(titleRow);
 
-      LinearLayout keyboard = new LinearLayout(context);
-      keyboard.setOrientation(LinearLayout.VERTICAL);
-      keyboard.setPadding(dp(context, 5), dp(context, 6), dp(context, 5), dp(context, 6));
-      if (hasGradient)
-      {
-        GradientDrawable gradBg = new GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM, new int[] { gradStart, gradEnd });
-        gradBg.setCornerRadius(dp(context, 8));
-        keyboard.setBackground(gradBg);
-      }
-      else
-      {
-        keyboard.setBackground(rounded(keyboardColor, dp(context, 8)));
-      }
-      String[][] rows = {
-        { "q", "w", "e", "r", "t", "y", "u", "i", "o", "p" },
-        { "a", "s", "d", "f", "g", "h", "j", "k", "l" },
-        { "⇧", "z", "x", "c", "v", "b", "n", "m", "⌫" },
-        { "?123", ",", "☻", "සිං / EN", ".", "↵" }
-      };
-
       CardHolder holder = new CardHolder(value, entryName, cat, card, cardBg, title, star, check);
-
-      for (int ri = 0; ri < rows.length; ri++)
-      {
-        LinearLayout row = new LinearLayout(context);
-        row.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, -2);
-        rowLp.bottomMargin = dp(context, 3);
-        for (int ki = 0; ki < rows[ri].length; ki++)
-        {
-          boolean isEnter = (ri == 3 && ki == rows[ri].length - 1);
-          boolean isAction = (ri == 2 && (ki == 0 || ki == rows[ri].length - 1)) || (ri == 3 && ki == 0);
-          boolean isSpace = (ri == 3 && ki == 3);
-          int capColor = isEnter ? activeColor
-              : isAction ? actionKeyColor
-              : isSpace ? spaceKeyColor
-              : keyColor;
-          int capTextColor = isEnter ? Theme.getContrastColor(activeColor) : textColor;
-
-          TextView cap = new TextView(context);
-          cap.setText(rows[ri][ki]);
-          cap.setTextSize(isSpace ? 9 : 11);
-          cap.setSingleLine(true);
-          cap.setGravity(Gravity.CENTER);
-          cap.setTextColor(capTextColor);
-          GradientDrawable keyBg = art == null
-              ? rounded(capColor, dp(context, 4)) : art.preview(capColor);
-          if (borders)
-          {
-            keyBg.setStroke(dp(context, 1), 0x66808080);
-          }
-          cap.setBackground(keyBg);
-          holder.keyBackgrounds.add(keyBg);
-          cap.setPadding(dp(context, 1), 0, dp(context, 1), 0);
-          float weight = isSpace ? 3.2f : (isEnter || isAction ? 1.3f : 1.0f);
-          LinearLayout.LayoutParams keyLp = new LinearLayout.LayoutParams(0, dp(context, ri == 3 ? 25 : 27), weight);
-          keyLp.setMargins(dp(context, 1), 0, dp(context, 1), 0);
-          row.addView(cap, keyLp);
-        }
-        keyboard.addView(row, rowLp);
-      }
-      card.addView(keyboard);
+      MiniKeyboardPreviewView preview = new MiniKeyboardPreviewView(
+          context, keyboardColor, keyColor, textColor, activeColor, actionKeyColor, spaceKeyColor,
+          hasGradient, gradStart, gradEnd, art, borders);
+      holder.previewView = preview;
+      card.addView(preview, new LinearLayout.LayoutParams(-1, -2));
       card.setContentDescription(entryName + (chosen ? ", selected" : ""));
 
       card.setOnClickListener(v -> {
@@ -730,5 +674,158 @@ final class ThemePicker
     drawable.setColor(color);
     drawable.setCornerRadius(radius);
     return drawable;
+  }
+
+  /** Lightweight single-View canvas preview replacing ~34 TextViews per theme card. */
+  static final class MiniKeyboardPreviewView extends View
+  {
+    private static final String[][] ROWS = {
+      { "q", "w", "e", "r", "t", "y", "u", "i", "o", "p" },
+      { "a", "s", "d", "f", "g", "h", "j", "k", "l" },
+      { "⇧", "z", "x", "c", "v", "b", "n", "m", "⌫" },
+      { "?123", ",", "☻", "සිං / EN", ".", "↵" }
+    };
+
+    private final int keyboardColor;
+    private final int keyColor;
+    private final int textColor;
+    private final int activeColor;
+    private final int actionKeyColor;
+    private final int spaceKeyColor;
+    private final int enterTextColor;
+    private final boolean hasGradient;
+    private final int gradStart;
+    private final int gradEnd;
+    private final PatternKeyArt patternArt;
+    private final float density;
+    private boolean showBorders;
+
+    private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint keyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF rect = new RectF();
+    private int lastGradHeight = -1;
+
+    MiniKeyboardPreviewView(Context context, int keyboardColor, int keyColor, int textColor,
+        int activeColor, int actionKeyColor, int spaceKeyColor, boolean hasGradient,
+        int gradStart, int gradEnd, PatternKeyArt patternArt, boolean showBorders)
+    {
+      super(context);
+      this.keyboardColor = keyboardColor;
+      this.keyColor = keyColor;
+      this.textColor = textColor;
+      this.activeColor = activeColor;
+      this.actionKeyColor = actionKeyColor;
+      this.spaceKeyColor = spaceKeyColor;
+      this.enterTextColor = Theme.getContrastColor(activeColor);
+      this.hasGradient = hasGradient;
+      this.gradStart = gradStart;
+      this.gradEnd = gradEnd;
+      this.patternArt = patternArt;
+      this.showBorders = showBorders;
+      this.density = (context != null && context.getResources() != null
+          && context.getResources().getDisplayMetrics() != null)
+          ? context.getResources().getDisplayMetrics().density : 1f;
+
+      bgPaint.setColor(keyboardColor);
+      borderPaint.setStyle(Paint.Style.STROKE);
+      borderPaint.setStrokeWidth(Math.max(1f, density));
+      borderPaint.setColor(0x66808080);
+      textPaint.setTextAlign(Paint.Align.CENTER);
+      setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    void setShowBorders(boolean show)
+    {
+      if (showBorders == show) return;
+      showBorders = show;
+      invalidate();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec)
+    {
+      int h = Math.round((6 + 27 * 3 + 25 + 3 * 4 + 6) * density);
+      int w = getDefaultSize(Math.round(280 * density), widthMeasureSpec);
+      setMeasuredDimension(w, resolveSize(h, heightMeasureSpec));
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas)
+    {
+      int w = getWidth();
+      int h = getHeight();
+      if (w <= 0 || h <= 0) return;
+      if (hasGradient && lastGradHeight != h)
+      {
+        bgPaint.setShader(new LinearGradient(0, 0, 0, h, gradStart, gradEnd, Shader.TileMode.CLAMP));
+        lastGradHeight = h;
+      }
+      float bgRadius = 8f * density;
+      rect.set(0, 0, w, h);
+      canvas.drawRoundRect(rect, bgRadius, bgRadius, bgPaint);
+
+      float padH = 5f * density;
+      float padV = 6f * density;
+      float rowGap = 3f * density;
+      float keyGap = 2f * density;
+      float keyRadius = 4f * density;
+      float usableW = Math.max(1f, w - padH * 2f);
+      float y = padV;
+
+      for (int ri = 0; ri < ROWS.length; ri++)
+      {
+        String[] row = ROWS[ri];
+        float rowH = (ri == 3 ? 25f : 27f) * density;
+        float totalWeight = 0f;
+        for (int ki = 0; ki < row.length; ki++)
+          totalWeight += keyWeight(ri, ki, row.length);
+        float x = padH;
+        for (int ki = 0; ki < row.length; ki++)
+        {
+          float kw = usableW * (keyWeight(ri, ki, row.length) / totalWeight);
+          float kx = x + keyGap * 0.5f;
+          float drawW = Math.max(1f, kw - keyGap);
+          boolean isEnter = (ri == 3 && ki == row.length - 1);
+          boolean isAction = (ri == 2 && (ki == 0 || ki == row.length - 1)) || (ri == 3 && ki == 0);
+          boolean isSpace = (ri == 3 && ki == 3);
+          int capColor = isEnter ? activeColor
+              : isAction ? actionKeyColor
+              : isSpace ? spaceKeyColor
+              : keyColor;
+          keyPaint.setColor(capColor);
+          if (patternArt != null)
+          {
+            patternArt.draw(canvas, kx, y, Math.round(drawW), Math.round(rowH),
+                keyPaint, showBorders ? borderPaint : null, 0f);
+          }
+          else
+          {
+            rect.set(kx, y, kx + drawW, y + rowH);
+            canvas.drawRoundRect(rect, keyRadius, keyRadius, keyPaint);
+            if (showBorders)
+              canvas.drawRoundRect(rect, keyRadius, keyRadius, borderPaint);
+          }
+          textPaint.setColor(isEnter ? enterTextColor : textColor);
+          textPaint.setTextSize((isSpace ? 9f : 11f) * density);
+          Paint.FontMetrics fm = textPaint.getFontMetrics();
+          float textY = y + rowH * 0.5f - (fm.ascent + fm.descent) * 0.5f;
+          canvas.drawText(row[ki], kx + drawW * 0.5f, textY, textPaint);
+          x += kw;
+        }
+        y += rowH + rowGap;
+      }
+    }
+
+    private static float keyWeight(int ri, int ki, int rowLen)
+    {
+      if (ri == 3 && ki == 3) return 3.2f;
+      if ((ri == 3 && ki == rowLen - 1)
+          || (ri == 2 && (ki == 0 || ki == rowLen - 1))
+          || (ri == 3 && ki == 0))
+        return 1.3f;
+      return 1.0f;
+    }
   }
 }

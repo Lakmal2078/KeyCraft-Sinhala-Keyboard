@@ -182,6 +182,11 @@ public class Theme
     public final Key key_action;
     public final Key key_space_bar;
     public final Key key_suggestion;
+    public final int customAccentText;
+    public final int customAccentSubText;
+    public final int customBgText;
+    public final int customBgSubText;
+    public final int customBgSecondaryText;
 
     public Computed(Theme theme, Config config, float keyWidth, KeyboardData layout)
     {
@@ -224,9 +229,23 @@ public class Theme
       key_suggestion = new Key(theme, config, keyWidth, false, KeyboardData.Key.Role.Suggestion);
       indication_paint = init_label_paint(config, null);
       if (config.custom_colors_enabled)
-        indication_paint.setColor(adjustLight(getContrastColor(config.custom_bg_color), 0.35f));
+      {
+        customAccentText = getContrastColor(config.custom_accent_color);
+        customAccentSubText = adjustLight(customAccentText, 0.35f);
+        customBgText = getContrastColor(config.custom_bg_color);
+        customBgSubText = adjustLight(customBgText, 0.35f);
+        customBgSecondaryText = adjustLight(customBgText, 0.5f);
+        indication_paint.setColor(customBgSubText);
+      }
       else
+      {
+        customAccentText = 0;
+        customAccentSubText = 0;
+        customBgText = 0;
+        customBgSubText = 0;
+        customBgSecondaryText = 0;
         indication_paint.setColor(theme.subLabelColor);
+      }
     }
 
     static Paint init_keyboard_background_paint(Theme theme, float height)

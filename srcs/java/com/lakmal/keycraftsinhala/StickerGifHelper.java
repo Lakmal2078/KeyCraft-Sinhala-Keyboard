@@ -246,10 +246,17 @@ final class StickerGifHelper
       stickerGrid.setOnItemClickListener((parent, view, pos, id) -> {
         if (pos < 0 || pos >= STICKERS.length)
           return;
-        Uri uri = getOrCreateStickerUri(emojiPane.getContext(), pos, STICKERS[pos]);
-        if (uri == null || !service.commitMediaContent(uri, "image/png"))
-          Toast.makeText(emojiPane.getContext(),
-              R.string.stickers_commit_unsupported, Toast.LENGTH_SHORT).show();
+        final Context appCtx = emojiPane.getContext().getApplicationContext() != null
+            ? emojiPane.getContext().getApplicationContext() : emojiPane.getContext();
+        final StickerSpec spec = STICKERS[pos];
+        STICKER_EXECUTOR.execute(() -> {
+          Uri uri = getOrCreateStickerUri(appCtx, pos, spec);
+          STICKER_MAIN.post(() -> {
+            if (uri == null || !service.commitMediaContent(uri, "image/png"))
+              Toast.makeText(emojiPane.getContext(),
+                  R.string.stickers_commit_unsupported, Toast.LENGTH_SHORT).show();
+          });
+        });
       });
     }
 
@@ -407,6 +414,15 @@ final class StickerGifHelper
         Toast.makeText(ctx, R.string.stickers_commit_unsupported, Toast.LENGTH_SHORT).show();
     });
   }
+
+  private static final java.util.concurrent.ExecutorService STICKER_EXECUTOR =
+      java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "KeyCraft-StickerIO");
+        t.setDaemon(true);
+        return t;
+      });
+  private static final android.os.Handler STICKER_MAIN =
+      new android.os.Handler(android.os.Looper.getMainLooper());
 
   private static Uri getOrCreateStickerUri(Context ctx, int index, StickerSpec spec)
   {
