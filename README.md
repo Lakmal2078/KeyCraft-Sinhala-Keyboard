@@ -1,38 +1,46 @@
 <div align="center">
   <img src="fastlane/metadata/android/en-US/images/icon.png" width="96" alt="KeyCraft app icon">
   <h1>KeyCraft Sinhala Keyboard</h1>
-  <p><strong>සිංහලෙන් ලියන්න · Type Sinhala on Android</strong></p>
-  <p>Use Sinhala keys or type Singlish and choose a suggestion. Both work offline.</p>
+  <p><strong>Type Sinhala on Android · සිංහලෙන් ලියන්න</strong></p>
+  <p>Direct Sinhala layouts, offline Singlish suggestions, and developer-ready Termux layouts. Free, ad-free, and open source under GPL-3.0.</p>
 
 [![Latest release](https://img.shields.io/github/v/release/Lakmal2078/KeyCraft-Sinhala-Keyboard?color=00796b)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)
 [![APK downloads](https://img.shields.io/github/downloads/Lakmal2078/KeyCraft-Sinhala-Keyboard/total?label=downloads)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases)
 [![Android CI](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/android.yml)
+[![CodeQL](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/badge)](https://scorecard.dev/viewer/?uri=github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard)
 [![License](https://img.shields.io/badge/license-GPLv3-4254a5)](LICENSE)
 
-**[Download APK · Android 10+](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk)** · **[Release notes](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)** · [සිංහල README](README.si.md) · [සිංහල මාර්ගෝපදේශය](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/wiki) · [Website](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/) · [Roadmap](ROADMAP.md) · [Verify your APK](SECURITY.md)
+**[Download APK (Android 10+)](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk)** · **[Release notes](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest)** · **[සිංහල README](README.si.md)** · [Website](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/) · [Privacy](docs/privacy.html) · [Architecture](docs/ARCHITECTURE.md) · [Testing & CI](docs/TESTING_AND_CI.md)
 
 </div>
 
 [![Five Sinhala keyboard pattern previews](docs/assets/keycraft-patterns.png)](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/#themes)
 
-**Verify before installing.** Download the [matching SHA-256 file](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk.sha256) alongside the APK and run `sha256sum -c KeyCraft-Sinhala-Keyboard-release.apk.sha256`. [Check the signer](SECURITY.md#checking-a-download) against a trusted copy.
+**Verify before installing.** Download the [matching SHA-256 checksum](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases/latest/download/KeyCraft-Sinhala-Keyboard-release.apk.sha256) alongside the APK and run `sha256sum -c KeyCraft-Sinhala-Keyboard-release.apk.sha256`. Follow [SECURITY.md](SECURITY.md#checking-a-download) to verify the signing certificate.
 
-## Your first word
+## Quick start
 
-1. Install the APK under **Assets** on the latest release. Open KeyCraft, enable the keyboard in Android settings and select it as your input method.
-2. Open a note. On the Latin layout, turn on Singlish with **සි / EN**.
-3. Type `aayuboovan` and tap **ආයුබෝවන්**. With the default settings, pressing Space keeps the Latin spelling.
-
-**සිංහල යතුරු භාවිත කරනවා නම්** Sinhala පිරිසැලැස්ම තෝරන්න. මුලින් **ක** ඔබා ඉන්පසු **ෙ** පිල්ලම යෙදූ විට **කෙ** ලැබේ.
+1. Install the release APK (Android 10 / API 29 or newer). Open KeyCraft, enable it in Android input-method settings, and select it as your active keyboard.
+2. Open any text editor. On a Latin layout, tap **සි / EN** to toggle Singlish suggestions.
+3. Type `aayuboovan` and tap **ආයුබෝවන්**. With the default setting (**Keep literal Singlish** enabled), pressing Space preserves the Latin spelling so English words and abbreviations stay intact. Turn **Keep literal Singlish** off in Settings for live Sinhala preview and space-to-commit behavior.
+4. For direct Sinhala input, select the Sinhala layout in Settings. Type a consonant before its vowel sign, including visually leading signs: **ක** followed by **ෙ** produces **කෙ**.
 
 | Keyboard | Settings | Themes |
 | --- | --- | --- |
 | ![Keyboard screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![Settings screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | ![Themes screenshot](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png) |
 
-## Themes and personalization
+## Key features
 
-Choose from **32 theme options**, including the system setting. Version 1.4.9 adds five designs in **Themes → Patterns**. [Preview the patterns on the website](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/#themes). The banner above illustrates the designs using Sinhala keys.
+- **Sinhala & Singlish typing**: direct Sinhala phonetic layout, offline Singlish transliteration (`assets/dict/si.dict` + externalized Singlish lexicon), next-word context prediction, and a personal Sinhala dictionary (up to 256 locally learned words).
+- **Developer & Termux layouts**: built-in 5-row Termux coding layout (`latn_qwerty_us_termux`) with dedicated Esc, Tab, Ctrl, Alt, arrows, and coding symbols, plus corner swipes, custom XML layouts, and split/one-handed/floating modes.
+- **32 themes & custom colors**: includes system day/night, Monet, terminal palettes (Dracula, Nord, Tokyo Night, Catppuccin, Gruvbox, Solarized), High Contrast, Sri Lankan themes, and five pattern designs (Dumbara Weave, Honeycomb, School Notebook, Denim Stitch, Planet Orbit) verified against 447 WCAG contrast pairs.
+- **Productivity panes**: scrollable quick-action toolbar, offline Emoji/Sticker/GIF pane, cursor and text-edit pane, quick calculator (`(2+3)*4` -> `= 20`), smart snippets, and volatile + encrypted pinned clipboard.
+- **Accessibility & ergonomics**: TalkBack virtual keys with modifier state announcements, 48dp minimum touch targets across toolbar and pane controls, clamped `fontScale` label scaling, system haptic-feedback respect, and reduced-motion awareness.
+
+## Themes and pattern designs
+
+Choose from **32 curated themes** in **Settings -> Theme**. Under **Themes -> Patterns**, five custom keycap designs are available:
 
 | Design | Key detail |
 | --- | --- |
@@ -42,138 +50,89 @@ Choose from **32 theme options**, including the system setting. Version 1.4.9 ad
 | Denim Stitch | Dashed seams on dark fabric |
 | Planet Orbit | Rounded keys with an orbital arc |
 
-Set **Key shape** to **Theme** and turn off custom colors to see the artwork. Reset the custom corner radius to zero for the original outlines. Your existing selection stays in place after updating.
-
-## More features
-
-- **Typing** — direct Sinhala input, offline Singlish suggestions and next-word prediction.
-- **Editing** — corner swipes for alternate characters, clipboard tools and shortcuts.
-
-- **Personal dictionary** — save names and frequently used words on your device.
-- **Layout and feedback** — choose a theme, adjust vibration and turn swipe gestures on or off.
-- **Offline suggestions** — the Sinhala dictionary ships with the app. Optional dictionary downloads use the network.
-
-[Build from source](#build) · [Privacy and backups](#privacy-and-backups) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md)
+Set **Key shape** to **Theme**, turn off **Custom colors**, and keep custom corner radius at `0%` to display the full pattern artwork.
 
 ## Typing Sinhala
 
-Select the Sinhala layout in Settings for direct letter input. Shift selects vowel signs and additional letters. Use the number key for digits and symbols. On the Sinhala layout, **EN** switches to Latin keys and **සි** restores the Sinhala layer. On a Latin layout, the **සි / EN** key switches Singlish suggestions on or off and remembers the choice. By default Latin spelling stays in the editor until you tap a candidate. Space keeps the literal spelling, including English and abbreviations. Turn off **Keep Singlish until a suggestion is selected** to use the older live Sinhala preview and space-to-commit behavior.
+- **Direct Sinhala layout**: Shift selects vowel signs and alternate letters; the number key opens digits and symbols. **EN** switches to Latin keys and **සි** restores the Sinhala layer. Enter consonants before dependent vowels (`ක` + `ෙ` -> `කෙ`). A second vowel sign replaces the first. Type a virama (`්`) followed by another consonant for conjuncts (`ක්ක`, `ත්ත`), or use explicit joiner keys for joined forms. Backspace strips a trailing vowel sign first, then unwinds the last consonant and connector of a cluster.
+- **Singlish mode**: **සි / EN** remembers your toggle preference. By default (**Keep literal Singlish** on), Latin text remains in the editor until you tap a suggestion (`niwaradhi` -> `නිවැරදි`, `aayuboovan` -> `ආයුබෝවන්`). When **Keep literal Singlish** is turned off (dependent on **Sinhala transliteration**), the keyboard previews Sinhala live and commits on Space.
+- **Candidate strip & personal dictionary**: shows up to 3 suggestions and expands for more. Moving the cursor or pressing Backspace refreshes suggestions for the Sinhala clusters before the cursor. Manage saved words under **Settings -> Personal Sinhala dictionary**, and wipe learned transitions/personal words/recent emojis under **Settings -> Clear learned Sinhala data**.
 
-Enter consonants before dependent vowels, including visually leading signs such as ෙ. For example ක followed by ෙ produces කෙ. A second vowel sign replaces the first. Type a virama followed by another consonant for ක්ක or ත්ත. The layout offers explicit joiner keys for joined forms. Backspace removes a final sign first, then unwinds the last consonant of a cluster and its connector. Clipboard paste inserts the original text.
+## Contributing Sinhala vocabulary
 
-The candidate strip initially shows up to three words. Expand it to see more suggestions. When you move the cursor within Sinhala text or press Backspace, suggestions follow the complete Sinhala clusters before the cursor. For example, `niwaradhi` suggests නිවැරදි, and `aayuboovan` suggests ආයුබෝවන්. Spellings can be ambiguous. The bundled Sinhala dictionary at `assets/dict/si.dict` is a compiled Cdict trie. Its generator combines Sinhala words with integer frequency weights. The next-word engine uses one- and two-word contexts and locally learned transitions.
+Add a UTF-8 TSV row to [`srcs/dictionaries/si_reviewed.tsv`](srcs/dictionaries/si_reviewed.tsv) with columns: `word`, `priority` (1-15, default 12), `singlish_aliases` (comma-separated lowercase ASCII), `source` (`https://` or `repo:`), `license` (SPDX ID), `review` reference, and `status` (`PENDING`, `APPROVED`, or `REJECTED`). Only `APPROVED` rows enter the compiled dictionary and alias file.
 
-**Personal Sinhala dictionary** in Settings lists saved words. Tap **Add word** to save one or tap an entry to remove it. The keyboard counts accepted Sinhala words and direct entries completed with Space, up to 256 words. The app stores these counts locally, outside Android backup. Sensitive fields skip learning. Swipe gestures and double-space punctuation have separate switches. Double-space punctuation is off by default.
+Rebuild and verify offline dictionary assets before opening a PR:
 
-## සිංහල වචන එක් කිරීම
+```sh
+python3 gen_sinhala_dict.py
+python3 gen_sinhala_dict.py --check
+python3 scripts/run_sinhala_python_tests.py
+./gradlew testDebugUnitTest
+```
 
-නව වචනයක් එක් කිරීමට [si_reviewed.tsv](srcs/dictionaries/si_reviewed.tsv) වෙත
-UTF-8 TSV පේළියක් යොදන්න. තීරු පිළිවෙළට වචනය, ප්‍රමුඛතාව, Singlish aliases,
-මූලාශ්‍රය, බලපත්‍රය, human review reference එක සහ review status එක සටහන් කරන්න. වචනයේ spelling
-සහ මූලාශ්‍රයේ බෙදාහැරීමේ අවසරය review එකේදී තහවුරු කරන්න.
+See [dictionary sources and licenses](srcs/dictionaries/README.md) and the [100-sentence Sinhala Top-3 benchmark](docs/SINHALA_TOP3_BENCHMARK.md) for quality baselines.
 
-- `word` තීරුවට එක් සිංහල වචනයක් යොදන්න. Generator එක NFC වලට normalize කර
-  සමාන වචන, වැරදි අක්ෂර සහ අසම්පූර්ණ පිල්ලම් හෝ joiner අනුක්‍රම ප්‍රතික්ෂේප කරයි.
-- `priority` හිස් තැබුවොත් 12 යොදාගනී. පරාසය 1–15 වේ.
-  `singlish_aliases` හිස් හෝ comma වලින් වෙන් කළ lowercase ASCII aliases වේ.
-  එක් alias එකකට එක් සිංහල වචනයක් යොදන්න.
-- `source` සහ `review` සඳහා `https://` හෝ `repo:` යොමුවක් ද,
-  `license` සඳහා SPDX identifier එකක් ද යොදන්න.
-- `status` සඳහා `PENDING`, `APPROVED` හෝ `REJECTED` යොදන්න.
-  Draft entries review queue එකේ තබන්න. Batch එකක් අනුමත කළ පසු, එහි rows
-  `si_reviewed.tsv` වෙත ගෙන ගොස් source, license සහ reviewer reference සමඟ
-  `APPROVED` යොදන්න. Dictionary එකට සහ alias asset එකට එක් වන්නේ එම rows පමණි.
-- `python3 gen_sinhala_dict.py` මගින් offline assets නැවත සාදා
-  `python3 gen_sinhala_dict.py --check`, `python3 scripts/run_sinhala_python_tests.py`
-  සහ `./gradlew testDebugUnitTest` ධාවනය කරන්න. TSV වෙනස සහ generated assets
-  එකම review එකට ඉදිරිපත් කරන්න.
+## Privacy and security
 
-Direct Sinhala යෝජනාවල exact match එක මුලින් ලැබේ. සුරැකි වචනවල frequency සමාන
-විට app process එක තුළ වඩා මෑතදී භාවිත කළ වචනය ඉදිරියට එයි. Singlish literal mode
-එකේ Latin spelling එක පෙනෙන අතර, reviewed alias ලැබුණොත් Sinhala candidate එකක්
-ලෙස තෝරාගත හැක. [ශබ්දකෝෂ මූලාශ්‍ර සහ බලපත්‍ර](srcs/dictionaries/README.md).
+KeyCraft is offline-first and ad-free. Full details are documented in [docs/privacy.html](docs/privacy.html) (English and Sinhala) and [SECURITY.md](SECURITY.md).
 
-Suggestion quality සඳහා [වාක්‍ය 100ක Top‑3 benchmark එක](docs/SINHALA_TOP3_BENCHMARK.md) බලන්න.
+- **On-device typing**: Sinhala transliteration, suggestions, personal words, and next-word learning stay strictly on your device in Credential-Encrypted storage, excluded from Android cloud backup and device transfer (`allowBackup="false"`).
+- **Sensitive fields**: password and incognito (`IME_FLAG_NO_PERSONALIZED_LEARNING`) fields disable suggestions, learning, word-delete surrounding-text reads, Translate, and `emoji_last_use` persistence.
+- **Clipboard protection**: volatile clipboard history stays in memory (capped at 24 hours max TTL), filters likely 4-8 digit OTP codes from history and suggestions, and evicts decoded image thumbnails on clear/expiry/disable. Pinned clips are encrypted at rest with AndroidKeyStore AES-256-GCM (bounded to 50 items / 4,096 characters).
+- **Optional dictionary downloads**: the `INTERNET` permission is used only when you download optional dictionaries. Downloads enforce HTTPS, strict locale allowlisting, a 32 MB compressed stream cap before gzip decompression, pinned SHA-256 digest verification (failing closed on tamper), binary `Cdict` trie validation, and atomic file installation.
+- **Optional Translate shortcut**: disabled on sensitive fields, capped at 2,000 characters, and prompts for confirmation before opening Google Translate in your browser.
 
-## Repository structure
+## Build from source
 
-| Path | Contents |
-| --- | --- |
-| `srcs/java/` | Android keyboard implementation, including Sinhala input and suggestions |
-| `srcs/layouts/`, `res/` | Keyboard layout definitions and Android resources |
-| `assets/` | Bundled dictionaries and font assets |
-| `test/`, `src/androidTest/` | JVM unit tests and Android instrumentation tests |
-| `scripts/` | Sinhala test runner and release APK smoke-test tooling |
-| `buildSrc/`, `gradle/` | Gradle build logic and wrapper |
-| `srcs/java/juloo/cdict/` | Java dictionary reader |
-| `docs/` | Documentation, release notes, and landing page |
-| `fastlane/metadata/android/` | App listing metadata and screenshots |
-
-## Requirements
-
-To build the Android app, install:
-
-- **JDK 17**
-- **Android SDK** with Platform 36 and Build Tools 36.0.0, as used by CI
-- **Python 3** for Gradle’s layout checks, resource generation, and Python tests
-
-[Android Studio](https://developer.android.com/studio) can install and manage the required JDK and Android SDK components. If Gradle cannot locate your SDK, configure the SDK location in Android Studio or set `ANDROID_HOME` / `ANDROID_SDK_ROOT`.
-
-The keyboard font is bundled. Install FontForge only to regenerate it with `./gradlew buildKeyboardFont`.
-
-## Build
-
-Clone the repository:
+Requirements: **JDK 17**, **Android SDK Platform 36** + **Build Tools 36.0.0**, and **Python 3.11+**. No Android NDK or native dictionary build is required.
 
 ```sh
 git clone https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard.git
 cd KeyCraft-Sinhala-Keyboard
-```
-
-The app uses a Java dictionary reader. No native dictionary submodule or Android NDK is required.
-
-Build the debug APK with the included Gradle wrapper:
-
-```sh
 ./gradlew assembleDebug
 ```
 
-The APK is written to:
+Output APK: `build/outputs/apk/debug/KeyCraft-Sinhala-Keyboard-debug.apk`.
 
-```text
-build/outputs/apk/debug/KeyCraft-Sinhala-Keyboard-debug.apk
+Run the core verification suite:
+
+```sh
+./gradlew test jacocoTestReport lintDebug
+python3 check_layout.py
+python3 check_theme_contrast.py
+python3 gen_sinhala_dict.py --check
+python3 scripts/run_sinhala_python_tests.py
+node --test scripts/test-website.mjs
 ```
 
-## Tests and limitations
+See [docs/TESTING_AND_CI.md](docs/TESTING_AND_CI.md) for instrumentation tests, release builds, coverage reports, and CI jobs.
 
-Run `./gradlew testDebugUnitTest` for JVM tests, `python3 scripts/run_sinhala_python_tests.py` for layout and dictionary generation tests, and `./gradlew connectedDebugAndroidTest` with an Android device for instrumentation tests. App-specific editing depends on the host exposing selection and surrounding text through Android’s input connection. Private fields and editors that omit surrounding text can limit contextual editing. When swipes are off, hold a Sinhala letter and tap an alternate in the list. Hold අ for ආ, or hold ම after a virama for the zero width joiner. Offline predictions depend on the bundled vocabulary and local history.
+## Documentation index
 
-## Install
+| Document | Purpose |
+| --- | --- |
+| [README.si.md](README.si.md) | Sinhala overview, installation, typing guide, and vocabulary workflow |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modular Android IME architecture, packages, threading, and storage boundaries |
+| [docs/SINHALA_ARCHITECTURE.md](docs/SINHALA_ARCHITECTURE.md) | Sinhala transliteration pipeline, lexicon assets, and physical layout generator |
+| [docs/TESTING_AND_CI.md](docs/TESTING_AND_CI.md) | Unit, instrumentation, Python, website, Lint, JaCoCo, and CI workflow guide |
+| [docs/privacy.html](docs/privacy.html) | Bilingual (EN / SI) privacy policy and data-handling summary |
+| [doc/Custom-layouts.md](doc/Custom-layouts.md) | XML custom keyboard layout specification |
+| [doc/Possible-key-values.md](doc/Possible-key-values.md) | Complete reference of special key names, modifiers, and macros |
+| [docs/F_DROID.md](docs/F_DROID.md) | F-Droid reproducible source build and metadata checklist |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributor setup, verification checklist, and PR guidelines |
+| [SECURITY.md](SECURITY.md) | APK verification and vulnerability disclosure policy |
+| [ROADMAP.md](ROADMAP.md) | Current capabilities and planned next steps |
 
-KeyCraft requires Android 10 (API 29) or later.
+## Troubleshooting
 
-1. Download the latest APK from the [GitHub Releases](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases) page, or build it using the instructions above.
-2. Open the APK on your Android device and approve installation from that source if Android asks.
-3. Open KeyCraft and follow the in-app instructions to enable it as an input method and select it as the current keyboard.
+- **Sinhala suggestions not appearing**: verify **Sinhala transliteration** is enabled in Settings and **සි / EN** is toggled to Sinhala on Latin layouts. Suggestions are intentionally hidden in password and incognito fields.
+- **Space does not convert Singlish**: **Keep literal Singlish** is enabled by default so English words are not accidentally converted. Tap a suggestion to convert, or disable **Keep literal Singlish** in Settings for space-to-commit.
+- **Key vibration stopped**: KeyCraft respects Android's system touch-feedback setting when **Custom vibration** is off. Enable system haptics in Android settings or turn on **Custom vibration** in KeyCraft Settings.
+- **Settings closes before unlock**: after a reboot, unlock your device once before opening Settings or accessing Credential-Encrypted learned data.
 
-The exact Settings labels can vary by Android version and device manufacturer.
+## Contributing and license
 
-## Privacy and backups
+Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before submitting changes.
 
-**Translate** opens Google Translate. If you select text, KeyCraft asks before putting it in the browser URL. The site and browser can see the selection and the URL may remain in browser history. Choose Cancel to keep the selection local. Sensitive fields disable Translate.
-
-**Translate** තෝරාගත් පෙළ Google Translate වෙත යැවීමට පෙර අවසර ඉල්ලයි. පෙළ බ්‍රවුසරයේ ලිපිනයට එකතු වන නිසා එය ඉතිහාසයේ රැඳිය හැකියි. යැවීම වැළැක්වීමට අවලංගු කරන්න.
-
-KeyCraft disables Android cloud backup and configures Android to exclude its app data from cloud backup and device-to-device transfer. This includes keyboard settings, learned words, downloaded dictionaries, and pinned clipboard entries. The in-memory clipboard history is not persisted.
-
-## Contributing
-
-Bug reports, suggestions, and code contributions are welcome. Please read the [Contributing Guide](CONTRIBUTING.md) before submitting changes.
-
-Please follow the [community code of conduct](CODE_OF_CONDUCT.md).
-
-## License and credits
-
-KeyCraft builds on [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard) by Julow and contributors. Thank you to the original project and its community.
-
-KeyCraft is distributed under the [GNU General Public License v3.0](LICENSE). See [Third-party notices](docs/THIRD_PARTY_NOTICES.md) for notices and licensing information for bundled third-party components.
+KeyCraft builds on [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard) by Julow and contributors and is licensed under [GNU GPL-3.0](LICENSE). See [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) for third-party attributions.

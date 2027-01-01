@@ -1,20 +1,20 @@
 # Custom layouts
-You select a key layout for Unexpected Keyboard by calling up the Settings page (swipe the gear icon) and, at the top of the page, either tapping an existing layout or tapping _Add an alternate layout_. This displays a menu of available layouts. You can define your own layout by choosing _Custom layout_ at the bottom of this menu. Unexpected Keyboard now displays code in the XML format. You make changes by replacing this with different code and tapping OK.
+You select a key layout for KeyCraft Sinhala Keyboard by opening Settings (swipe the gear icon) and, at the top of the page, either tapping an existing layout or tapping _Add an alternate layout_. This displays a menu of available layouts. You can define your own layout by choosing _Custom layout_ at the bottom of this menu. KeyCraft displays the layout in XML format (maximum 256 KB). Replace the XML and tap OK to save.
 
-We recommend you keep your work in a file outside Unexpected Keyboard (named something like `MyChanges.xml`). If you installed a new version of Unexpected from a different website (with a different signature), then the work you did solely by editing the XML inside Unexpected would be lost.
+We recommend keeping your work in a file outside KeyCraft (for example `MyChanges.xml`). If you uninstall the app or install a build signed with a different key, XML edited solely inside the app is lost.
 
 Put initial contents into your file in one of these ways:
-* Copypaste the code Unexpected displays for _Custom layout_.
-* Make a copy of one of the built-in layouts found in [`/srcs/layouts`](https://github.com/Julow/Unexpected-Keyboard/tree/master/srcs/layouts).
-* Use the [web-based editor](https://domportera.github.io/app-unexpected-keyboard-layout-editor/). Interact with this web page to define keys and swipes and move keys to desired positions, and it will write the XML code for you. You can make the web page put the XML in a text file or copy it to the clipboard.
+* Copy and paste the XML KeyCraft displays for _Custom layout_.
+* Make a copy of one of the built-in layouts in [`srcs/layouts`](../srcs/layouts).
+* Use the [web-based layout editor](https://domportera.github.io/app-unexpected-keyboard-layout-editor/) to design keys and swipes and export XML.
 
-When you have prepared suitable XML code in one of these ways, copy it to the clipboard and paste it into Unexpected Keyboard.
+When your XML is ready, copy it to the clipboard and paste it into KeyCraft Sinhala Keyboard.
 
 ## XML language overview
 A layout XML file comprises tags that start with `<` and end with `>`.
 * Every layout file starts with this declaration:
   `<?xml version="1.0" encoding="utf-8"?>`
-* Certain tags come in pairs—an opening tag and a closing tag—and apply to everything between them.
+* Certain tags come in pairs (an opening tag and a closing tag) and apply to everything between them.
   * The `<keyboard>`...`</keyboard>` pair says that the material between them is the definition of your keyboard. There can be only one of these.
   * The `<row>`...`</row>` pair encloses the definition of a single row.
   * An optional `<modmap>`...`</modmap>` pair contains instructions if you want to change the behavior of a modifier key such as Shift.
@@ -39,17 +39,17 @@ The `<keyboard>`...`</keyboard>` pair follows the declaration tag and encloses t
 
 * `name`: The name of the keyboard. The name you specify will appear in the Settings menu. If not present, the layout will just appear as “Custom layout”.
 
-* `script`: The (main) writing system that the keyboard supports. The possible values are `arabic`, `armenian`, `bengali`, `cyrillic`, `devanagari`, `gujarati`, `hangul`, `hebrew`, `latin`, `persian`, `shavian`, and `urdu`. It defaults to `latin`.
+* `script`: The main writing system that the keyboard supports. Supported values include `arabic`, `armenian`, `bengali`, `cyrillic`, `devanagari`, `gujarati`, `hangul`, `hebrew`, `latin`, `persian`, `shavian`, `sinhala`, and `urdu`. It defaults to `latin`.
 
 * `numpad_script`: The script to use for the numpad. This is useful for scripts where a different, non-ASCII set of numerals is used, like Devanagari and Arabic. It defaults to the same as `script`.
 
 * `bottom_row`: Whether or not to show the built-in bottom row. It accepts `true` or `false`, and defaults to `true`. If your custom layout defines the bottom row, then specify `bottom_row="false"` to disable the built-in bottom row.
-  + We recommend your layout use the built-in bottom row, because it is still evolving and your layout will incorporate innovations in future versions. However, to define your own, the current definition of the bottom row is in [bottom_row.xml](https://github.com/Julow/Unexpected-Keyboard/blob/master/res/xml/bottom_row.xml). You can copypaste this XML into your custom layout as a starting point.
-  + Likewise, the current definition of the top (number) row is in [number_row.xml](https://github.com/Julow/Unexpected-Keyboard/blob/master/res/xml/number_row.xml).
+  + We recommend using the built-in bottom row so your layout inherits future bottom-row improvements. To define your own, start from [bottom_row.xml](../res/xml/bottom_row.xml).
+  + Likewise, the built-in top number row is defined in [number_row.xml](../res/xml/number_row.xml).
 
 * `embedded_number_row`: Whether the layout has an embedded number row, and thus the "Show number row" setting shouldn't add another one. It accepts `true` or `false`, and defaults to `false`.
 
-* `locale_extra_keys`: Whether Unexpected should add language-dependent extra keys from [method.xml](../res/xml/method.xml) to this layout. It accepts `true` or `false`, and defaults to `true`. To disable these automatic additions, specify `locale_extra_keys="false"`.
+* `locale_extra_keys`: Whether KeyCraft should add language-dependent extra keys from [method.xml](../res/xml/method.xml) to this layout. It accepts `true` or `false`, and defaults to `true`. To disable these automatic additions, specify `locale_extra_keys="false"`.
 
 ## Row
 The `<row>`...`</row>` pair encloses one row on the keyboard. It has the following optional property:
@@ -65,7 +65,7 @@ A row's default height is 1.0 (one quarter of the keyboard height specified on t
 The `<key />` tag defines a key on the keyboard. Its position in the sequence of keys inside `<row>`...`</row>` indicates its position in the row from left to right. What the key does is defined by optional properties.
 
 ### Taps
-What the key does when tapped is defined by the optional `c` property. For example, `<key c="a" />` defines the "a" key. Unexpected Keyboard provides a legend in the middle of the key.
+What the key does when tapped is defined by the optional `c` property. For example, `<key c="a" />` defines the "a" key. KeyCraft provides a legend in the middle of the key.
 
 When the Shift modifier is tapped, the "a" key becomes the "A" key and the legend temporarily changes. The Fn modifier makes a different change. You can override this behavior with a modmap (see below).
 
@@ -97,7 +97,7 @@ The following optional properties define the effects of swipes:
   </TR>
 </TABLE>
 
-You can define a swipe only once with either compass-point or numeric notation. Unexpected Keyboard automatically puts a small legend in that direction from the center of the key.
+You can define a swipe only once with either compass-point or numeric notation. KeyCraft automatically puts a small legend in that direction from the center of the key.
 
 * `anticircle`: The key value to send when doing an anti-clockwise gesture on the key.
 
@@ -106,7 +106,7 @@ A key may have the following properties to control the row's layout:
 * `width`: The width of the key, a positive floating-point value. It defaults to 1.0
 * `shift`: How much empty space to add to the left of this key, a non-negative floating-point value. It defaults to 0.0
 
-Normally, a key's width is 1.0 unit. Unexpected Keyboard occupies the full width of the screen, and the row defining the highest number of units (in widths plus shifts) is as wide as the screen. A row whose width is a smaller number of units has empty space on the right.
+Normally, a key's width is 1.0 unit. KeyCraft occupies the full width of the screen, and the row defining the highest number of units (in widths plus shifts) is as wide as the screen. A row whose width is a smaller number of units has empty space on the right.
 
 ### Extra legend
 * `indication`: An optional extra legend to show under the main label. For example, `<key c="2" indication="ABC" />` displays ABC at the bottom of the 2 key, as on a pinpad or some telephones. If the key also defines a downward swipe with `s` or `key8`, the legends overlap.
@@ -114,7 +114,7 @@ Normally, a key's width is 1.0 unit. Unexpected Keyboard occupies the full width
 ### Possible key values
 Built-in strings that assign a special function to a key are described in [this page](Possible-key-values.md). For example, `se="copy"` means a southeasterly swipe produces the Copy key. If a key value does not match any of the built-in strings, it outputs that text _verbatim_. For example, `c="a"` simply outputs the letter a.
 
-In a layout, a key value can also start with the `loc` prefix. These are place-holders; the tap or swipe does nothing unless enabled through the "Add keys to keyboard" option in the Settings menu, or implicitly enabled by the language the device is set to use. For example, `ne="loc accent_aigu"` says that a northeast swipe produces the acute accent combinatorial key—if enabled.
+In a layout, a key value can also start with the `loc` prefix. These are placeholders; the tap or swipe does nothing unless enabled through the "Add keys to keyboard" option in Settings, or implicitly enabled by the device language. For example, `ne="loc accent_aigu"` says that a northeast swipe produces the acute accent combinatorial key when enabled.
 
 ## Modmap
 The `<modmap>`...`</modmap>` pair encloses custom mappings for modifier keys. The modmap is placed inside the `<keyboard>`...`</keyboard>` pair, but outside any row. A layout can have at most one modmap. It can contain any number of mappings. Each mapping has an `a` property and a `b` property and maps the `a` key to the `b` key. Valid values are listed in [Possible key values](Possible-key-values.md).
@@ -149,15 +149,13 @@ The clockwise circle and the round-trip gestures are affected by the `<fn />` ma
 ```xml
     <ctrl a="в" b="v" />
 ```
-This maps Ctrl+в to Ctrl+V—not to v.
+This maps Ctrl+в to Ctrl+V, not to v.
 
 ### Default mappings
-Unexpected Keyboard's built-in mappings are not expressed as a modmap but by a series of .json files in `https://github.com/Julow/Unexpected-Keyboard/tree/master/srcs/compose`. For example, the mappings for `fn` are in [`fn.json`](https://github.com/Julow/Unexpected-Keyboard/blob/master/srcs/compose/fn.json). These built-in mappings are common to every language.
+KeyCraft's built-in mappings are defined by `.json` files in [`srcs/compose`](../srcs/compose). For example, the mappings for `fn` are in [`fn.json`](../srcs/compose/fn.json). These built-in mappings are common to every language.
 
 ## Portrait vs. landscape
-Unexpected Keyboard remembers *separately* which layout has last been used in portrait and landscape orientation. So you may have one custom layout for portrait orientation, but another custom layout for landscape orientation, and Unexpected Keyboard will switch between them without your intervention.
+KeyCraft remembers *separately* which layout was last used in portrait and landscape orientation. You can use one custom layout in portrait orientation and another in landscape orientation, and KeyCraft switches between them automatically.
 
 ## Contributing your layout
-The Unexpected Keyboard project enthusiastically accepts user contributions, including custom layouts. (See the guidance for layouts at [CONTRIBUTING.md](https://github.com/Julow/Unexpected-Keyboard/blob/master/CONTRIBUTING.md#Adding-a-layout)).
-* Submit a layout that has innovations of possible interest to other users at [Unexpected-Keyboard-layouts](https://github.com/Julow/Unexpected-Keyboard-layouts).
-* Propose that your layout be included in the set of built-in layouts by making a Pull Request for an addition to [srcs/layouts](https://github.com/Julow/Unexpected-Keyboard/tree/master/srcs/layouts). Please show that such a layout is standard in your locale or has a substantial number of users.
+KeyCraft welcomes built-in and custom layout contributions (see [CONTRIBUTING.md](../CONTRIBUTING.md)). Propose a built-in layout by opening a pull request adding an XML file under [`srcs/layouts`](../srcs/layouts) and running `python3 check_layout.py` and `python3 gen_layouts.py`.

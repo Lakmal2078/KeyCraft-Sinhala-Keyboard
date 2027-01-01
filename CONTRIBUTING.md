@@ -1,88 +1,90 @@
 # Contributing
 
-Thanks for your interest in contributing to KeyCraft Sinhala Keyboard. Bug reports, documentation improvements, tests, and code changes are welcome.
+Contributions to KeyCraft Sinhala Keyboard are welcome, including bug reports, Sinhala vocabulary reviews, accessibility improvements, tests, documentation, and code changes.
 
 ## Development requirements
 
-- Android Studio (recommended)
+- Android Studio (recommended) or terminal Gradle wrapper (`./gradlew`)
 - JDK 17
-- Android SDK with Android platform 36 and the corresponding build tools
-- Python 3 for the Sinhala generator test suite
+- Android SDK with `platform-tools`, `platforms;android-36`, and `build-tools;36.0.0`
+- Python 3.11+ (layout checks, dictionary generation, Sinhala generator tests)
+- Node.js 20+ (landing-page tests)
 
-Open the project in Android Studio, or use the Gradle wrapper from a terminal. If the Android SDK is not detected automatically, configure its location in Android Studio or set `ANDROID_HOME` / `ANDROID_SDK_ROOT`.
+If Gradle cannot locate the Android SDK automatically, set `ANDROID_HOME` or `ANDROID_SDK_ROOT`.
 
 ## Build
-
-From the repository root, run:
 
 ```sh
 ./gradlew assembleDebug
 ```
 
-The debug APK is generated under:
+Debug APK path: `build/outputs/apk/debug/KeyCraft-Sinhala-Keyboard-debug.apk`.
 
-```text
-build/outputs/apk/debug/KeyCraft-Sinhala-Keyboard-debug.apk
-```
-
-To install the debug build on a connected device with USB debugging enabled:
+Install onto a connected device with USB debugging enabled:
 
 ```sh
 ./gradlew installDebug
 ```
 
-## Tests and static analysis
+No Android NDK or native library build is required. The app uses the pure-Java `Cdict` reader under `srcs/java/juloo/cdict/`; legacy files under `vendor/` are unused.
 
-Run the Sinhala Python generator tests:
+## Verification checklist before opening a pull request
+
+Run the checks relevant to your change (full reference in [docs/TESTING_AND_CI.md](docs/TESTING_AND_CI.md)):
 
 ```sh
+# 1. Android unit tests, JaCoCo coverage, and Lint
+./gradlew test jacocoTestReport lintDebug lintRelease
+
+# 2. Layout, contrast, and Sinhala dictionary checks
+python3 check_layout.py
+python3 check_theme_contrast.py
+python3 gen_sinhala_dict.py --check
 python3 scripts/run_sinhala_python_tests.py
-```
 
-Run Android JVM unit tests and Android Lint:
+# 3. Landing-page tests (when touching docs/ or scripts/)
+node --test scripts/test-website.mjs
 
-```sh
-./gradlew test
-./gradlew lintDebug
-```
-
-For instrumentation tests, connect a compatible Android device or start an emulator:
-
-```sh
+# 4. Instrumentation tests (when a device/emulator is connected)
 ./gradlew connectedDebugAndroidTest
 ```
 
-When changing keyboard layout definitions, also run:
+If you modify `gen_sinhala_phonetic_layout.py` or `srcs/layouts/`, also verify generated layout files stay in sync:
 
 ```sh
-./gradlew checkKeyboardLayouts
+python3 gen_layouts.py
+python3 gen_sinhala_phonetic_layout.py
+git diff --exit-code -- res/values/layouts.xml srcs/layouts/sinhala_phonetic.xml
 ```
 
-Review generated-file changes before committing. Do not commit unrelated build outputs or local IDE files.
+## Branch, commit, and pull request rules
 
-## Dictionary implementation and vendored sources
+- Branch off `main` using a descriptive name (`feat/...`, `fix/...`, `perf/...`, `refactor/...`, `docs/...`, `ci/...`). Never push directly to `main`.
+- Use focused, conventional commits (`feat(sinhala): ...`, `fix(a11y): ...`, `docs: ...`).
+- Keep each pull request scoped to one logical change and list the exact verification commands you ran.
+- Add or update unit/instrumentation tests whenever you change runtime behavior, parsers, preferences, or generators.
+- Include light and dark screenshots for visual UI changes when practical.
+- Never commit signing keys, passwords, `.env` files, personal data, or local build directories.
+- Use synthetic text for all keyboard examples, test fixtures, and screenshots.
+- All 8 required status checks on `main` (documented in [docs/TESTING_AND_CI.md](docs/TESTING_AND_CI.md)) must pass before merge.
 
-The Android app uses the pure-Java dictionary reader in the application source tree. **`vendor/cdict` and `vendor/Android.mk` are not required to build or package the current Android app.** The legacy build file and submodule declaration remain, but the repository has no Git link at `vendor/cdict`. An Android NDK installation or native-library build is not required for the current app.
+## Architecture and style references
 
-## Pull request guidelines
+- [Android IME architecture](docs/ARCHITECTURE.md)
+- [Sinhala transliteration architecture](docs/SINHALA_ARCHITECTURE.md)
+- [Custom XML layout specification](doc/Custom-layouts.md)
+- [Special key values reference](doc/Possible-key-values.md)
+- [Community code of conduct](CODE_OF_CONDUCT.md)
 
-- Keep each pull request focused and describe the user-visible or maintenance impact.
-- Include the commands used to build and test the change, along with their results.
-- Add or update tests when changing behavior or generators.
-- Include screenshots for user-visible UI changes when practical.
-- Do not include signing keys, passwords, personal data, generated build directories, or unrelated files.
-- Call out any known limitations or follow-up work in the pull request description.
+## Fonts
 
-## Reporting bugs
+The bundled keyboard icon font is checked in at `assets/special_font.ttf`. Install FontForge only when editing glyphs under `srcs/special_font/`, then run `./gradlew buildKeyboardFont`.
 
-Use the [GitHub issue tracker](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues). Include the Android version, device model, steps to reproduce, and relevant logs. Do not include passwords, private message contents, or sensitive clipboard data.
+## Reporting bugs and security issues
+
+- **Bugs**: open an issue in the [GitHub issue tracker](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues) with Android version, device model, reproduction steps, and non-sensitive logs.
+- **Security**: follow [SECURITY.md](SECURITY.md) for private vulnerability reporting.
 
 ## License
 
-By submitting a contribution, you agree that it may be distributed under the project's [GPL-3.0 license](LICENSE), subject to the applicable rights and notices for third-party components.
-
-## Fonts and community
-
-The generated keyboard font is checked in. When editing glyphs in `srcs/special_font/`, install FontForge and run `./gradlew buildKeyboardFont`. Ordinary debug builds use the bundled font.
-
-Read the [code of conduct](CODE_OF_CONDUCT.md) before participating. Use synthetic text for all keyboard examples and screenshots.
+By submitting a contribution, you agree that it may be distributed under the project's [GNU GPL-3.0 license](LICENSE), subject to applicable third-party notices in [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).

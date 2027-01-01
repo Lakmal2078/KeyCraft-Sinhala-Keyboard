@@ -1,25 +1,24 @@
 # KeyCraft roadmap · ඉදිරි සැලසුම්
 
-This is a working plan. [Releases](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases) document what has shipped.
+This is a working plan. [GitHub Releases](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases) document shipped versions.
 
 ## Available today
 
-- Type offline with Sinhala keys or choose a suggestion from Singlish input.
-- Try the [browser playground](https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/#demo) before installing the Android keyboard.
-
-## In review
-
-- Show the latest stable version and cumulative APK downloads from GitHub. Keep downloads accessible when statistics are unavailable.
-- Let visitors scan a QR code to download the latest APK on Android.
-- Preserve punctuation and line breaks when choosing a suggestion, and let visitors copy the result.
-- Run OpenSSF Scorecard on main and weekly.
+- **Offline Sinhala & Singlish typing**: direct Sinhala phonetic layout, offline Singlish transliteration (`literal_singlish` default + optional live composing), next-word context prediction, and local personal dictionary.
+- **Developer & productivity tools**: 5-row Termux coding layout (`latn_qwerty_us_termux`), split/one-handed/floating modes, scrollable 48dp quick-action toolbar, offline Emoji/Sticker/GIF pane, quick calculator, smart snippets, and volatile + AES-256-GCM encrypted pinned clipboard.
+- **32 WCAG-checked themes**: includes 5 custom pattern keycap designs verified across 447 contrast pairs.
+- **Accessibility & ergonomics**: O(1) TalkBack virtual keys with modifier state announcements, `fontScale` scaling, system haptic-feedback respect, and reduced-motion awareness.
+- **Security & CI assurance**: hardened `Cdict` binary parser and HTTPS SHA-256 dictionary downloads, incognito/password input protection, JaCoCo unit coverage, Espresso device tests, CodeQL SAST, Trivy, and OpenSSF Scorecard.
+- **Landing page & browser playground**: interactive browser demo with punctuation/line-break preservation, latest GitHub release version and APK download counter, QR download code, and bilingual EN/SI privacy page.
 
 ## Proposed next steps
 
-- Compare playground output against Android examples for vowels, conjuncts and common alternate spellings.
-- Test keyboard navigation and Sinhala screen reader labels with TalkBack users.
-- Review Scorecard findings and track actionable fixes in issues.
+- Submit the verified F-Droid metadata (`docs/fdroiddata/com.lakmal.keycraftsinhala.yml`) to upstream `fdroiddata`.
+- Compare browser playground transliteration output against Android golden examples for vowels, conjuncts, and colloquial spellings.
+- Expand Wijesekara and regional Sinhala vocabulary reviews in `srcs/dictionaries/si_reviewed.tsv`.
+- Gather feedback from TalkBack and low-vision Sinhala users to refine spoken labels and high-contrast layouts.
+- Track and resolve actionable OpenSSF Scorecard and CodeQL recommendations as issues.
 
 ## Suggest a change · යෝජනා
 
-[Open an issue](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues/new/choose) with a short example, the current result and the result you expected. Use invented text and leave out private messages. For security reports, follow [SECURITY.md](SECURITY.md).
+[Open an issue](https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues/new/choose) with a short example, the current result, and the expected result. Use synthetic text and omit private messages. For security reports, follow [SECURITY.md](SECURITY.md).

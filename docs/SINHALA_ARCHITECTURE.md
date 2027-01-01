@@ -1,70 +1,63 @@
-# Sinhala Transliteration Architecture
+# Sinhala transliteration and layout architecture
 
-## Scope and current components
+KeyCraft supports two distinct Sinhala input pipelines that remain separate by design:
 
-Sinhala input has two separate user-facing modes that should not be conflated:
+1. **Singlish transliteration** parses Latin phonetic sequences (such as `ka`, `kaa`, `niwaradhi`, `aayuboovan`) into Sinhala Unicode candidates.
+2. **Direct Sinhala layout** maps physical key positions, Shift layers, and modifier maps directly to Sinhala letters, vowel signs, virama, and joiners.
 
-1. **Singlish transliteration** converts Latin sequences typed into the keyboard (for example `ka`, `kaa`, `sinhala`) into Sinhala Unicode text.
-2. **Physical Sinhala layout** maps physical key positions and modifier layers to Sinhala letters, vowel signs, symbols and joiners.
-
-The mapping rules are different because one parses Latin phonetic sequences and the other maps key positions.
-
-## Runtime transliteration flow
+## Runtime Singlish and suggestion flow
 
 ```text
 Key event
   -> KeyEventHandler.send_text()
-  -> append ASCII letters to the active Sinhala composing buffer
-  -> SinhalaTransliterator.transliterateWord(buffer)
-  -> InputConnection.setComposingText(...)
-  -> separator / space / candidate selection commits the selected text
+  -> Literal mode (default: literal_singlish=true):
+       inserts Latin letters into editor; Suggestions ranks Sinhala candidates;
+       tapping a candidate replaces the Latin word with Sinhala; Space keeps Latin
+  -> Live composing mode (literal_singlish=false):
+       appends ASCII letters to composing buffer; InputConnection.setComposingText()
+       shows live Sinhala preview; Space or candidate selection commits Sinhala
+
+Suggestions.currently_typed_word()
+  -> Fast synchronous O(1) candidates:
+       SinglishLexicon exact lookup + PhoneticParser + PersonalWords + quick tools
+  -> Background async Cdict lookup (guarded by AtomicLong generation counter):
+       assets/dict/si.dict (Cdict binary trie) + assets/dict/si_aliases.tsv
+  -> Next-word ranking:
+       SinhalaPredictionEngine (1-word and 2-word contexts) + SinhalaLearner (CE storage)
 ```
 
-Sensitive editors disable Sinhala transliteration and word tracking. Do not call editor-text APIs in password/private fields.
+Sensitive editors (`is_sensitive_input`, including password fields and `IME_FLAG_NO_PERSONALIZED_LEARNING`) disable Sinhala transliteration, suggestions, surrounding-text word reads, and local learning.
 
-The transliterator's runtime tables include:
-- `COMMON_WORDS`: high-frequency spelling aliases and proper names.
-- `NEXT_WORD_PREDICTIONS`: context-based next-word suggestions.
-- `VOWELS_INDEPENDENT` and `VOWELS_DEPENDENT`: independent vowels and consonant-attached vowel signs.
-- `CONSONANTS`: Latin consonant spellings, aspirated forms, special nasal/sangyaka forms, and conjunct support.
+## Modular components
 
-Prefix autocomplete keeps a deterministic order: shorter matching spelling first, then lexical order. That order is now computed once at class initialization rather than on every query.
+| Component | Path | Role |
+| --- | --- | --- |
+| Facade | `srcs/java/com/lakmal/keycraftsinhala/SinhalaTransliterator.java` | Public transliteration API delegating to the modular `transliteration/` package. |
+| Phonetic parser | `srcs/java/com/lakmal/keycraftsinhala/transliteration/PhoneticParser.java` | Greedy phonetic matching for independent vowels, consonants, dependent vowel signs, aspirated/nasal forms, and conjuncts (`ක්‍ර`, `ක්ෂ`, `ර්‍ය`). |
+| Rule index | `srcs/java/com/lakmal/keycraftsinhala/transliteration/PhoneticRuleSet.java` | O(1) first-character ASCII bucket table sorted longest-first with zero per-match allocations. |
+| Normalizer | `srcs/java/com/lakmal/keycraftsinhala/transliteration/SinglishNormalizer.java` | Case normalization, repeated-character handling, and phonetic variant expansion. |
+| Externalized lexicon | `srcs/java/com/lakmal/keycraftsinhala/transliteration/SinglishLexicon.java` | Loads `si_common_words.tsv` (1,369 entries) and `si_common_phrases.tsv` (7 phrases) from `srcs/resources/com/lakmal/keycraftsinhala/transliteration/` using R8-safe absolute classpath paths. |
+| Context prediction & learning | `SinhalaPredictionEngine.java`, `SinhalaLearner.java`, `PersonalWords.java` | Offline next-word prediction and locally learned transitions/personal words (Credential-Encrypted storage). |
+| Compiled trie dictionary | `assets/dict/si.dict`, `assets/dict/si_aliases.tsv`, `gen_sinhala_dict.py` | Offline-generated `Cdict` trie combining vendored vocabulary with `APPROVED` rows in `srcs/dictionaries/si_reviewed.tsv`. |
 
-## Physical layout generation flow
+## Physical Sinhala layout generation flow
 
 ```text
 gen_sinhala_phonetic_layout.py
-  -> parse srcs/layouts/latn_qwerty_us.xml
-  -> apply transitions and extra-character placements
-  -> apply Sinhala key-level mapping and modifier maps
-  -> escape combining Unicode signs as numeric XML entities
-  -> write srcs/layouts/sinhala_phonetic.xml as UTF-8
-  -> CI checks generated output has no diff
+  -> parses srcs/layouts/latn_qwerty_us.xml
+  -> applies transitions and extra-character placements
+  -> applies Sinhala key-level mapping and modifier maps
+  -> escapes combining Unicode signs as numeric XML entities
+  -> writes srcs/layouts/sinhala_phonetic.xml as UTF-8
+  -> CI verifies git diff --exit-code on the generated XML
 ```
 
-The generator requires Python 3.11 or newer (`StrEnum`). It raises a `LayoutGenError` for transition conflicts and now also raises `TypeError` for malformed escape-list entries.
+The generator requires Python 3.11 or newer (`StrEnum`). It raises `LayoutGenError` on transition conflicts and `TypeError` on malformed escape-list entries.
 
-## Compatibility and baseline tests
-
-Run all Sinhala-focused Python checks:
-
-```sh
-python3 scripts/run_sinhala_python_tests.py
-python3 gen_sinhala_phonetic_layout.py
-git diff --exit-code -- srcs/layouts/sinhala_phonetic.xml
-```
-
-Run Android JVM tests and device tests:
-
-```sh
-./gradlew test
-./gradlew connectedDebugAndroidTest
-```
-
-Current documented baselines include:
+## Documented transliteration baselines
 
 | Latin input | Expected Unicode |
-|---|---|
+| --- | --- |
 | `ka` | ක |
 | `kaa` | කා |
 | `ki` | කි |
@@ -74,29 +67,19 @@ Current documented baselines include:
 | `sinhala` | සිංහල |
 | `kramaya` | ක්‍රමය |
 | `vyanjana` | ව්‍යංජන |
+| `niwaradhi` | නිවැරදි |
+| `aayuboovan` | ආයුබෝවන් |
 
-The current repository contains pre-existing transliteration and dictionary tests. New tests under `test/sinhala/` keep basic mappings, consonants, vowels, compounds, edge cases, performance smoke checks, regressions, and keyboard integration easier to locate. Spelling aliases are not considered duplicate defects just because different Latin strings produce the same Unicode word.
+## Adding a mapping or word safely
 
-## Adding a mapping safely
+1. **Systematic phonetic rule**: prefer the smallest rule in `PhoneticRuleSet` rather than a per-word override when a rule applies across all consonants. Keep longer multi-character rules ahead of shorter prefixes (for example `aae` before `ae`, `chh` before `ch`).
+2. **Reviewed vocabulary / alias**: add an entry to `srcs/dictionaries/si_reviewed.tsv` (for `si.dict` / `si_aliases.tsv`) or `srcs/resources/com/lakmal/keycraftsinhala/transliteration/si_common_words.tsv` (for exact Singlish transliteration lexicon).
+3. **Physical layout key**: edit `gen_sinhala_phonetic_layout.py`, regenerate `srcs/layouts/sinhala_phonetic.xml`, and inspect the XML diff.
+4. **Tests**: add assertions in the matching `test/sinhala/*Test.java` suite (including uppercase/autocapitalization, punctuation, and adjacent-vowel edge cases) and run all verification commands in [docs/TESTING_AND_CI.md](TESTING_AND_CI.md).
 
-1. Add the smallest rule that matches the intended phonetic behavior; do not insert a common-word override if the rule should work systematically for every consonant.
-2. For runtime sequences, keep multi-character forms before their shorter prefixes (for example `aae` before `ae`, and `chh` before `ch`).
-3. Add an exact output assertion in the relevant `test/sinhala/*Test.java` file. Include uppercase/autocapitalization, punctuation, and adjacent-vowel cases when relevant.
-4. For physical key placement, update the corresponding generator table and run the generator; review the XML diff on a device/layout viewer.
-5. Run all test and generation commands above and have a Sinhala-speaking reviewer validate colloquial output before merging.
+## Related documentation
 
-## Mapping-source migration (planned, not yet implemented)
-
-The current physical layout definitions live in `gen_sinhala_phonetic_layout.py`; the runtime transliteration and vocabulary tables live in `SinhalaTransliterator.java`. They are not identical/duplicated mappings, so treating them as a single untyped dictionary would introduce ambiguity.
-
-A future `srcs/sinhala/sinhala_phonetic.json` should have explicit schema sections for `transliteration`, `commonWords`, `predictions`, and `physicalLayout`. A generator can then emit both Java runtime data and physical XML. This migration must first establish a golden corpus of current inputs and outputs, detect duplicate keys within each section, and verify deterministic generation. It was intentionally not included in this remediation because mechanically migrating colloquial mapping rules without Sinhala-reviewed parity tests risks changing user-visible output.
-
-## Release checklist
-
-- [ ] Confirm all required vowel/consonant examples pass.
-- [ ] Review conjunct, ZWJ, combining-mark, punctuation, whitespace and case regressions.
-- [ ] Run the generator and ensure checked-in XML stays unchanged unless intentionally reviewed.
-- [ ] Run JVM, instrumentation and lint tasks.
-- [ ] Test composition, space commit and candidate replacement in ordinary, password and private editor fields.
-- [ ] Inspect APK permissions, dependencies, network behavior and native files before release.
-- [ ] Update changelog and ask a Sinhala-speaking reviewer to validate any mapping changes.
+- [Android IME architecture](ARCHITECTURE.md)
+- [Testing and CI guide](TESTING_AND_CI.md)
+- [100-sentence Sinhala Top-3 benchmark](SINHALA_TOP3_BENCHMARK.md)
+- [Dictionary sources and licenses](../srcs/dictionaries/README.md)
