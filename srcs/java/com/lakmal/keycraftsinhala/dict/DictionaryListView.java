@@ -231,17 +231,24 @@ public class DictionaryListView extends LinearLayout
 
   static final String DICT_REPO_URL =
     "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard-dictionaries/refs/heads/main";
+  static final int MAX_COMPRESSED_DICTIONARY_BYTES = 32 * 1024 * 1024;
+
+  interface DictionaryBytesSupplier
+  {
+    byte[] fetch(String dict_name) throws IOException;
+  }
 
   static URL url_of_dictionary(String dict_name)
       throws MalformedURLException
   {
+    String safeName = Dictionaries.validate_dict_name(dict_name);
     int format_version = 1;
     try
     {
       format_version = Cdict.format_version();
     }
     catch (Throwable t) {}
-    return new URL(DICT_REPO_URL + "/v" + format_version + "/" + dict_name
+    return new URL(DICT_REPO_URL + "/v" + format_version + "/" + safeName
         + ".dict");
   }
 
@@ -253,54 +260,101 @@ public class DictionaryListView extends LinearLayout
 
   DownloadStatus install_dictionary_with_status(String dict_name)
   {
-    String expectedSha256 = SupportedDictionaries.getPinnedSha256(dict_name);
+    return install_dictionary_with_status(
+        dict_name,
+        this::fetch_remote_dictionary,
+        this::read_bundled_asset_dictionary);
+  }
+
+  DownloadStatus install_dictionary_with_status(
+      String dict_name,
+      DictionaryBytesSupplier remoteFetcher,
+      DictionaryBytesSupplier assetFetcher)
+  {
+    String safeName;
     try
     {
-      if (expectedSha256 == null || expectedSha256.isEmpty())
-        throw new SecurityException("No pinned SHA-256 digest configured for dictionary: " + dict_name);
-      // Remote files are compressed with gzip at rest. Do not use server side
-      // compression and force decompression.
-      URLConnection con = url_of_dictionary(dict_name).openConnection();
-      if (!(con instanceof HttpsURLConnection))
-        throw new SecurityException("Dictionary download requires HTTPS");
-      HttpsURLConnection https = (HttpsURLConnection)con;
-      byte[] data;
-      try
-      {
-        https.setInstanceFollowRedirects(false);
-        https.setConnectTimeout(15000);
-        https.setReadTimeout(30000);
-        https.setRequestProperty("Accept-Encoding", "identity");
-        requireCompleteResponse(https.getResponseCode());
-        try (InputStream response = https.getInputStream();
-             InputStream stream = new GZIPInputStream(response)) {
-          data = read_bounded(stream, MAX_DICTIONARY_BYTES);
-        }
-      }
-      finally
-      {
-        https.disconnect();
-      }
-      installVerified(dict_name, data, expectedSha256);
+      safeName = Dictionaries.validate_dict_name(dict_name);
+    }
+    catch (IllegalArgumentException e)
+    {
+      Logs.exn("", e);
+      return DownloadStatus.UNVERIFIED;
+    }
+    String expectedSha256 = SupportedDictionaries.getPinnedSha256(safeName);
+    if (expectedSha256 == null || expectedSha256.isEmpty())
+    {
+      Logs.exn("", new SecurityException("No pinned SHA-256 digest configured for dictionary: " + safeName));
+      return DownloadStatus.UNVERIFIED;
+    }
+    try
+    {
+      byte[] data = remoteFetcher.fetch(safeName);
+      installVerified(safeName, data, expectedSha256);
       return DownloadStatus.SUCCESS;
     }
-    catch (Exception e)
+    catch (SecurityException e)
     {
-      // If remote download is unavailable, check if the dictionary is bundled in assets
+      // Fail closed on digest tampering, non-HTTPS transport, or security violations; never hide behind assets.
+      Logs.exn("", e);
+      return DownloadStatus.UNVERIFIED;
+    }
+    catch (IOException e)
+    {
+      // If remote download is unavailable due to network/IO error, check bundled offline assets.
       try
       {
-        byte[] data;
-        try (InputStream inp = getContext().getAssets().open("dict/" + dict_name + ".dict")) {
-          data = read_bounded(inp, MAX_DICTIONARY_BYTES);
-        }
-        installVerified(dict_name, data, expectedSha256);
+        byte[] data = assetFetcher.fetch(safeName);
+        installVerified(safeName, data, expectedSha256);
         return DownloadStatus.SUCCESS;
+      }
+      catch (SecurityException se)
+      {
+        Logs.exn("", se);
+        return DownloadStatus.UNVERIFIED;
       }
       catch (Exception ignored) {}
       Logs.exn("", e);
-      return (e instanceof SecurityException)
-          ? DownloadStatus.UNVERIFIED
-          : DownloadStatus.NETWORK_ERROR;
+      return DownloadStatus.NETWORK_ERROR;
+    }
+    catch (Exception e)
+    {
+      Logs.exn("", e);
+      return DownloadStatus.NETWORK_ERROR;
+    }
+  }
+
+  private byte[] fetch_remote_dictionary(String dict_name) throws IOException
+  {
+    // Remote files are compressed with gzip at rest. Do not use server side
+    // compression and force decompression with both compressed and decompressed caps.
+    URLConnection con = url_of_dictionary(dict_name).openConnection();
+    if (!(con instanceof HttpsURLConnection))
+      throw new SecurityException("Dictionary download requires HTTPS");
+    HttpsURLConnection https = (HttpsURLConnection)con;
+    try
+    {
+      https.setInstanceFollowRedirects(false);
+      https.setConnectTimeout(15000);
+      https.setReadTimeout(30000);
+      https.setRequestProperty("Accept-Encoding", "identity");
+      requireCompleteResponse(https.getResponseCode());
+      try (InputStream response = https.getInputStream();
+           InputStream bounded = new BoundedInputStream(response, MAX_COMPRESSED_DICTIONARY_BYTES);
+           InputStream stream = new GZIPInputStream(bounded)) {
+        return read_bounded(stream, MAX_DICTIONARY_BYTES);
+      }
+    }
+    finally
+    {
+      https.disconnect();
+    }
+  }
+
+  private byte[] read_bundled_asset_dictionary(String dict_name) throws IOException
+  {
+    try (InputStream inp = getContext().getAssets().open("dict/" + dict_name + ".dict")) {
+      return read_bounded(inp, MAX_DICTIONARY_BYTES);
     }
   }
 

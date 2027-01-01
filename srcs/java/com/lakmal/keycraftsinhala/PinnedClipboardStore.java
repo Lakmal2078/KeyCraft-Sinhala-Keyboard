@@ -28,6 +28,8 @@ final class PinnedClipboardStore
   private static final String KEY_ALIAS = "keycraft.pinned_clipboard.v1";
   private static final int IV_BYTES = 12;
   private static final int TAG_BITS = 128;
+  static final int MAX_PINNED_ITEMS = 50;
+  static final int MAX_ENTRY_CHARS = 4096;
 
   private final Context context;
 
@@ -52,13 +54,14 @@ final class PinnedClipboardStore
 
   void save(List<String> entries) throws GeneralSecurityException, IOException
   {
+    List<String> bounded = sanitizeEntries(entries);
     SharedPreferences prefs = preferences();
     Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
     cipher.init(Cipher.ENCRYPT_MODE, key(true));
     byte[] iv = cipher.getIV();
     if (iv.length != IV_BYTES)
       throw new GeneralSecurityException("Unexpected GCM IV length");
-    byte[] plaintext = new JSONArray(entries).toString().getBytes(StandardCharsets.UTF_8);
+    byte[] plaintext = new JSONArray(bounded).toString().getBytes(StandardCharsets.UTF_8);
     byte[] ciphertext = cipher.doFinal(plaintext);
     byte[] envelope = new byte[iv.length + ciphertext.length];
     System.arraycopy(iv, 0, envelope, 0, iv.length);
@@ -67,6 +70,42 @@ final class PinnedClipboardStore
     if (!prefs.edit().putString(ENCRYPTED, Base64.encodeToString(envelope, Base64.NO_WRAP))
         .remove(LEGACY).commit())
       throw new IOException("Could not persist pinned clipboard");
+  }
+
+  /**
+   * Explicitly resets an unrecoverable/corrupted pinned store (e.g., after AndroidKeyStore key
+   * invalidation) and deletes the stale key alias so future pins can be encrypted cleanly.
+   */
+  void resetCorruptedStore() throws IOException
+  {
+    SharedPreferences prefs = preferences();
+    if (!prefs.edit().remove(ENCRYPTED).remove(LEGACY).commit())
+      throw new IOException("Could not clear corrupted pinned clipboard store");
+    try
+    {
+      KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+      store.load(null);
+      if (store.containsAlias(KEY_ALIAS))
+        store.deleteEntry(KEY_ALIAS);
+    }
+    catch (GeneralSecurityException | IOException _ignored) {}
+  }
+
+  static List<String> sanitizeEntries(List<String> entries)
+  {
+    List<String> bounded = new ArrayList<>();
+    if (entries == null)
+      return bounded;
+    for (String entry : entries)
+    {
+      if (entry == null)
+        continue;
+      if (bounded.size() >= MAX_PINNED_ITEMS)
+        break;
+      bounded.add(entry.length() > MAX_ENTRY_CHARS
+          ? entry.substring(0, MAX_ENTRY_CHARS) : entry);
+    }
+    return bounded;
   }
 
   private SharedPreferences preferences() throws IOException

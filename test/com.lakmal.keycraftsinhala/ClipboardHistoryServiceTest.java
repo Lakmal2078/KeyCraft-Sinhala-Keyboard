@@ -316,11 +316,71 @@ public class ClipboardHistoryServiceTest
     verify(clipboard, never()).clearPrimaryClip();
   }
 
-  private static ClipData textClip()
+  @Test
+  public void getCurrentClipFiltersLikelyOtpCodes()
+  {
+    for (String otp : new String[] { "1234", "482910", "123 456", "4829-1034" })
+    {
+      ClipData clip = textClipWith(otp);
+      when(clipboard.getPrimaryClip()).thenReturn(clip);
+      assertNull("Expected OTP to be filtered from get_current_clip: " + otp,
+          ClipboardHistoryService.get_current_clip());
+    }
+    ClipData normalClip = textClipWith("Order 123456 confirmed");
+    when(clipboard.getPrimaryClip()).thenReturn(normalClip);
+    assertEquals("Order 123456 confirmed", ClipboardHistoryService.get_current_clip());
+  }
+
+  @Test
+  public void imageClipWithZeroMimeTypesDoesNotCrash()
   {
     ClipData clip = mock(ClipData.class);
     ClipData.Item item = mock(ClipData.Item.class);
-    when(item.getText()).thenReturn("synthetic clipboard entry");
+    ClipDescription desc = mock(ClipDescription.class);
+    when(desc.getMimeTypeCount()).thenReturn(0);
+    when(desc.getMimeType(anyInt())).thenThrow(new IndexOutOfBoundsException("no mime types"));
+    when(item.getText()).thenReturn(null);
+    when(item.getUri()).thenReturn(mock(android.net.Uri.class));
+    when(clip.getDescription()).thenReturn(desc);
+    when(clip.getItemCount()).thenReturn(1);
+    when(clip.getItemAt(0)).thenReturn(item);
+    when(clipboard.getPrimaryClip()).thenReturn(clip);
+
+    service.add_current_clip();
+    assertTrue(service.get_entries().isEmpty());
+  }
+
+  @Test
+  public void volatileTtlIsBoundedEvenWhenConfiguredNegativeOne()
+  {
+    long now = 1_000_000L;
+    long expiry = ClipboardHistoryService.computeExpiryTimestamp(now, -1);
+    assertEquals(now + java.util.concurrent.TimeUnit.MINUTES.toMillis(
+        ClipboardHistoryService.MAX_VOLATILE_TTL_MINUTES), expiry);
+    assertTrue(expiry < Long.MAX_VALUE);
+  }
+
+  @Test
+  public void thumbnailSampleSizeRejectsOversizedPixelFlood()
+  {
+    assertEquals(-1, ThumbnailLoader.computeInSampleSize(0, 100, 96));
+    assertEquals(-1, ThumbnailLoader.computeInSampleSize(100, -1, 96));
+    assertEquals(-1, ThumbnailLoader.computeInSampleSize(
+        ThumbnailLoader.MAX_IMAGE_DIMENSION + 1, 512, 96));
+    assertEquals(1, ThumbnailLoader.computeInSampleSize(96, 96, 96));
+    assertEquals(16, ThumbnailLoader.computeInSampleSize(2000, 2000, 96));
+  }
+
+  private static ClipData textClip()
+  {
+    return textClipWith("synthetic clipboard entry");
+  }
+
+  private static ClipData textClipWith(String text)
+  {
+    ClipData clip = mock(ClipData.class);
+    ClipData.Item item = mock(ClipData.Item.class);
+    when(item.getText()).thenReturn(text);
     when(clip.getItemCount()).thenReturn(1);
     when(clip.getItemAt(0)).thenReturn(item);
     return clip;

@@ -145,16 +145,34 @@ public class EmojiGridView extends GridView
 
   private void commitEmoji(KeyValue kv, Emoji recentsTarget)
   {
-    if (recentsTarget != null)
+    Config config = Config.globalConfig();
+    if (recentsTarget != null && shouldPersistEmojiRecents(config))
     {
       Integer used = _lastUsed.get(recentsTarget);
       _lastUsed.put(recentsTarget, (used == null) ? 1 : used.intValue() + 1);
       _last_used_dirty = true;
       saveLastUsed();
     }
-    Config config = Config.globalConfig();
     if (config != null && config.handler != null)
       config.handler.key_up(kv, Pointers.Modifiers.EMPTY);
+  }
+
+  static boolean shouldPersistEmojiRecents(Config config)
+  {
+    return config == null || config.editor_config == null
+        || !config.editor_config.is_sensitive_input;
+  }
+
+  static void clearLastUsed(Context context)
+  {
+    if (context == null)
+      return;
+    try
+    {
+      context.getSharedPreferences("emoji_last_use", Context.MODE_PRIVATE)
+          .edit().clear().apply();
+    }
+    catch (Exception _e) {}
   }
 
   private List<String> buildSkinToneVariants(String emojiStr)
