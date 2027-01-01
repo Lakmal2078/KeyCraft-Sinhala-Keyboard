@@ -1850,20 +1850,20 @@
           panel.innerHTML = `
             <div>
               <span class="section-kicker">Termux Coding Layout</span>
-              <h3>${lang === "si" ? "Developers සහ Terminal සඳහා විශේෂයි" : "Engineered for Termux &amp; code editors"}</h3>
+              <h3>${lang === "si" ? "Developers සහ Terminal සඳහා 5-Row Layout එක" : "5-Row Layout Engineered for Termux &amp; CLI"}</h3>
               <p style="color:var(--muted)">${lang === "si"
-                ? "සෑම row එකකම zero-gap keys, Esc, Ctrl, Alt, Tab, brackets ({ } [ ] < >) සහ D-pad cursor slider එක පහසුවෙන් ලබා දෙයි."
-                : "Clean zero-gap rows place Esc, Ctrl, Tab, pipes, slashes and D-pad cursor navigation under your thumbs without hunting through secondary symbol pages."}</p>
+                ? "වෙනම top utility row එකක් මත 1-tap Esc, Tab, Ctrl, Alt, -, / සහ ← ↓ ↑ → ඊතල යතුරු (Home/End/PgUp/PgDn/Ins/~/ _ corner swipes සමඟ), Fn (F1–F12) යතුර, මැදට සකස් කළ පළල් Spacebar එකක් (split landscape දෙපසටම) සහ optional Number Row සහාය ලබා දෙයි."
+                : "A dedicated top utility row puts 1-tap Esc, Tab, Ctrl, Alt, -, / and ← ↓ ↑ → arrows (with Ins, _, ~, Home, PgDn, PgUp and End swipes) above QWERTY, paired with a dedicated Fn key (F1–F12), centered Spacebar with symmetrical split-landscape support, and optional Number Row compatibility."}</p>
               <div class="cheat-grid">
-                <div class="cheat-chip"><span class="cheat-roman">Ctrl + C / D</span><span>Direct KeyEvent</span></div>
-                <div class="cheat-chip"><span class="cheat-roman">Esc / Tab</span><span>Top &amp; Left Rails</span></div>
-                <div class="cheat-chip"><span class="cheat-roman">{ } [ ] &lt; &gt;</span><span>Single-Swipe Pairs</span></div>
-                <div class="cheat-chip"><span class="cheat-roman">Space Slide</span><span>Precision Cursor</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">Esc Tab Ctrl Alt</span><span>1-Tap Top Row</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">← ↓ ↑ →</span><span>Home End PgUp PgDn</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">Fn + Q–P / Z X</span><span>F1–F12 Layer</span></div>
+                <div class="cheat-chip"><span class="cheat-roman">- _ / ~ { } [ ]</span><span>All 32 ASCII Symbols</span></div>
               </div>
             </div>
             <div class="calc-result-banner">
-              <span>${lang === "si" ? "Terminal වලදී suggestions ස්වයංක්‍රියව සඟවයි" : "Terminal-aware: keeps Termux prompt unobstructed"}</span>
-              <span class="badge-live">CODING</span>
+              <span>${lang === "si" ? "Terminal වලදී හිස් suggestions තීරුව ස්වයංක්‍රීයව සැඟවී ඉඩ ඉතිරි කරයි" : "Terminal-aware: collapses empty suggestions strip &amp; supports Split Landscape + Number Row"}</span>
+              <span class="badge-live">5-ROW CODING</span>
             </div>
           `;
         } else {
