@@ -22,7 +22,7 @@ Standard builds use checked-in offline dictionary assets. Sinhala dictionary gen
 - Website: <https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/>
 - Source: <https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard>
 - Issue tracker: <https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues>
-- Prepared release tag: `v1.4.10` (`versionCode` 15, commit `7434c875fea2c36f0444bf92036907f50a69b575`)
+- Prepared app version: `1.4.10` (`versionCode` 15) - tag `v1.4.10`, commit `7434c875fea2c36f0444bf92036907f50a69b575`
 
 ## Review checklist
 
