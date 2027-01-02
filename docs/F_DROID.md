@@ -22,7 +22,7 @@ Standard builds use checked-in offline dictionary assets. Sinhala dictionary gen
 - Website: <https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/>
 - Source: <https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard>
 - Issue tracker: <https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues>
-- Prepared app version: `1.4.10` (`versionCode` 15) - tag `v1.4.10`, commit `7434c875fea2c36f0444bf92036907f50a69b575`
+- Prepared app version: `1.5.0` (`versionCode` 16) - tag `v1.5.0`, commit `38e10ac5d98b75d6d81df0d541cb38e9e035de6a`
 
 ## Review checklist
 
@@ -33,7 +33,7 @@ Use [the metadata file](fdroiddata/com.lakmal.keycraftsinhala.yml) as the single
 
 ```sh
 fdroid lint com.lakmal.keycraftsinhala
-fdroid build --test com.lakmal.keycraftsinhala:15
+fdroid build --test com.lakmal.keycraftsinhala:16
 ```
 
 3. Verify the output package ID, `versionName`, and `versionCode` match the pinned tag, and review source-scanner output, dictionary licenses, and upstream attribution.

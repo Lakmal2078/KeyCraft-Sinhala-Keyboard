@@ -7,15 +7,15 @@ WebSite: https://keycraft-sinhala-landing.lakmal-gamage.workers.dev/
 SourceCode: https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard
 IssueTracker: https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/issues
 Changelog: https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard/releases
-CurrentVersion: 1.4.10
-CurrentVersionCode: 15
+CurrentVersion: 1.5.0
+CurrentVersionCode: 16
 RepoType: git
 Repo: https://github.com/Lakmal2078/KeyCraft-Sinhala-Keyboard.git
 Builds:
-  - versionName: 1.4.10
-    versionCode: 15
-    commit: 7434c875fea2c36f0444bf92036907f50a69b575
+  - versionName: 1.5.0
+    versionCode: 16
+    commit: 38e10ac5d98b75d6d81df0d541cb38e9e035de6a
     gradle:
       - yes
 AutoUpdateMode: Version
-UpdateCheckMode: Tags ^v1\.
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
